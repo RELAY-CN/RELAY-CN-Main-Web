@@ -1,5 +1,5 @@
 <template>
-  <nav class="navbar navbar-expand-lg fixed-top portal-navbar">
+  <nav class="navbar navbar-expand-lg fixed-top portal-navbar" :class="{ 'portal-navbar-compact': isCompact }">
     <div class="container-lg">
       <router-link class="navbar-brand portal-brand" to="/">
         <span class="brand-mark">RCN</span>
@@ -45,7 +45,9 @@
 </template>
 
 <script setup>
-import {ref} from "vue";
+import {onBeforeUnmount, onMounted, ref} from "vue";
+
+const isCompact = ref(false);
 
 const navbarData = ref([
   {
@@ -94,4 +96,17 @@ const navbarDatas = ref([
 const start = () => {
   window.location.href = 'https://dash.rw.der.kim';
 }
+
+const updateNavbarCompact = () => {
+  isCompact.value = window.scrollY > 24;
+}
+
+onMounted(() => {
+  updateNavbarCompact();
+  window.addEventListener('scroll', updateNavbarCompact, { passive: true });
+})
+
+onBeforeUnmount(() => {
+  window.removeEventListener('scroll', updateNavbarCompact);
+})
 </script>
