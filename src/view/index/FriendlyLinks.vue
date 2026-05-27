@@ -6,31 +6,43 @@ const links = ref([
   {
     name: "Fancy-CN",
     url: "https://fancy.someo.top/",
-    desc: "RELAY-幻想天域 (CN) "
+    desc: "RELAY-幻想天域 (CN)",
   },
   {
     name: "Rank-CN",
     url: "https://xmrank.someo.top/",
-    desc: "小明排位 (CN)"
+    desc: "小明排位 (CN)",
   },
   {
     name: "SimpCloud",
     url: "https://v2.simpcloud.cn/",
-    desc: "简幻云"
+    desc: "简幻云",
+  },
+  {
+    name: "RELAY-CN GitHub",
+    url: "https://github.com/RELAY-CN",
+    desc: "公开项目组织",
+  },
+  {
+    name: "Rusted Warfare Maps",
+    url: "https://maps.rw.nebulapause.com",
+    desc: "铁锈战争地图站",
+  },
+  {
+    name: "RELAY 加入文档",
+    url: "https://www.yuque.com/derdct/relay-cn/join",
+    desc: "服务接入说明",
   },
 ]);
 
-// 获取favicon的几种方式
+const fallbackIcon = 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZD0iTTEyIDJDNi40NzcgMiAyIDYuNDc3IDIgMTJzNC40NzcgMTAgMTAgMTAgMTAtNC40NzcgMTAtMTBTMTcuNTIzIDIgMTIgMnptMCAyYzQuNDE4IDAgOCAzLjU4MiA4IDhzLTMuNTgyIDgtOCA4LTgtMy41ODItOC04IDMuNTgyLTggOC04eiIgZmlsbD0iIzExMTMxOSIvPjwvc3ZnPg==';
+
 const getFavicon = (url) => {
   try {
     const domain = new URL(url).hostname;
-    // 方案1：直接使用目标网站的favicon
-    return `http://${domain}/favicon.ico`;
-
-    // 方案2：使用国内可访问的第三方favicon服务
-    //return `https://api.iowen.cn/favicon/${domain}.png`;
+    return `https://${domain}/favicon.ico`;
   } catch {
-    return 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZD0iTTEyIDJDNi40NzcgMiAyIDYuNDc3IDIgMTJzNC40NzcgMTAgMTAgMTAgMTAtNC40NzcgMTAtMTBTMTcuNTIzIDIgMTIgMnptMCAyYzQuNDE4IDAgOCAzLjU4MiA4IDhzLTMuNTgyIDgtOCA4LTgtMy41ODItOC04IDMuNTgyLTggOC04eiIgZmlsbD0iIzU1NSIvPjwvc3ZnPg==';
+    return fallbackIcon;
   }
 };
 </script>
@@ -38,79 +50,41 @@ const getFavicon = (url) => {
 <template>
   <section class="intro">
     <div class="container-lg">
-      <div class="text-headline text-light">
-        友情链接
-      </div>
+      <p class="section-eyebrow">Resources</p>
+      <div class="text-headline text-light">生态入口与合作伙伴。</div>
       <div class="mt-4 text-desc text-white-50">
-        与我们建立合作的优质伙伴，共同为玩家提供更好的服务
+        这里集中展示 RELAY-CN 相关公开资源、玩家地图站和社区合作入口。
       </div>
     </div>
   </section>
 
-  <section class="py-5">
-    <div class="container-lg py-lg-5">
-      <div class="row">
-        <div class="col-lg-6">
-          <h2 class="text-dark text-headline">合作伙伴</h2>
-          <p class="my-4 text-black-50 text-desc">我们与以下优质平台建立了长期合作关系</p>
-        </div>
-        <div class="col-lg-6">
-          <div class="row">
-            <div class="col-sm-6 mb-4" v-for="(link, index) in links" :key="index">
-              <a :href="link.url" target="_blank" class="friend-link">
-                <div class="p-3 border rounded h-100">
-                  <div class="d-flex align-items-center">
-                    <img
-                        :src="getFavicon(link.url)"
-                        :alt="link.name"
-                        class="friend-logo mr-3"
-                        @error="e => e.target.src = 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZD0iTTEyIDJDNi40NzcgMiAyIDYuNDc3IDIgMTJzNC40NzcgMTAgMTAgMTAgMTAtNC40NzcgMTAtMTBTMTcuNTIzIDIgMTIgMnptMCAyYzQuNDE4IDAgOCAzLjU4MiA4IDhzLTMuNTgyIDgtOCA4LTgtMy41ODItOC04IDMuNTgyLTggOC04eiIgZmlsbD0iIzU1NSIvPjwvc3ZnPg=='"
-                    >
-                    <div>
-                      <div class="text-headline">{{ link.name }}</div>
-                      <div class="font-weight-lighter text-muted">{{ link.desc }}</div>
-                    </div>
-                  </div>
-                </div>
-              </a>
-            </div>
-          </div>
-        </div>
+  <section class="portal-section">
+    <div class="page-container split-heading">
+      <div>
+        <p class="section-eyebrow">Link Directory</p>
+        <h2>从玩家资源到服务接入的统一导航。</h2>
       </div>
+      <p>
+        友情链接页不只是 Logo 展示，而是把玩家可能需要访问的项目组织、地图资源、服务文档与合作平台集中管理。
+      </p>
+    </div>
+
+    <div class="page-container link-directory">
+      <a class="friend-link" v-for="link in links" :key="link.name" :href="link.url" target="_blank" rel="noopener">
+        <img
+          :src="getFavicon(link.url)"
+          :alt="link.name"
+          class="friend-logo"
+          @error="e => e.target.src = fallbackIcon"
+        >
+        <span>
+          <strong>{{ link.name }}</strong>
+          <small>{{ link.desc }}</small>
+        </span>
+        <i class="mdi mdi-open-in-new" aria-hidden="true"></i>
+      </a>
     </div>
   </section>
+
   <Footer></Footer>
 </template>
-
-<style>
-.intro {
-  background: rgb(54, 75, 100);
-  padding: 4rem 0 6rem
-}
-.intro .text-headline {
-  font-size: max(2rem,min(3rem,10vw - 6px))
-}
-.intro .text-desc {
-  color: rgb(54, 75, 100);
-  font-size: 1.2rem
-}
-.friend-link {
-  text-decoration: none;
-  color: inherit;
-  transition: transform 0.2s;
-}
-.friend-link:hover {
-  transform: translateY(-5px);
-}
-.friend-logo {
-  width: 40px;
-  height: 40px;
-  object-fit: contain;
-}
-p:last-child {
-  margin-bottom: 0
-}
-*, :before, :after {
-  box-sizing: border-box;
-}
-</style>

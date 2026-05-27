@@ -1,25 +1,28 @@
 <template>
-  <section id="contact" class="py-5">
-    <div class="container-lg py-lg-5">
-      <h2 class="text-headline text-light">联系我们</h2>
-      <div class="mt-4 text-white-50">
-        <p class="mb-2">Tencent: 2637517675</p>
-        <p class="mb-2">Email: dr@der.kim</p>
-        <a class="btn btn-warning mt-3" href="mailto:dr@der.kim">发送电子邮件给我们</a></div>
+  <section id="contact" class="portal-contact">
+    <div class="page-container contact-layout">
+      <div>
+        <p class="section-eyebrow">Contact</p>
+        <h2>联系 RELAY-CN</h2>
+        <p>面向铁锈战争玩家、服主与社区团队的服务器服务与 RELAY 接入咨询。</p>
+      </div>
+      <div class="contact-actions">
+        <a class="enterprise-button enterprise-button-primary" href="mailto:dr@der.kim">
+          <i class="mdi mdi-email-outline" aria-hidden="true"></i>
+          dr@der.kim
+        </a>
+        <span class="contact-note">Tencent: 2637517675</span>
+      </div>
     </div>
   </section>
-  <footer id="footer">
-    <div class="container-lg py-4">
-      <p class="my-0 small text-white-50">&copy; 2024 RELAY-CN Team. All rights reserved.</p></div>
+  <footer id="footer" class="portal-footer">
+    <div class="page-container footer-layout">
+      <p>&copy; 2024 RELAY-CN Team. All rights reserved.</p>
+      <div class="footer-links">
+        <a href="https://github.com/RELAY-CN" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://maps.rw.nebulapause.com" target="_blank" rel="noopener">Maps</a>
+        <a href="https://www.yuque.com/derdct/relay-cn/join" target="_blank" rel="noopener">Join Guide</a>
+      </div>
+    </div>
   </footer>
 </template>
-
-<style>
-#contact {
-  background: rgb(34,47,63)
-}
-#footer {
-  background: rgb(34,47,63);
-  border-top: 1px solid #ffffff1a
-}
-</style>

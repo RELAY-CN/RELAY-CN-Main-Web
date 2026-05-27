@@ -4,11 +4,11 @@ import {createApp} from "vue";
 
 import router from './routes'
 
-import '@mdi/font/css/materialdesignicons.css'
-
 // 全局 Bootstrap
 import 'bootstrap/dist/css/bootstrap.min.css'
 import 'bootstrap/dist/js/bootstrap.min.js'
+import '@mdi/font/css/materialdesignicons.css'
+import './assets/css/main.css'
 
 import {createPinia} from "pinia";
 import piniaPluginPersistence from 'pinia-plugin-persistedstate'
