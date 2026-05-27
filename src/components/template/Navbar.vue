@@ -31,14 +31,6 @@
               </ul>
           </li>
         </ul>
-        <ul class="navbar-nav portal-nav-actions">
-          <li class="nav-item">
-            <a class="nav-console" role="button" v-on:click="start">
-              <i class="mdi mdi-view-dashboard-outline" aria-hidden="true"></i>
-              控制台
-            </a>
-          </li>
-        </ul>
       </div>
     </div>
   </nav>
@@ -92,10 +84,6 @@ const navbarDatas = ref([
     ]
   },
 ])
-
-const start = () => {
-  window.location.href = 'https://dash.rw.der.kim';
-}
 
 const updateNavbarCompact = () => {
   isCompact.value = window.scrollY > 24;

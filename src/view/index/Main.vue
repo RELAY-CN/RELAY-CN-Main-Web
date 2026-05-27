@@ -2,7 +2,6 @@
 import { onBeforeUnmount, onMounted, ref } from "vue";
 import Footer from "../../components/template/Footer.vue";
 
-const dashboardUrl = 'https://dash.rw.der.kim';
 const githubUrl = 'https://github.com/RELAY-CN';
 const mapsUrl = 'https://maps.rw.nebulapause.com';
 const joinGuideUrl = 'https://www.yuque.com/derdct/relay-cn/join';
@@ -35,7 +34,7 @@ const capabilities = [
   {
     icon: 'mdi-map-search-outline',
     title: '地图与资源入口',
-    text: '连接地图站、文档和控制台，形成从发现资源到加入服务的完整玩家路径。',
+    text: '连接地图站、文档和公开项目，形成从发现资源到加入服务的完整玩家路径。',
   },
 ];
 
@@ -54,15 +53,6 @@ const nodes = [
   { city: 'Hong Kong', style: { left: '77%', top: '61%' } },
 ];
 
-const heroNodes = [
-  { city: '成都', style: { left: '14%', top: '68%' } },
-  { city: '北京', style: { left: '30%', top: '38%' } },
-  { city: '镇江', style: { left: '52%', top: '54%' } },
-  { city: '绍兴', style: { left: '66%', top: '46%' } },
-  { city: '广州', style: { left: '76%', top: '72%' } },
-  { city: 'Hong Kong', style: { left: '88%', top: '61%' } },
-];
-
 const providerLogos = [
   { src: new URL('../../assets/image/coop/pccw.a8170082.svg', import.meta.url).href, alt: 'PCCW' },
   { src: new URL('../../assets/image/coop/ntt.43b79005.svg', import.meta.url).href, alt: 'NTT Communications' },
@@ -78,13 +68,6 @@ const providerLogos = [
 ];
 
 const providerTickerLogos = [...providerLogos, ...providerLogos];
-const documentItems = [
-  { label: 'Documentation', text: '查看文档', href: joinGuideUrl },
-  { label: 'Join Guide', text: '接入准备', href: joinGuideUrl },
-  { label: 'Maps', text: '地图站', href: mapsUrl },
-  { label: 'GitHub', text: '公开项目', href: githubUrl },
-];
-const documentTickerItems = [...documentItems, ...documentItems, ...documentItems, ...documentItems];
 
 const startHeroTyping = () => {
   typedLine.value = '';
@@ -138,42 +121,8 @@ onBeforeUnmount(() => {
               <i class="mdi mdi-rocket-launch-outline" aria-hidden="true"></i>
               加入 RELAY 服务
             </a>
-            <a class="enterprise-button enterprise-button-secondary" :href="dashboardUrl">
-              <i class="mdi mdi-view-dashboard-outline" aria-hidden="true"></i>
-              进入控制台
-            </a>
           </div>
         </div>
-
-        <aside class="hero-visual" aria-label="RELAY-CN 节点接入示意">
-          <div class="visual-head">
-            <span>RELAY-CN</span>
-            <strong>NebulaPause.Group</strong>
-          </div>
-          <div class="visual-network">
-            <span class="visual-line visual-line-a"></span>
-            <span class="visual-line visual-line-b"></span>
-            <span class="visual-line visual-line-c"></span>
-            <span class="visual-hub">RCN</span>
-            <span class="visual-node" v-for="node in heroNodes" :key="`hero-${node.city}`" :style="node.style">
-              {{ node.city }}
-            </span>
-          </div>
-          <div class="visual-foot">
-            <span>Rusted Warfare Relay</span>
-            <strong>8+ Nodes</strong>
-          </div>
-        </aside>
-      </div>
-    </section>
-
-    <section class="document-strip" aria-label="文档入口">
-      <div class="document-track">
-        <a class="document-item" v-for="(item, index) in documentTickerItems" :key="`${item.label}-${index}`" :href="item.href" target="_blank" rel="noopener">
-          <span>{{ item.label }}</span>
-          <strong>{{ item.text }}</strong>
-          <em>→</em>
-        </a>
       </div>
     </section>
 
