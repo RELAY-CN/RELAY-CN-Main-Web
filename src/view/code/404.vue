@@ -1,36 +1,35 @@
 <template>
-  <p><b>404.</b> <ins>That’s an error.</ins></p>
-  <p>The requested URL not found on this server. <ins>That’s all we know.</ins></p>
+  <main class="not-found">
+    <p><b>404.</b> <ins>That’s an error.</ins></p>
+    <p>The requested URL not found on this server. <ins>That’s all we know.</ins></p>
+  </main>
 </template>
 
-<style>
-* {
-  margin:0;padding:0
-} html,
-code {
-  font:15px/22px arial,sans-serif
+<style scoped>
+.not-found {
+  max-width: 390px;
+  min-height: 180px;
+  margin: 7% auto 0;
+  padding: 30px 15px 15px;
+  color: #222;
+  font: 15px/22px arial, sans-serif;
 }
-html {
-  background:#fff;color:#222;padding:15px
+
+.not-found p {
+  margin: 11px 0 22px;
+  overflow: hidden;
 }
-body {
-  margin:7% auto 0;max-width:390px;min-height:180px;padding:30px 0 15px
-}* > p{
-   margin:11px 0 22px;overflow:hidden
- }ins{
-     color:#777;text-decoration:none
-   }
-a img {
-  border:0
+
+.not-found ins {
+  color: #777;
+  text-decoration: none;
 }
-@media screen and (max-width:772px) {
-  body {
-    background:none;margin-top:0;max-width:none;padding-right:0
+
+@media screen and (max-width: 772px) {
+  .not-found {
+    max-width: none;
+    margin-top: 0;
+    padding-right: 15px;
   }
-}
-@media only screen and (min-resolution:192dpi)
-@media only screen and (-webkit-min-device-pixel-ratio:2)
-#logo {
-  display:inline-block;height:54px;width:150px
 }
 </style>
