@@ -54,6 +54,15 @@ const nodes = [
   { city: 'Hong Kong', style: { left: '77%', top: '61%' } },
 ];
 
+const heroNodes = [
+  { city: '成都', style: { left: '14%', top: '68%' } },
+  { city: '北京', style: { left: '30%', top: '38%' } },
+  { city: '镇江', style: { left: '52%', top: '54%' } },
+  { city: '绍兴', style: { left: '66%', top: '46%' } },
+  { city: '广州', style: { left: '76%', top: '72%' } },
+  { city: 'Hong Kong', style: { left: '88%', top: '61%' } },
+];
+
 const providerLogos = [
   { src: new URL('../../assets/image/coop/pccw.a8170082.svg', import.meta.url).href, alt: 'PCCW' },
   { src: new URL('../../assets/image/coop/ntt.43b79005.svg', import.meta.url).href, alt: 'NTT Communications' },
@@ -76,21 +85,6 @@ const documentItems = [
   { label: 'GitHub', text: '公开项目', href: githubUrl },
 ];
 const documentTickerItems = [...documentItems, ...documentItems, ...documentItems, ...documentItems];
-
-const faqs = [
-  {
-    question: 'RELAY-CN 主要提供什么？',
-    answer: '面向 Rusted Warfare / 铁锈战争玩家和社区服，提供服务器服务、RELAY 接入与相关网络资源入口。',
-  },
-  {
-    question: '玩家应该从哪里开始？',
-    answer: '优先阅读文档，确认服务说明和接入方式；地图资源可以从地图站单独访问。',
-  },
-  {
-    question: '公开项目在哪里？',
-    answer: '公开项目集中在 RELAY-CN GitHub 组织中，适合开发者、服主和社区协作者查看。',
-  },
-];
 
 const startHeroTyping = () => {
   typedLine.value = '';
@@ -149,13 +143,37 @@ onBeforeUnmount(() => {
               进入控制台
             </a>
           </div>
-          <div class="hero-stats" aria-label="RELAY-CN 数据摘要">
-            <div class="hero-stat" v-for="metric in metrics" :key="metric.label">
-              <span>{{ metric.label }}</span>
-              <strong>{{ metric.value }}</strong>
-            </div>
-          </div>
         </div>
+
+        <aside class="hero-visual" aria-label="RELAY-CN 节点接入示意">
+          <div class="visual-head">
+            <span>RELAY-CN</span>
+            <strong>NebulaPause.Group</strong>
+          </div>
+          <div class="visual-network">
+            <span class="visual-line visual-line-a"></span>
+            <span class="visual-line visual-line-b"></span>
+            <span class="visual-line visual-line-c"></span>
+            <span class="visual-hub">RCN</span>
+            <span class="visual-node" v-for="node in heroNodes" :key="`hero-${node.city}`" :style="node.style">
+              {{ node.city }}
+            </span>
+          </div>
+          <div class="visual-foot">
+            <span>Rusted Warfare Relay</span>
+            <strong>8+ Nodes</strong>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="document-strip" aria-label="文档入口">
+      <div class="document-track">
+        <a class="document-item" v-for="(item, index) in documentTickerItems" :key="`${item.label}-${index}`" :href="item.href" target="_blank" rel="noopener">
+          <span>{{ item.label }}</span>
+          <strong>{{ item.text }}</strong>
+          <em>→</em>
+        </a>
       </div>
     </section>
 
@@ -172,10 +190,10 @@ onBeforeUnmount(() => {
       <div class="page-container split-heading">
         <div>
           <p class="section-eyebrow">Service</p>
-          <h2>为铁锈战争联机体验提供稳定连接层。</h2>
+          <h2>为铁锈战争联机体验提供连接基础。</h2>
         </div>
         <p>
-          RELAY-CN 将服务器服务、RELAY 接入、地图资源与公开项目组织到同一个入口，减少玩家在网络、文档和资源之间来回查找的成本。
+          RELAY-CN 将服务器服务、RELAY 接入、地图资源与公开项目组织到统一入口，减少玩家在网络、文档和资源之间来回查找的成本。
         </p>
       </div>
 
@@ -190,6 +208,23 @@ onBeforeUnmount(() => {
 
     <section class="portal-section portal-section-muted">
       <div class="page-container resource-layout">
+        <div class="ops-preview" aria-label="RELAY-CN 服务能力概览">
+          <div class="ops-preview-head">
+            <span>CONNECTIVITY</span>
+            <strong>RELAY-CN</strong>
+          </div>
+          <div class="ops-chart">
+            <span></span>
+            <span></span>
+            <span></span>
+          </div>
+          <div class="ops-preview-grid">
+            <span>Low Latency</span>
+            <span>Public Projects</span>
+            <span>Maps</span>
+            <span>Docs</span>
+          </div>
+        </div>
         <div class="resource-copy">
           <p class="section-eyebrow">Service Entry</p>
           <h2>公开项目、地图站与文档集中呈现。</h2>
@@ -248,30 +283,6 @@ onBeforeUnmount(() => {
       </div>
     </section>
 
-    <section class="portal-section">
-      <div class="page-container faq-layout">
-        <div>
-          <p class="section-eyebrow">FAQ</p>
-          <h2>玩家进入前最需要确认的问题。</h2>
-        </div>
-        <div class="faq-list">
-          <article class="faq-item" v-for="item in faqs" :key="item.question">
-            <h3>{{ item.question }}</h3>
-            <p>{{ item.answer }}</p>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <section class="document-strip" aria-label="文档入口">
-      <div class="document-track">
-        <a class="document-item" v-for="(item, index) in documentTickerItems" :key="`${item.label}-${index}`" :href="item.href" target="_blank" rel="noopener">
-          <span>{{ item.label }}</span>
-          <strong>{{ item.text }}</strong>
-          <em>→</em>
-        </a>
-      </div>
-    </section>
   </main>
 
   <Footer></Footer>
