@@ -367,72 +367,6 @@ a {
   line-height: 1.9;
 }
 
-.home-status {
-  border-top: 1px solid var(--portal-line);
-  border-bottom: 1px solid rgba(16, 24, 40, 0.16);
-  background: #092234;
-  color: #e9f6ff;
-}
-
-.home-status-row {
-  display: grid;
-  grid-template-columns: auto auto auto minmax(0, 1fr);
-  gap: 38px;
-  align-items: center;
-  min-height: 44px;
-  font-family: Consolas, "SFMono-Regular", monospace;
-  font-size: 12px;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.home-status-row span,
-.home-status-row strong {
-  display: inline-flex;
-  gap: 10px;
-  align-items: center;
-  white-space: nowrap;
-}
-
-.home-status-row strong {
-  justify-self: end;
-  color: #9bdcff;
-}
-
-.home-status-row i {
-  width: 8px;
-  height: 8px;
-  border-radius: 999px;
-  background: #3cc7ff;
-  box-shadow: 0 0 0 0 rgba(60, 199, 255, 0.58);
-  animation: statusPulse 1.8s ease-out infinite;
-}
-
-.home-news {
-  overflow: hidden;
-  border-bottom: 1px solid var(--portal-line);
-  background: rgba(255, 255, 255, 0.54);
-  color: rgba(52, 64, 84, 0.72);
-}
-
-.home-news-track {
-  display: flex;
-  width: max-content;
-  min-height: 56px;
-  align-items: center;
-  gap: 36px;
-  font-family: Consolas, "SFMono-Regular", monospace;
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  animation: providerMarquee 28s linear infinite;
-}
-
-.home-news-track span {
-  color: var(--portal-blue);
-}
-
 .section-eyebrow {
   margin: 0 0 16px;
   color: var(--portal-blue);
@@ -596,6 +530,89 @@ a {
   color: var(--portal-muted);
   font-size: 13px;
   font-weight: 700;
+}
+
+.metrics-section {
+  border-top: 1px solid var(--portal-line);
+  border-bottom: 1px solid var(--portal-line);
+  background: var(--portal-paper);
+}
+
+.metrics-layout {
+  display: grid;
+  grid-template-columns: minmax(320px, 0.78fr) minmax(0, 1.62fr);
+  min-height: 366px;
+  align-items: stretch;
+}
+
+.metrics-intro {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 66px 58px 66px 0;
+  border-right: 1px solid var(--portal-line);
+}
+
+.metrics-intro h2 {
+  max-width: 420px;
+  margin: 0;
+  color: var(--portal-ink);
+  font-size: 38px;
+  line-height: 1.08;
+  font-weight: 900;
+  letter-spacing: 0;
+}
+
+.metrics-intro p {
+  max-width: 360px;
+  margin: 16px 0 0;
+  color: var(--portal-muted);
+  font-size: 15px;
+  line-height: 1.8;
+}
+
+.metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.metric-item {
+  display: flex;
+  min-height: 366px;
+  flex-direction: column;
+  justify-content: center;
+  padding: 56px 28px 50px;
+  border-right: 1px solid var(--portal-line);
+}
+
+.metric-item:last-child {
+  border-right: 0;
+}
+
+.metric-item small {
+  color: var(--portal-muted);
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.4;
+}
+
+.metric-item strong {
+  display: block;
+  margin-top: 18px;
+  color: var(--portal-ink);
+  font-size: clamp(40px, 4.1vw, 64px);
+  line-height: 0.92;
+  font-weight: 900;
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+
+.metric-item p {
+  margin: 20px 0 0;
+  color: var(--portal-muted);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.55;
 }
 
 .portal-section {
@@ -989,16 +1006,6 @@ a {
   }
 }
 
-@keyframes statusPulse {
-  0% {
-    box-shadow: 0 0 0 0 rgba(60, 199, 255, 0.58);
-  }
-
-  100% {
-    box-shadow: 0 0 0 12px rgba(60, 199, 255, 0);
-  }
-}
-
 @keyframes nodeFloat {
   from {
     translate: 0 0;
@@ -1089,6 +1096,7 @@ p:last-child {
   }
 
   .hero-layout,
+  .metrics-layout,
   .split-heading,
   .subpage-hero-grid,
   .resource-layout,
@@ -1130,6 +1138,27 @@ p:last-child {
 
   .hero-foundation {
     max-width: 100%;
+  }
+
+  .metrics-intro {
+    border-right: 0;
+    border-bottom: 1px solid var(--portal-line);
+    padding: 46px 0 34px;
+  }
+
+  .metrics-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .metric-item {
+    min-height: 156px;
+    border-right: 0;
+    border-bottom: 1px solid var(--portal-line);
+    padding: 28px 0;
+  }
+
+  .metric-item:last-child {
+    border-bottom: 0;
   }
 
   .subpage-hero {
@@ -1192,21 +1221,6 @@ p:last-child {
 
   .hero-layout {
     padding: 52px 0 40px;
-  }
-
-  .home-status-row {
-    grid-template-columns: 1fr;
-    gap: 8px;
-    padding: 12px 0;
-  }
-
-  .home-status-row strong {
-    justify-self: start;
-  }
-
-  .home-news-track {
-    min-height: 42px;
-    font-size: 11px;
   }
 
   .hero-copy h1 {
