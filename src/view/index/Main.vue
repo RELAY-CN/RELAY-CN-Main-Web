@@ -18,9 +18,9 @@ const foundationStats = computed(() => [
 ]);
 
 const metrics = computed(() => [
-  { value: '2亿人次+', label: t('home.servedPlayers'), note: t('home.servedPlayersNote') },
-  { value: '1200万+', label: t('home.uplist'), note: t('home.uplistNote') },
-  { value: '3000万+', label: t('home.rooms'), note: t('home.roomsNote') },
+  { major: '2', unit: '亿人次', suffix: '+', label: t('home.servedPlayers'), note: t('home.servedPlayersNote') },
+  { major: '1200', unit: '万', suffix: '+', label: t('home.uplist'), note: t('home.uplistNote') },
+  { major: '3000', unit: '万', suffix: '', label: t('home.rooms'), note: t('home.roomsNote') },
 ]);
 
 const capabilities = computed(() => [
@@ -189,7 +189,11 @@ onBeforeUnmount(() => {
         <div class="metrics-grid">
           <div class="metric-item" v-for="metric in metrics" :key="metric.label">
             <small>{{ metric.label }}</small>
-            <strong>{{ metric.value }}</strong>
+            <div class="metric-value" :aria-label="`${metric.major}${metric.unit}${metric.suffix}`">
+              <strong>{{ metric.major }}</strong>
+              <span>{{ metric.unit }}</span>
+              <sup v-if="metric.suffix">{{ metric.suffix }}</sup>
+            </div>
             <p>{{ metric.note }}</p>
           </div>
         </div>
