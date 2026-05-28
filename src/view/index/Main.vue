@@ -9,6 +9,11 @@ const heroTypingText = '致力于为玩家提供快速、可靠的连接，赋�
 const typedLine = ref('');
 let typingTimer = null;
 
+const foundationStats = [
+  { label: '成立', value: '2021' },
+  { label: '团队', value: 'NebulaPause / RELAY-CN' },
+];
+
 const metrics = [
   { value: '2亿人次+', label: '累计服务玩家人次' },
   { value: '1200万+', label: '累计 UpList 次数' },
@@ -42,6 +47,24 @@ const serviceLinks = [
   { title: '文档', desc: '查看 RELAY 服务说明、接入方式与使用前准备。', url: joinGuideUrl, icon: 'mdi-book-open-page-variant' },
   { title: '公开项目', desc: '访问 RELAY-CN GitHub，了解公开项目与协作入口。', url: githubUrl, icon: 'mdi-github' },
   { title: '地图站', desc: '进入 Rusted Warfare 地图资源站，连接玩家生态内容。', url: mapsUrl, icon: 'mdi-map-outline' },
+];
+
+const resourcePreviewItems = [
+  {
+    title: '文档',
+    label: 'Docs',
+    image: 'https://images.nebulapause.com/i/2026/05/28/6a17d302926c4.png',
+  },
+  {
+    title: '地图站',
+    label: 'Maps',
+    image: 'https://images.nebulapause.com/i/2026/05/28/6a17d2ac01eb3.png',
+  },
+  {
+    title: '公开项目',
+    label: 'Public Projects',
+    image: 'https://images.nebulapause.com/i/2026/05/28/6a17d354e60f9.png',
+  },
 ];
 
 const nodes = [
@@ -116,21 +139,41 @@ onBeforeUnmount(() => {
           <p class="hero-lead">
             面向铁锈战争玩家、服主与社区团队，整合 RELAY 接入、服务器服务、公开项目、地图资源与文档入口，让玩家更稳定地抵达每一局对战。
           </p>
-          <div class="hero-actions" aria-label="主要入口">
-            <a class="enterprise-button enterprise-button-primary" :href="joinGuideUrl" target="_blank" rel="noopener">
-              <i class="mdi mdi-rocket-launch-outline" aria-hidden="true"></i>
-              加入 RELAY 服务
-            </a>
+          <div class="hero-foundation" aria-label="RELAY-CN 基础信息">
+            <div class="hero-foundation-item" v-for="item in foundationStats" :key="item.label">
+              <span>{{ item.label }}</span>
+              <strong>{{ item.value }}</strong>
+            </div>
           </div>
         </div>
       </div>
     </section>
 
     <section class="metric-strip" aria-label="运营能力摘要">
+      <div class="page-container metric-heading">
+        <p class="section-eyebrow">Performance</p>
+        <h2>用数字兑现目标</h2>
+      </div>
       <div class="page-container metric-grid">
         <div class="metric-item" v-for="metric in metrics" :key="metric.label">
           <span>{{ metric.value }}</span>
           <p>{{ metric.label }}</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="portal-section partner-section">
+      <div class="page-container partner-heading">
+        <h2>合作伙伴 · 上游 · 设施供应商</h2>
+        <p>
+          RELAY-CN 依托上游网络、云服务与基础设施供应商扩展接入能力，帮助不同地区和网络环境下的玩家获得更稳定的连接路径。
+        </p>
+      </div>
+      <div class="provider-ticker" aria-label="合作伙伴">
+        <div class="provider-track">
+          <span class="provider-logo" v-for="(provider, index) in providerTickerLogos" :key="`${provider.alt}-${index}`">
+            <img :src="provider.src" :alt="index < providerLogos.length ? provider.alt : ''">
+          </span>
         </div>
       </div>
     </section>
@@ -163,9 +206,13 @@ onBeforeUnmount(() => {
             <strong>RELAY-CN</strong>
           </div>
           <div class="ops-chart">
-            <span></span>
-            <span></span>
-            <span></span>
+            <figure class="ops-card" v-for="item in resourcePreviewItems" :key="item.title">
+              <img :src="item.image" :alt="item.title">
+              <figcaption>
+                <span>{{ item.label }}</span>
+                <strong>{{ item.title }}</strong>
+              </figcaption>
+            </figure>
           </div>
           <div class="ops-preview-grid">
             <span>Low Latency</span>
@@ -178,7 +225,7 @@ onBeforeUnmount(() => {
           <p class="section-eyebrow">Service Entry</p>
           <h2>公开项目、地图站与文档集中呈现。</h2>
           <p>
-            玩家需要的不是分散链接，而是一条清楚的路径：了解公开项目，查看地图资源，最后按文档加入 RELAY 服务。
+            玩家需要的不是分散链接，而是一条清楚的路径：了解公开项目，查看地图资源，再按文档完成接入准备。
           </p>
         </div>
         <div class="resource-list">
@@ -211,22 +258,6 @@ onBeforeUnmount(() => {
           <span class="map-node" v-for="node in nodes" :key="`${node.city}-pin`" :style="node.style">
             <span></span>
             {{ node.city }}
-          </span>
-        </div>
-      </div>
-    </section>
-
-    <section class="portal-section partner-section">
-      <div class="page-container partner-heading">
-        <h2>合作伙伴 · 上游 · 设施供应商</h2>
-        <p>
-          RELAY-CN 依托上游网络、云服务与基础设施供应商扩展接入能力，帮助不同地区和网络环境下的玩家获得更稳定的连接路径。
-        </p>
-      </div>
-      <div class="provider-ticker" aria-label="合作伙伴">
-        <div class="provider-track">
-          <span class="provider-logo" v-for="(provider, index) in providerTickerLogos" :key="`${provider.alt}-${index}`">
-            <img :src="provider.src" :alt="index < providerLogos.length ? provider.alt : ''">
           </span>
         </div>
       </div>

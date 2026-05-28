@@ -30,6 +30,9 @@
               </li>
               </ul>
           </li>
+          <li class="nav-item nav-console-item">
+            <a class="nav-link nav-console-link" href="https://dash.rw.der.kim" target="_blank" rel="noopener">登录控制台</a>
+          </li>
         </ul>
       </div>
     </div>
@@ -79,7 +82,7 @@ const navbarDatas = ref([
     externalChildren: [
       {
         url: "https://www.yuque.com/derdct/relay-cn/join",
-        name: "加入 RELAY 服务"
+        name: "查看文档"
       }
     ]
   },
