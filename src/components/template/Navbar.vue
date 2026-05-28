@@ -40,7 +40,7 @@
         id="header-nav"
         :class="[
           isMenuOpen ? 'flex translate-y-0 opacity-100' : 'hidden md:flex md:translate-y-0 md:opacity-100',
-          'absolute left-0 right-0 top-full mt-3 flex-col gap-1 rounded-lg border border-slate-900/10 bg-[rgba(244,248,251,0.96)] p-3 shadow-[0_18px_44px_rgba(17,19,25,0.14)] backdrop-blur-[22px] backdrop-saturate-125 transition duration-200 md:static md:mt-0 md:flex-1 md:flex-row md:items-center md:justify-end md:border-0 md:bg-transparent md:p-0 md:shadow-none md:backdrop-blur-0'
+          'absolute left-0 right-0 top-full !mt-3 flex-col gap-1 rounded-lg border !border-slate-900/10 bg-[rgba(244,248,251,0.96)] !p-3 shadow-[0_18px_44px_rgba(17,19,25,0.14)] backdrop-blur-[22px] backdrop-saturate-125 transition duration-200 md:static md:!mt-0 md:flex-1 md:flex-row md:items-center md:justify-end md:!border-0 md:bg-transparent md:!p-0 md:shadow-none md:backdrop-blur-0'
         ]"
       >
         <ul class="m-0 flex list-none w-full flex-col gap-1 p-0 md:w-auto md:flex-row md:items-center md:justify-end md:gap-1">
