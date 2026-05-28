@@ -723,104 +723,6 @@ a {
   line-height: 1.5;
 }
 
-.ops-preview {
-  padding: 0;
-  border: 1px solid var(--portal-line);
-  border-radius: 0;
-  background: transparent;
-}
-
-.ops-preview-head {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  align-items: baseline;
-  padding: 18px 20px;
-  border-bottom: 1px solid var(--portal-line);
-}
-
-.ops-preview-head span {
-  color: var(--portal-muted);
-  font-size: 11px;
-  font-weight: 800;
-  text-transform: uppercase;
-}
-
-.ops-preview-head strong {
-  color: var(--portal-ink);
-  font-size: 18px;
-  font-weight: 800;
-}
-
-.ops-chart {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0;
-  min-height: 220px;
-  margin-top: 0;
-}
-
-.ops-card {
-  display: flex;
-  flex-direction: column;
-  border: 0;
-  border-right: 1px solid var(--portal-line);
-  border-radius: 0;
-  overflow: hidden;
-  background: transparent;
-}
-
-.ops-card:last-child {
-  border-right: 0;
-}
-
-.ops-card img {
-  width: 100%;
-  aspect-ratio: 1.45 / 1;
-  object-fit: cover;
-  background: linear-gradient(180deg, rgba(0, 132, 204, 0.12), rgba(251, 253, 255, 0.42));
-}
-
-.ops-card figcaption {
-  padding: 14px 14px 16px;
-}
-
-.ops-card figcaption span {
-  display: block;
-  color: var(--portal-blue);
-  font-size: 11px;
-  font-weight: 900;
-  letter-spacing: 0;
-  text-transform: uppercase;
-}
-
-.ops-card figcaption strong {
-  display: block;
-  margin-top: 8px;
-  color: var(--portal-ink);
-  font-size: 16px;
-  line-height: 1.2;
-  font-weight: 800;
-}
-
-.ops-preview-grid {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin: 0;
-  padding: 16px 20px;
-  border-top: 1px solid var(--portal-line);
-}
-
-.ops-preview-grid span {
-  padding: 6px 10px;
-  border: 1px solid var(--portal-line);
-  border-radius: 999px;
-  color: var(--portal-ink-soft);
-  font-size: 12px;
-  font-weight: 700;
-}
-
 .network-layout {
   align-items: center;
 }
@@ -1270,24 +1172,6 @@ p:last-child {
 
   .capability-card:last-child {
     border-bottom: 0;
-  }
-
-  .ops-chart {
-    grid-template-columns: 1fr;
-    min-height: auto;
-  }
-
-  .ops-card {
-    border-right: 0;
-    border-bottom: 1px solid var(--portal-line);
-  }
-
-  .ops-card:last-child {
-    border-bottom: 0;
-  }
-
-  .ops-card img {
-    aspect-ratio: 16 / 9;
   }
 
 }
