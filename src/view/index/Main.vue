@@ -1,71 +1,74 @@
 <script setup>
-import { onBeforeUnmount, onMounted, ref } from "vue";
+import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import Footer from "../../components/template/Footer.vue";
+import { useI18n } from '../../i18n';
 
 const githubUrl = 'https://github.com/RELAY-CN';
 const mapsUrl = 'https://maps.rw.nebulapause.com';
 const joinGuideUrl = 'https://www.yuque.com/derdct/relay-cn/join';
-const heroTypingText = '致力于为玩家提供快速、可靠的连接，赋能无与伦比的游戏体验';
 const typedLine = ref('');
 let typingTimer = null;
+const { locale, t } = useI18n();
 
-const foundationStats = [
-  { label: '成立', value: '2021' },
-  { label: '团队', value: 'NebulaPause / RELAY-CN' },
-];
+const heroTypingText = computed(() => t('home.heroLine'));
 
-const metrics = [
-  { value: '2亿人次+', label: '累计服务玩家人次' },
-  { value: '1200万+', label: '累计 UpList 次数' },
-  { value: '3000万+', label: '累计房间次数' },
-];
+const foundationStats = computed(() => [
+  { label: t('home.founded'), value: '2021' },
+  { label: t('home.team'), value: 'NebulaPause / RELAY-CN' },
+]);
 
-const capabilities = [
+const metrics = computed(() => [
+  { value: '2亿人次+', label: t('home.servedPlayers') },
+  { value: '1200万+', label: t('home.uplist') },
+  { value: '3000万+', label: t('home.rooms') },
+]);
+
+const capabilities = computed(() => [
   {
     icon: 'mdi-server-network',
-    title: '游戏服务器服务',
-    text: '面向铁锈战争玩家与社区服场景，提供可直接接入的 RELAY 服务入口，降低玩家自行处理网络连接的成本。',
+    title: t('home.capabilityServer'),
+    text: t('home.capabilityServerText'),
   },
   {
     icon: 'mdi-router-network',
-    title: '低延迟互联',
-    text: '通过多节点与合作网络承接跨区域连接需求，让玩家更接近稳定、可预期的联机体验。',
+    title: t('home.capabilityLatency'),
+    text: t('home.capabilityLatencyText'),
   },
   {
     icon: 'mdi-github',
-    title: '公开项目生态',
-    text: '核心项目与社区能力保持公开入口，方便玩家、服主和开发者了解 RELAY-CN 的服务边界。',
+    title: t('home.capabilityProjects'),
+    text: t('home.capabilityProjectsText'),
   },
   {
     icon: 'mdi-map-search-outline',
-    title: '地图与资源入口',
-    text: '连接地图站、文档和公开项目，形成从发现资源到加入服务的完整玩家路径。',
+    title: t('home.capabilityMaps'),
+    text: t('home.capabilityMapsText'),
   },
-];
+]);
 
-const serviceLinks = [
-  { title: '文档', desc: '查看 RELAY 服务说明、接入方式与使用前准备。', url: joinGuideUrl, icon: 'mdi-book-open-page-variant' },
-  { title: '公开项目', desc: '访问 RELAY-CN GitHub，了解公开项目与协作入口。', url: githubUrl, icon: 'mdi-github' },
-  { title: '地图站', desc: '进入 Rusted Warfare 地图资源站，连接玩家生态内容。', url: mapsUrl, icon: 'mdi-map-outline' },
-];
+const serviceLinks = computed(() => [
+  { title: t('home.docs'), desc: t('home.docsDesc'), url: joinGuideUrl, icon: 'mdi-book-open-page-variant' },
+  { title: t('home.projects'), desc: t('home.projectsDesc'), url: githubUrl, icon: 'mdi-github' },
+  { title: t('home.maps'), desc: t('home.mapsDesc'), url: mapsUrl, icon: 'mdi-map-outline' },
+]);
 
-const resourcePreviewItems = [
+const resourcePreviewItems = computed(() => [
   {
-    title: '文档',
+    title: t('home.docs'),
     label: 'Docs',
     image: 'https://images.nebulapause.com/i/2026/05/28/6a17d302926c4.png',
   },
   {
-    title: '地图站',
+    title: t('home.maps'),
     label: 'Maps',
     image: 'https://images.nebulapause.com/i/2026/05/28/6a17d2ac01eb3.png',
   },
   {
-    title: '公开项目',
+    title: t('home.projects'),
     label: 'Public Projects',
     image: 'https://images.nebulapause.com/i/2026/05/28/6a17d354e60f9.png',
   },
-];
+]);
 
 const nodes = [
   { city: '成都', style: { left: '74%', top: '52%' } },
@@ -95,10 +98,11 @@ const providerTickerLogos = [...providerLogos, ...providerLogos];
 const startHeroTyping = () => {
   typedLine.value = '';
   let index = 0;
+  const text = heroTypingText.value;
   typingTimer = window.setInterval(() => {
     index += 1;
-    typedLine.value = heroTypingText.slice(0, index);
-    if (index >= heroTypingText.length) {
+    typedLine.value = text.slice(0, index);
+    if (index >= text.length) {
       window.clearInterval(typingTimer);
       typingTimer = null;
     }
@@ -106,6 +110,14 @@ const startHeroTyping = () => {
 };
 
 onMounted(() => {
+  startHeroTyping();
+});
+
+watch(locale, () => {
+  if (typingTimer) {
+    window.clearInterval(typingTimer);
+    typingTimer = null;
+  }
   startHeroTyping();
 });
 
@@ -129,7 +141,7 @@ onBeforeUnmount(() => {
       <div class="page-container hero-layout">
         <div class="hero-copy">
           <h1 id="hero-title" class="hero-title">
-            <span class="title-kicker">GLOBAL CONNECTIVITY</span>
+            <span class="title-kicker">{{ t('home.heroKicker') }}</span>
             <span class="title-main">RELAY-CN</span>
             <span class="typing-text">
               {{ typedLine }}
@@ -137,7 +149,7 @@ onBeforeUnmount(() => {
             </span>
           </h1>
           <p class="hero-lead">
-            面向铁锈战争玩家、服主与社区团队，整合 RELAY 接入、服务器服务、公开项目、地图资源与文档入口，让玩家更稳定地抵达每一局对战。
+            {{ t('home.heroLead') }}
           </p>
           <div class="hero-foundation" aria-label="RELAY-CN 基础信息">
             <div class="hero-foundation-item" v-for="item in foundationStats" :key="item.label">
@@ -149,24 +161,27 @@ onBeforeUnmount(() => {
       </div>
     </section>
 
-    <section class="metric-strip" aria-label="运营能力摘要">
-      <div class="page-container metric-heading">
-        <p class="section-eyebrow">Performance</p>
-        <h2>用数字兑现目标</h2>
-      </div>
-      <div class="page-container metric-grid">
-        <div class="metric-item" v-for="metric in metrics" :key="metric.label">
-          <span>{{ metric.value }}</span>
-          <p>{{ metric.label }}</p>
+    <section class="border-y border-slate-900/10 bg-[var(--portal-paper)]" aria-label="运营能力摘要">
+      <div class="page-container grid min-h-[260px] grid-cols-[minmax(320px,0.9fr)_minmax(0,1.35fr)] items-stretch max-[991px]:grid-cols-1">
+        <div class="flex flex-col justify-center gap-3 border-r border-slate-900/10 py-11 pr-14 max-[991px]:border-r-0 max-[991px]:border-b max-[991px]:py-6 max-[991px]:pr-0">
+          <p class="section-eyebrow">— 02 / {{ t('home.performance') }}</p>
+          <h2 class="m-0 max-w-[380px] text-4xl font-black leading-[1.08] text-[var(--portal-ink)] max-[640px]:text-2xl">{{ t('home.performanceTitle') }}</h2>
+          <p class="m-0 max-w-[360px] text-[15px] leading-[1.8] text-[var(--portal-muted)]">{{ t('home.performanceDesc') }}</p>
+        </div>
+        <div class="grid grid-cols-3 max-[991px]:grid-cols-2 max-[640px]:grid-cols-1">
+          <div class="min-h-[260px] border-r border-slate-900/10 px-7 pb-10 pt-14 last:border-r-0 max-[991px]:min-h-[180px] max-[991px]:border-b max-[991px]:last:border-b-0 max-[640px]:min-h-28 max-[640px]:border-r-0 max-[640px]:px-[18px] max-[640px]:py-6" v-for="metric in metrics" :key="metric.label">
+            <span class="block text-[clamp(48px,4.7vw,78px)] font-extrabold leading-none text-[var(--portal-ink)] max-[640px]:text-[34px]">{{ metric.value }}</span>
+            <p class="mt-[18px] text-sm font-extrabold text-[var(--portal-muted)]">{{ metric.label }}</p>
+          </div>
         </div>
       </div>
     </section>
 
-    <section class="portal-section partner-section">
-      <div class="page-container partner-heading">
-        <h2>合作伙伴 · 上游 · 设施供应商</h2>
-        <p>
-          RELAY-CN 依托上游网络、云服务与基础设施供应商扩展接入能力，帮助不同地区和网络环境下的玩家获得更稳定的连接路径。
+    <section class="overflow-hidden bg-[var(--portal-paper)] pt-9 text-[var(--portal-ink)]">
+      <div class="page-container mb-[18px] flex max-w-[860px] flex-col items-center text-center">
+        <h2 class="m-0 text-[13px] font-black leading-[1.35] text-[var(--portal-ink)]">{{ t('home.partnersTitle') }}</h2>
+        <p class="mx-auto mb-0 mt-[7px] max-w-[740px] text-xs leading-[1.62] text-[var(--portal-muted)]">
+          {{ t('home.partnersDesc') }}
         </p>
       </div>
       <div class="provider-ticker" aria-label="合作伙伴">
@@ -181,11 +196,11 @@ onBeforeUnmount(() => {
     <section class="portal-section">
       <div class="page-container split-heading">
         <div>
-          <p class="section-eyebrow">Service</p>
-          <h2>为铁锈战争联机体验提供连接基础。</h2>
+          <p class="section-eyebrow">{{ t('home.serviceEyebrow') }}</p>
+          <h2>{{ t('home.serviceTitle') }}</h2>
         </div>
         <p>
-          RELAY-CN 将服务器服务、RELAY 接入、地图资源与公开项目组织到统一入口，减少玩家在网络、文档和资源之间来回查找的成本。
+          {{ t('home.serviceDesc') }}
         </p>
       </div>
 
@@ -222,10 +237,10 @@ onBeforeUnmount(() => {
           </div>
         </div>
         <div class="resource-copy">
-          <p class="section-eyebrow">Service Entry</p>
-          <h2>公开项目、地图站与文档集中呈现。</h2>
+          <p class="section-eyebrow">{{ t('home.serviceEntry') }}</p>
+          <h2>{{ t('home.serviceEntryTitle') }}</h2>
           <p>
-            玩家需要的不是分散链接，而是一条清楚的路径：了解公开项目，查看地图资源，再按文档完成接入准备。
+            {{ t('home.serviceEntryDesc') }}
           </p>
         </div>
         <div class="resource-list">
@@ -244,16 +259,16 @@ onBeforeUnmount(() => {
     <section class="portal-section">
       <div class="page-container network-layout">
         <div>
-          <p class="section-eyebrow">Network Coverage</p>
-          <h2>节点覆盖是服务可信度，不是页面装饰。</h2>
+          <p class="section-eyebrow">{{ t('home.network') }}</p>
+          <h2>{{ t('home.networkTitle') }}</h2>
           <p>
-            当前公开节点集中在亚洲区域，适合围绕玩家接入、社区服互联和跨网连接做更清楚的服务说明。
+            {{ t('home.networkDesc') }}
           </p>
           <ul class="node-list">
             <li v-for="node in nodes" :key="node.city">{{ node.city }}</li>
           </ul>
         </div>
-        <div class="topology-map" aria-label="节点覆盖示意图">
+        <div class="topology-map" :aria-label="t('home.worldMap')">
           <img alt="World Map" src="../../assets/image/world-map.svg">
           <span class="map-node" v-for="node in nodes" :key="`${node.city}-pin`" :style="node.style">
             <span></span>
