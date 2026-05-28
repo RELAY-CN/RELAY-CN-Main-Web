@@ -138,10 +138,21 @@ onBeforeUnmount(() => {
         <span></span>
         <span></span>
       </div>
+      <div class="page-container hero-meta" aria-hidden="true">
+        <span>{{ t('home.heroIssue') }}</span>
+        <span>/</span>
+        <span>{{ t('home.heroVolume') }}</span>
+        <span>/</span>
+        <span>{{ t('home.heroRegions') }}</span>
+        <strong>{{ t('home.heroNetwork') }}</strong>
+      </div>
       <div class="page-container hero-layout">
         <div class="hero-copy">
           <h1 id="hero-title" class="hero-title">
-            <span class="title-kicker">{{ t('home.heroKicker') }}</span>
+            <span class="title-kicker">
+              <span class="hero-badge">{{ t('home.heroBadge') }}</span>
+              <span>— 01 / {{ t('home.heroKicker') }}</span>
+            </span>
             <span class="title-main">RELAY-CN</span>
             <span class="typing-text">
               {{ typedLine }}
@@ -158,19 +169,64 @@ onBeforeUnmount(() => {
             </div>
           </div>
         </div>
+        <div class="hero-visual" aria-hidden="true">
+          <div class="hero-visual-brand">RELAY-CN</div>
+          <div class="hero-figure-label">FIG. 01 / PLAYER ROUTING</div>
+          <div class="hero-routing">
+            <span class="route-line route-line-a"></span>
+            <span class="route-line route-line-b"></span>
+            <span class="route-node route-node-core">
+              <b>RCN</b>
+              <small>CORE</small>
+            </span>
+            <span class="route-node route-node-north">
+              <b>CN</b>
+              <small>NORTH</small>
+            </span>
+            <span class="route-node route-node-east">
+              <b>CN</b>
+              <small>EAST</small>
+            </span>
+            <span class="route-node route-node-hk">
+              <b>HK</b>
+              <small>EDGE</small>
+            </span>
+          </div>
+          <div class="hero-visual-foot">RELAY-CN · 8+ NODES · LIVE</div>
+        </div>
       </div>
     </section>
 
-    <section class="border-y border-slate-900/10 bg-[var(--portal-paper)]" aria-label="运营能力摘要">
-      <div class="page-container grid min-h-[260px] grid-cols-[minmax(320px,0.9fr)_minmax(0,1.35fr)] items-stretch max-[991px]:grid-cols-1">
-        <div class="flex flex-col justify-center gap-3 border-r border-slate-900/10 py-11 pr-14 max-[991px]:border-r-0 max-[991px]:border-b max-[991px]:py-6 max-[991px]:pr-0">
+    <div class="home-status" aria-label="RELAY-CN 状态">
+      <div class="page-container home-status-row">
+        <span><i></i>SYSTEM ONLINE</span>
+        <span>{{ t('home.statusRegions') }}</span>
+        <span>{{ t('home.statusService') }}</span>
+        <strong>{{ t('home.statusLatency') }}</strong>
+      </div>
+    </div>
+    <div class="home-news" aria-hidden="true">
+      <div class="home-news-track">
+        <span>STATUS</span>
+        <b>RELAY-CN</b>
+        <span>{{ t('home.partnersTitle') }}</span>
+        <b>LOW LATENCY</b>
+        <span>{{ t('home.serviceEntryTitle') }}</span>
+        <b>PUBLIC PROJECTS</b>
+        <span>{{ t('home.partnersTitle') }}</span>
+      </div>
+    </div>
+
+    <section class="metrics-section border-y border-slate-900/10 bg-[var(--portal-paper)]" aria-label="运营能力摘要">
+      <div class="page-container grid min-h-[340px] grid-cols-[minmax(320px,0.82fr)_minmax(0,1.55fr)] items-stretch max-[991px]:grid-cols-1">
+        <div class="flex flex-col justify-center gap-3 border-r border-slate-900/10 py-14 pr-14 max-[991px]:border-r-0 max-[991px]:border-b max-[991px]:py-8 max-[991px]:pr-0">
           <p class="section-eyebrow">— 02 / {{ t('home.performance') }}</p>
           <h2 class="m-0 max-w-[380px] text-4xl font-black leading-[1.08] text-[var(--portal-ink)] max-[640px]:text-2xl">{{ t('home.performanceTitle') }}</h2>
           <p class="m-0 max-w-[360px] text-[15px] leading-[1.8] text-[var(--portal-muted)]">{{ t('home.performanceDesc') }}</p>
         </div>
         <div class="grid grid-cols-3 max-[991px]:grid-cols-2 max-[640px]:grid-cols-1">
-          <div class="min-h-[260px] border-r border-slate-900/10 px-7 pb-10 pt-14 last:border-r-0 max-[991px]:min-h-[180px] max-[991px]:border-b max-[991px]:last:border-b-0 max-[640px]:min-h-28 max-[640px]:border-r-0 max-[640px]:px-[18px] max-[640px]:py-6" v-for="metric in metrics" :key="metric.label">
-            <span class="block text-[clamp(48px,4.7vw,78px)] font-extrabold leading-none text-[var(--portal-ink)] max-[640px]:text-[34px]">{{ metric.value }}</span>
+          <div class="min-h-[340px] border-r border-slate-900/10 px-8 pb-12 pt-20 last:border-r-0 max-[991px]:min-h-[190px] max-[991px]:border-b max-[991px]:last:border-b-0 max-[640px]:min-h-28 max-[640px]:border-r-0 max-[640px]:px-[18px] max-[640px]:py-6" v-for="metric in metrics" :key="metric.label">
+            <span class="block whitespace-nowrap text-[clamp(34px,3.1vw,52px)] font-extrabold leading-none text-[var(--portal-ink)] max-[640px]:text-[34px]">{{ metric.value }}</span>
             <p class="mt-[18px] text-sm font-extrabold text-[var(--portal-muted)]">{{ metric.label }}</p>
           </div>
         </div>
