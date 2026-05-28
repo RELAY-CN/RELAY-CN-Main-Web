@@ -1,37 +1,40 @@
 <script setup>
 import Footer from "../../components/template/Footer.vue";
-import { ref } from 'vue';
+import { computed } from 'vue';
+import { useI18n } from '../../i18n';
 
-const links = ref([
+const { t } = useI18n();
+
+const links = computed(() => [
   {
-    name: "Fancy-CN",
-    url: "https://fancy.someo.top/",
-    desc: "RELAY-幻想天域 (CN)",
+    name: 'Fancy-CN',
+    url: 'https://fancy.someo.top/',
+    desc: 'RELAY-幻想天域 (CN)',
   },
   {
-    name: "Rank-CN",
-    url: "https://xmrank.someo.top/",
-    desc: "小明排位 (CN)",
+    name: 'Rank-CN',
+    url: 'https://xmrank.someo.top/',
+    desc: '小明排位 (CN)',
   },
   {
-    name: "SimpCloud",
-    url: "https://v2.simpcloud.cn/",
-    desc: "简幻云",
+    name: 'SimpCloud',
+    url: 'https://v2.simpcloud.cn/',
+    desc: '简幻云',
   },
   {
-    name: "RELAY-CN GitHub",
-    url: "https://github.com/RELAY-CN",
-    desc: "公开项目组织",
+    name: 'RELAY-CN GitHub',
+    url: 'https://github.com/RELAY-CN',
+    desc: t('links.githubDesc'),
   },
   {
-    name: "Rusted Warfare Maps",
-    url: "https://maps.rw.nebulapause.com",
-    desc: "铁锈战争地图站",
+    name: 'Rusted Warfare Maps',
+    url: 'https://maps.rw.nebulapause.com',
+    desc: t('links.mapsDesc'),
   },
   {
-    name: "RELAY 加入文档",
-    url: "https://www.yuque.com/derdct/relay-cn/join",
-    desc: "服务接入说明",
+    name: t('links.docsName'),
+    url: 'https://www.yuque.com/derdct/relay-cn/join',
+    desc: t('links.docsDesc'),
   },
 ]);
 
@@ -48,40 +51,49 @@ const getFavicon = (url) => {
 </script>
 
 <template>
-  <section class="intro">
-    <div class="container-lg">
-      <p class="section-eyebrow">Resources</p>
-      <div class="text-headline text-light">生态入口与合作伙伴。</div>
-      <div class="mt-4 text-desc text-white-50">
-        这里集中展示 RELAY-CN 相关公开资源、玩家地图站和社区合作入口。
-      </div>
+  <section class="bg-[var(--portal-paper)] pb-6 pt-24">
+    <div class="page-container">
+      <p class="section-eyebrow">{{ t('links.resources') }}</p>
+      <h1 class="mt-4 max-w-3xl text-[clamp(34px,4.4vw,56px)] font-black leading-[1.06] text-[var(--portal-ink)]">
+        {{ t('links.title') }}
+      </h1>
+      <p class="mt-4 max-w-[760px] text-[17px] leading-[1.8] text-[var(--portal-muted)]">
+        {{ t('links.desc') }}
+      </p>
     </div>
   </section>
 
   <section class="portal-section">
     <div class="page-container split-heading">
       <div>
-        <p class="section-eyebrow">Link Directory</p>
-        <h2>从玩家资源到服务接入的统一导航。</h2>
+        <p class="section-eyebrow">{{ t('links.directory') }}</p>
+        <h2>{{ t('links.directoryTitle') }}</h2>
       </div>
       <p>
-        友情链接页不只是 Logo 展示，而是把玩家可能需要访问的项目组织、地图资源、服务文档与合作平台集中管理。
+        {{ t('links.directoryDesc') }}
       </p>
     </div>
 
-    <div class="page-container link-directory">
-      <a class="friend-link" v-for="link in links" :key="link.name" :href="link.url" target="_blank" rel="noopener">
+    <div class="page-container mt-11 grid gap-px border border-slate-900/10 bg-slate-900/10 md:grid-cols-2 xl:grid-cols-3">
+      <a
+        v-for="link in links"
+        :key="link.name"
+        class="grid min-h-[136px] grid-cols-[40px_minmax(0,1fr)_auto] items-center gap-4 bg-[rgba(244,248,251,0.58)] p-5 text-inherit transition duration-200 hover:-translate-y-0.5 hover:bg-[rgba(251,253,255,0.84)] hover:shadow-[0_14px_34px_rgba(17,19,25,0.08)]"
+        :href="link.url"
+        target="_blank"
+        rel="noopener"
+      >
         <img
           :src="getFavicon(link.url)"
           :alt="link.name"
-          class="friend-logo"
+          class="h-10 w-10 object-contain"
           @error="e => e.target.src = fallbackIcon"
         >
         <span>
-          <strong>{{ link.name }}</strong>
-          <small>{{ link.desc }}</small>
+          <strong class="block text-[17px] font-semibold text-[var(--portal-ink)]">{{ link.name }}</strong>
+          <small class="mt-1.5 block text-[13px] text-[var(--portal-muted)]">{{ link.desc }}</small>
         </span>
-        <i class="mdi mdi-open-in-new" aria-hidden="true"></i>
+        <i class="mdi mdi-open-in-new text-[var(--portal-muted)]" aria-hidden="true"></i>
       </a>
     </div>
   </section>
