@@ -14,13 +14,13 @@ const heroTypingText = computed(() => t('home.heroLine'));
 
 const foundationStats = computed(() => [
   { label: t('home.founded'), value: '2021' },
-  { label: t('home.team'), value: 'NebulaPause / RELAY-CN' },
+  { label: t('home.team'), value: 'NebulaPause / RELAY-CN', isTeam: true },
 ]);
 
 const metrics = computed(() => [
-  { major: '2', unit: '亿人次', suffix: '+', label: t('home.servedPlayers'), note: t('home.servedPlayersNote') },
-  { major: '1200', unit: '万', suffix: '+', label: t('home.uplist'), note: t('home.uplistNote') },
-  { major: '3000', unit: '万', suffix: '', label: t('home.rooms'), note: t('home.roomsNote') },
+  { major: '2', unit: '亿人次', suffix: '+', label: t('home.servedPlayers') },
+  { major: '1200', unit: '万人次', suffix: '+', label: t('home.uplist') },
+  { major: '3000', unit: '万人次', suffix: '+', label: t('home.rooms') },
 ]);
 
 const capabilities = computed(() => [
@@ -124,15 +124,12 @@ onBeforeUnmount(() => {
         <span>{{ t('home.heroIssue') }}</span>
         <span>/</span>
         <span>{{ t('home.heroVolume') }}</span>
-        <span>/</span>
-        <span>{{ t('home.heroRegions') }}</span>
-        <strong>{{ t('home.heroNetwork') }}</strong>
       </div>
       <div class="page-container hero-layout">
         <div class="hero-copy">
           <h1 id="hero-title" class="hero-title">
             <span class="title-kicker">
-              <span class="hero-badge">{{ t('home.heroBadge') }}</span>
+              <span class="hero-badge" aria-hidden="true"></span>
               <span>— 01 / {{ t('home.heroKicker') }}</span>
             </span>
             <span class="title-main">RELAY-CN</span>
@@ -147,34 +144,9 @@ onBeforeUnmount(() => {
           <div class="hero-foundation" aria-label="RELAY-CN 基础信息">
             <div class="hero-foundation-item" v-for="item in foundationStats" :key="item.label">
               <span>{{ item.label }}</span>
-              <strong>{{ item.value }}</strong>
+              <strong :class="{ 'foundation-team-value': item.isTeam }">{{ item.value }}</strong>
             </div>
           </div>
-        </div>
-        <div class="hero-visual" aria-hidden="true">
-          <div class="hero-visual-brand">RELAY-CN</div>
-          <div class="hero-figure-label">FIG. 01 / PLAYER ROUTING</div>
-          <div class="hero-routing">
-            <span class="route-line route-line-a"></span>
-            <span class="route-line route-line-b"></span>
-            <span class="route-node route-node-core">
-              <b>RCN</b>
-              <small>CORE</small>
-            </span>
-            <span class="route-node route-node-north">
-              <b>CN</b>
-              <small>NORTH</small>
-            </span>
-            <span class="route-node route-node-east">
-              <b>CN</b>
-              <small>EAST</small>
-            </span>
-            <span class="route-node route-node-hk">
-              <b>HK</b>
-              <small>EDGE</small>
-            </span>
-          </div>
-          <div class="hero-visual-foot">RELAY-CN · 8+ NODES · LIVE</div>
         </div>
       </div>
     </section>
@@ -189,12 +161,13 @@ onBeforeUnmount(() => {
         <div class="metrics-grid">
           <div class="metric-item" v-for="metric in metrics" :key="metric.label">
             <small>{{ metric.label }}</small>
-            <div class="metric-value" :aria-label="`${metric.major}${metric.unit}${metric.suffix}`">
-              <strong>{{ metric.major }}</strong>
-              <span>{{ metric.unit }}</span>
-              <sup v-if="metric.suffix">{{ metric.suffix }}</sup>
+            <div class="metric-value" :aria-label="`${metric.major}${metric.suffix}${metric.unit}`">
+              <div class="metric-number">
+                <strong>{{ metric.major }}</strong>
+                <sup>{{ metric.suffix }}</sup>
+              </div>
+              <span class="metric-unit">{{ metric.unit }}</span>
             </div>
-            <p>{{ metric.note }}</p>
           </div>
         </div>
       </div>
@@ -222,9 +195,6 @@ onBeforeUnmount(() => {
           <p class="section-eyebrow">{{ t('home.serviceEyebrow') }}</p>
           <h2>{{ t('home.serviceTitle') }}</h2>
         </div>
-        <p>
-          {{ t('home.serviceDesc') }}
-        </p>
       </div>
 
       <div class="page-container capability-grid">
