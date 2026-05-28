@@ -18,9 +18,9 @@ const foundationStats = computed(() => [
 ]);
 
 const metrics = computed(() => [
-  { value: '2亿人次+', label: t('home.servedPlayers') },
-  { value: '1200万+', label: t('home.uplist') },
-  { value: '3000万+', label: t('home.rooms') },
+  { value: '2亿人次+', label: t('home.servedPlayers'), note: t('home.servedPlayersNote') },
+  { value: '1200万+', label: t('home.uplist'), note: t('home.uplistNote') },
+  { value: '3000万+', label: t('home.rooms'), note: t('home.roomsNote') },
 ]);
 
 const capabilities = computed(() => [
@@ -179,37 +179,18 @@ onBeforeUnmount(() => {
       </div>
     </section>
 
-    <div class="home-status" aria-label="RELAY-CN 状态">
-      <div class="page-container home-status-row">
-        <span><i></i>SYSTEM ONLINE</span>
-        <span>{{ t('home.statusRegions') }}</span>
-        <span>{{ t('home.statusService') }}</span>
-        <strong>{{ t('home.statusLatency') }}</strong>
-      </div>
-    </div>
-    <div class="home-news" aria-hidden="true">
-      <div class="home-news-track">
-        <span>STATUS</span>
-        <b>RELAY-CN</b>
-        <span>{{ t('home.partnersTitle') }}</span>
-        <b>LOW LATENCY</b>
-        <span>{{ t('home.serviceEntryTitle') }}</span>
-        <b>PUBLIC PROJECTS</b>
-        <span>{{ t('home.partnersTitle') }}</span>
-      </div>
-    </div>
-
-    <section class="metrics-section border-y border-slate-900/10 bg-[var(--portal-paper)]" aria-label="运营能力摘要">
-      <div class="page-container grid min-h-[340px] grid-cols-[minmax(320px,0.82fr)_minmax(0,1.55fr)] items-stretch max-[991px]:grid-cols-1">
-        <div class="flex flex-col justify-center gap-3 border-r border-slate-900/10 py-14 pr-14 max-[991px]:border-r-0 max-[991px]:border-b max-[991px]:py-8 max-[991px]:pr-0">
+    <section class="metrics-section" aria-label="运营能力摘要">
+      <div class="page-container metrics-layout">
+        <div class="metrics-intro">
           <p class="section-eyebrow">— 02 / {{ t('home.performance') }}</p>
-          <h2 class="m-0 max-w-[380px] text-4xl font-black leading-[1.08] text-[var(--portal-ink)] max-[640px]:text-2xl">{{ t('home.performanceTitle') }}</h2>
-          <p class="m-0 max-w-[360px] text-[15px] leading-[1.8] text-[var(--portal-muted)]">{{ t('home.performanceDesc') }}</p>
+          <h2>{{ t('home.performanceTitle') }}</h2>
+          <p>{{ t('home.performanceDesc') }}</p>
         </div>
-        <div class="grid grid-cols-3 max-[991px]:grid-cols-2 max-[640px]:grid-cols-1">
-          <div class="min-h-[340px] border-r border-slate-900/10 px-8 pb-12 pt-20 last:border-r-0 max-[991px]:min-h-[190px] max-[991px]:border-b max-[991px]:last:border-b-0 max-[640px]:min-h-28 max-[640px]:border-r-0 max-[640px]:px-[18px] max-[640px]:py-6" v-for="metric in metrics" :key="metric.label">
-            <span class="block whitespace-nowrap text-[clamp(34px,3.1vw,52px)] font-extrabold leading-none text-[var(--portal-ink)] max-[640px]:text-[34px]">{{ metric.value }}</span>
-            <p class="mt-[18px] text-sm font-extrabold text-[var(--portal-muted)]">{{ metric.label }}</p>
+        <div class="metrics-grid">
+          <div class="metric-item" v-for="metric in metrics" :key="metric.label">
+            <small>{{ metric.label }}</small>
+            <strong>{{ metric.value }}</strong>
+            <p>{{ metric.note }}</p>
           </div>
         </div>
       </div>
