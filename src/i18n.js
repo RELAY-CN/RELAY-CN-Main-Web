@@ -99,7 +99,7 @@ const messages = {
     links: {
       resources: 'Resources',
       title: '生态入口与合作伙伴。',
-      desc: '集中展示 RELAY-CN 公开资源、地图站与社区合作入口。',
+      desc: '集中展示 RELAY-CN 公开资源、地图站与社区合作。',
       directory: 'Link Directory',
       directoryTitle: '公开资源目录。',
       directoryDesc: '项目、地图资源与社区伙伴集中在这里，方便玩家和开发者快速访问常用站点。',
