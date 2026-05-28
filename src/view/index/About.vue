@@ -1,26 +1,30 @@
 <script setup>
+import { computed } from "vue";
 import Footer from "../../components/template/Footer.vue";
+import { useI18n } from '../../i18n';
 
-const stats = [
-  { value: '2021', label: '成立' },
-  { value: '8+', label: '节点' },
-  { value: '2亿人次+', label: '累计服务玩家人次' },
-];
+const { t } = useI18n();
 
-const principles = [
+const stats = computed(() => [
+  { value: '2021', label: t('home.founded') },
+  { value: '8+', label: t('about.nodes') },
+  { value: '2亿人次+', label: t('home.servedPlayers') },
+]);
+
+const principles = computed(() => [
   {
-    title: '玩家优先',
-    text: '降低联机门槛，让玩家不必理解复杂网络细节，也能获得更稳定的接入体验。',
+    title: t('about.principlePlayer'),
+    text: t('about.principlePlayerText'),
   },
   {
-    title: '路径清晰',
-    text: '围绕服主与社区团队的实际使用路径组织文档、地图站与公开项目，减少不必要的沟通成本。',
+    title: t('about.principlePath'),
+    text: t('about.principlePathText'),
   },
   {
-    title: '保持开放',
-    text: '公开项目、地图站与文档保持可访问，方便玩家、开发者和社区协作者持续了解服务边界。',
+    title: t('about.principleOpen'),
+    text: t('about.principleOpenText'),
   },
-];
+]);
 </script>
 
 <template>
@@ -28,16 +32,16 @@ const principles = [
     <section class="subpage-hero">
       <div class="page-container subpage-hero-grid">
         <div>
-          <p class="section-eyebrow">About RELAY-CN</p>
-          <h1>为铁锈战争玩家构建稳定的联机服务入口。</h1>
+          <p class="section-eyebrow">{{ t('about.eyebrow') }}</p>
+          <h1>{{ t('about.title') }}</h1>
           <p>
-            RELAY-CN 聚焦 Rusted Warfare / 铁锈战争游戏服务器服务、RELAY 接入、公开项目与玩家资源连接，让玩家、服主与社区团队以更清晰的路径接入服务。
+            {{ t('about.desc') }}
           </p>
         </div>
-        <div class="subpage-panel" aria-label="服务摘要">
+        <div class="subpage-panel" :aria-label="t('about.panelLabel')">
           <span>Focus</span>
           <strong>Rusted Warfare Relay</strong>
-          <p>服务器服务、RELAY 接入、地图资源与公开项目入口。</p>
+          <p>{{ t('about.panelText') }}</p>
         </div>
       </div>
     </section>
@@ -54,11 +58,11 @@ const principles = [
     <section class="portal-section">
       <div class="page-container split-heading">
         <div>
-          <p class="section-eyebrow">Mission</p>
-          <h2>把联机入口做成玩家可以信任的基础设施。</h2>
+          <p class="section-eyebrow">{{ t('about.mission') }}</p>
+          <h2>{{ t('about.missionTitle') }}</h2>
         </div>
         <p>
-          我们通过节点、合作网络、公开文档与资源入口，将铁锈战争联机场景中分散的连接问题收敛为可理解、可进入、可持续维护的服务体系。
+          {{ t('about.missionDesc') }}
         </p>
       </div>
     </section>

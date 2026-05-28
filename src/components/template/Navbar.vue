@@ -1,37 +1,130 @@
 <template>
-  <nav class="navbar navbar-expand-lg fixed-top portal-navbar" :class="{ 'portal-navbar-compact': isCompact }">
-    <div class="container-lg">
-      <router-link class="navbar-brand portal-brand" to="/">
-        <span class="brand-mark">RCN</span>
+  <nav
+    :class="[
+      isCompact ? 'h-[54px]' : 'h-[68px]',
+      'fixed inset-x-0 top-0 z-[1030] border-b border-slate-900/10 bg-[rgba(244,248,251,0.9)] shadow-[0_10px_28px_rgba(17,19,25,0.05)] backdrop-blur-[22px] backdrop-saturate-125 transition-[height,background,box-shadow] duration-200'
+    ]"
+    @keydown.esc="closeMenu"
+  >
+    <div class="page-container relative flex h-full items-center justify-between gap-3">
+      <router-link class="inline-flex items-center text-[var(--portal-ink)]" to="/" @click="closeMenu">
         <span>
-          <strong>RELAY-CN</strong>
-          <small>Rusted Warfare Service</small>
+          <strong :class="isCompact ? 'text-[14px]' : 'text-[16px]'">RELAY-CN</strong>
+          <small
+            :class="[
+              'mt-0.5 block text-[11px] leading-none text-[var(--portal-muted)]',
+              isCompact ? 'hidden' : 'block'
+            ]"
+          >
+            {{ t('nav.brandSubtitle') }}
+          </small>
         </span>
       </router-link>
-      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#header-nav" aria-controls="header-nav" aria-expanded="false" aria-label="展开导航">
-        <span class="navbar-toggler-icon"></span>
+
+      <button
+        class="inline-flex h-10 w-10 appearance-none cursor-pointer items-center justify-center rounded-lg border border-slate-900/10 bg-transparent p-0 text-[var(--portal-ink)] transition hover:border-[var(--portal-blue)] hover:text-[var(--portal-blue)] md:hidden"
+        type="button"
+        aria-controls="header-nav"
+        :aria-expanded="isMenuOpen.toString()"
+        :aria-label="t('nav.expand')"
+        @click="toggleMenu"
+      >
+        <span class="flex flex-col gap-1.5" aria-hidden="true">
+          <span class="block h-0.5 w-5 rounded-full bg-current"></span>
+          <span class="block h-0.5 w-5 rounded-full bg-current"></span>
+          <span class="block h-0.5 w-5 rounded-full bg-current"></span>
+        </span>
       </button>
-      <div class="collapse navbar-collapse" id="header-nav">
-        <ul class="navbar-nav portal-nav-links ms-auto">
-          <li class="nav-item" v-for="value in navbarData" :key="value.name">
-            <router-link :to="value.url" class="nav-link">{{ value.name }}</router-link>
+
+      <div
+        id="header-nav"
+        :class="[
+          isMenuOpen ? 'flex translate-y-0 opacity-100' : 'hidden md:flex md:translate-y-0 md:opacity-100',
+          'absolute left-0 right-0 top-full mt-3 flex-col gap-1 rounded-lg border border-slate-900/10 bg-[rgba(244,248,251,0.96)] p-3 shadow-[0_18px_44px_rgba(17,19,25,0.14)] backdrop-blur-[22px] backdrop-saturate-125 transition duration-200 md:static md:mt-0 md:flex-1 md:flex-row md:items-center md:justify-end md:border-0 md:bg-transparent md:p-0 md:shadow-none md:backdrop-blur-0'
+        ]"
+      >
+        <ul class="m-0 flex list-none w-full flex-col gap-1 p-0 md:w-auto md:flex-row md:items-center md:justify-end md:gap-1">
+          <li v-for="value in navbarData" :key="value.label">
+            <router-link
+              :to="value.url"
+              class="block w-full rounded-lg px-3 py-2 text-[13px] font-semibold leading-5 text-[var(--portal-ink-soft)] transition hover:text-[var(--portal-blue)] md:w-auto md:px-[11px]"
+              active-class="!text-[var(--portal-blue)]"
+              exact-active-class="!text-[var(--portal-blue)]"
+              @click="closeMenu"
+            >
+              {{ t(value.label) }}
+            </router-link>
           </li>
-          <li class="nav-item" v-for="value in externalLinks" :key="value.name">
-            <a :href="value.url" class="nav-link" target="_blank" rel="noopener">{{ value.name }}</a>
+          <li v-for="value in externalLinks" :key="value.label">
+            <a
+              :href="value.url"
+              class="block w-full rounded-lg px-3 py-2 text-[13px] font-semibold leading-5 text-[var(--portal-ink-soft)] transition hover:text-[var(--portal-blue)] md:w-auto md:px-[11px]"
+              target="_blank"
+              rel="noopener"
+              @click="closeMenu"
+            >
+              {{ t(value.label) }}
+            </a>
           </li>
-          <li class="nav-item dropdown" v-for="(value, index) in navbarDatas" :key="value.name">
-            <a class="nav-link dropdown-toggle" href="#" :id="`navbarDropdownMenuLink-${index}`" role="button" data-bs-toggle="dropdown" aria-expanded="false">{{ value.name }}</a>
-            <ul class="dropdown-menu dropdown-menu-end" :aria-labelledby="`navbarDropdownMenuLink-${index}`">
-              <li v-for="valueC in value.children" :key="valueC.name">
-                <router-link :to="valueC.url" class="dropdown-item">{{ valueC.name }}</router-link>
+          <li v-for="(value, index) in navbarDatas" :key="value.label" class="relative">
+            <button
+              class="flex w-full appearance-none cursor-pointer items-center justify-between rounded-lg border-0 bg-transparent px-3 py-2 text-left text-[13px] font-semibold leading-5 text-[var(--portal-ink-soft)] transition hover:text-[var(--portal-blue)] md:w-auto md:px-[11px]"
+              type="button"
+              :aria-expanded="(openDropdown === index).toString()"
+              @click="toggleDropdown(index)"
+            >
+              <span>{{ t(value.label) }}</span>
+              <span class="ml-2 text-[10px] leading-none transition-transform" :class="openDropdown === index ? 'rotate-180' : ''" aria-hidden="true">▾</span>
+            </button>
+            <ul
+              v-show="openDropdown === index"
+              class="m-0 mt-1 flex list-none flex-col gap-1 rounded-lg border border-slate-900/10 bg-white/95 p-1 shadow-[0_18px_44px_rgba(17,19,25,0.14)] md:absolute md:left-0 md:top-full md:mt-2 md:min-w-44"
+            >
+              <li v-for="valueC in value.children" :key="valueC.label">
+                <router-link
+                  :to="valueC.url"
+                  class="block rounded-md px-3 py-2 text-[13px] font-medium leading-5 text-[var(--portal-ink-soft)] transition hover:bg-[rgba(31,111,235,0.08)] hover:text-[var(--portal-blue)]"
+                  active-class="!text-[var(--portal-blue)]"
+                  exact-active-class="!text-[var(--portal-blue)]"
+                  @click="closeMenu"
+                >
+                  {{ t(valueC.label) }}
+                </router-link>
               </li>
-              <li v-for="valueC in value.externalChildren" :key="valueC.name">
-                <a :href="valueC.url" class="dropdown-item" target="_blank" rel="noopener">{{ valueC.name }}</a>
+              <li v-for="valueC in value.externalChildren" :key="valueC.label">
+                <a
+                  :href="valueC.url"
+                  class="block rounded-md px-3 py-2 text-[13px] font-medium leading-5 text-[var(--portal-ink-soft)] transition hover:bg-[rgba(31,111,235,0.08)] hover:text-[var(--portal-blue)]"
+                  target="_blank"
+                  rel="noopener"
+                  @click="closeMenu"
+                >
+                  {{ t(valueC.label) }}
+                </a>
               </li>
-              </ul>
+            </ul>
+          </li>
+          <li class="nav-item nav-language-item">
+            <button
+              class="block w-full appearance-none cursor-pointer rounded-lg border-0 bg-transparent px-3 py-2 text-left text-[13px] font-semibold leading-5 text-[var(--portal-muted)] transition hover:text-[var(--portal-blue)] md:w-auto md:px-[11px] md:text-center"
+              type="button"
+              :aria-label="t('nav.language')"
+              @click="handleLanguageToggle"
+            >
+              {{ locale === 'zh' ? 'EN' : '中文' }}
+            </button>
           </li>
           <li class="nav-item nav-console-item">
-            <a class="nav-link nav-console-link" href="https://dash.rw.der.kim" target="_blank" rel="noopener">登录控制台</a>
+            <a
+              class="inline-flex w-full items-center justify-between rounded-lg px-3 py-2 text-[13px] font-extrabold leading-5 text-[var(--portal-blue)] transition hover:text-[var(--portal-blue)] md:w-auto md:px-[11px]"
+              href="https://dash.rw.der.kim"
+              target="_blank"
+              rel="noopener"
+              @click="closeMenu"
+            >
+              {{ t('nav.console') }}
+              <span aria-hidden="true">→</span>
+            </a>
           </li>
         </ul>
       </div>
@@ -40,64 +133,66 @@
 </template>
 
 <script setup>
-import {onBeforeUnmount, onMounted, ref} from "vue";
+import { onBeforeUnmount, onMounted, ref } from 'vue';
+import { useI18n } from '../../i18n';
 
 const isCompact = ref(false);
+const isMenuOpen = ref(false);
+const openDropdown = ref(null);
+const { locale, t, toggleLocale } = useI18n();
 
 const navbarData = ref([
-  {
-    url: "/",
-    name: "首页"
-  },
-  {
-    url: "/About",
-    name: "关于我们"
-  },
-  {
-    url: "/FriendlyLinks",
-    name: "友情链接"
-  }
-])
+  { url: '/', label: 'nav.home' },
+  { url: '/About', label: 'nav.about' },
+  { url: '/FriendlyLinks', label: 'nav.links' },
+]);
 
 const externalLinks = ref([
-  {
-    url: "https://maps.rw.nebulapause.com",
-    name: "地图站"
-  },
-  {
-    url: "https://github.com/RELAY-CN",
-    name: "公开项目"
-  }
-])
+  { url: 'https://maps.rw.nebulapause.com', label: 'nav.maps' },
+  { url: 'https://github.com/RELAY-CN', label: 'nav.projects' },
+]);
 
 const navbarDatas = ref([
   {
-    name: "资源",
+    label: 'nav.resources',
     children: [
-      {
-        url: "/Tos",
-        name: "用户服务条款"
-      }
+      { url: '/Tos', label: 'nav.tos' },
     ],
     externalChildren: [
-      {
-        url: "https://www.yuque.com/derdct/relay-cn/join",
-        name: "查看文档"
-      }
-    ]
+      { url: 'https://www.yuque.com/derdct/relay-cn/join', label: 'nav.docs' },
+    ],
   },
-])
+]);
 
 const updateNavbarCompact = () => {
   isCompact.value = window.scrollY > 24;
-}
+};
+
+const toggleMenu = () => {
+  isMenuOpen.value = !isMenuOpen.value;
+  openDropdown.value = null;
+};
+
+const closeMenu = () => {
+  isMenuOpen.value = false;
+  openDropdown.value = null;
+};
+
+const toggleDropdown = (index) => {
+  openDropdown.value = openDropdown.value === index ? null : index;
+};
+
+const handleLanguageToggle = () => {
+  toggleLocale();
+  closeMenu();
+};
 
 onMounted(() => {
   updateNavbarCompact();
   window.addEventListener('scroll', updateNavbarCompact, { passive: true });
-})
+});
 
 onBeforeUnmount(() => {
   window.removeEventListener('scroll', updateNavbarCompact);
-})
+});
 </script>

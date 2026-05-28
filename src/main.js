@@ -4,9 +4,6 @@ import {createApp} from "vue";
 
 import router from './routes'
 
-// 全局 Bootstrap
-import 'bootstrap/dist/css/bootstrap.min.css'
-import 'bootstrap/dist/js/bootstrap.min.js'
 import '@mdi/font/css/materialdesignicons.css'
 import './assets/css/main.css'
 
