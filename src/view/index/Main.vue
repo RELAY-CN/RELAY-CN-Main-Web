@@ -52,24 +52,6 @@ const serviceLinks = computed(() => [
   { title: t('home.maps'), desc: t('home.mapsDesc'), url: mapsUrl, icon: 'mdi-map-outline' },
 ]);
 
-const resourcePreviewItems = computed(() => [
-  {
-    title: t('home.docs'),
-    label: 'Docs',
-    image: 'https://images.nebulapause.com/i/2026/05/28/6a17d302926c4.png',
-  },
-  {
-    title: t('home.maps'),
-    label: 'Maps',
-    image: 'https://images.nebulapause.com/i/2026/05/28/6a17d2ac01eb3.png',
-  },
-  {
-    title: t('home.projects'),
-    label: 'Public Projects',
-    image: 'https://images.nebulapause.com/i/2026/05/28/6a17d354e60f9.png',
-  },
-]);
-
 const nodes = [
   { city: '成都', style: { left: '74%', top: '52%' } },
   { city: '北京', style: { left: '76%', top: '44%' } },
@@ -271,27 +253,6 @@ onBeforeUnmount(() => {
 
     <section class="portal-section portal-section-muted">
       <div class="page-container resource-layout">
-        <div class="ops-preview" aria-label="RELAY-CN 服务能力概览">
-          <div class="ops-preview-head">
-            <span>CONNECTIVITY</span>
-            <strong>RELAY-CN</strong>
-          </div>
-          <div class="ops-chart">
-            <figure class="ops-card" v-for="item in resourcePreviewItems" :key="item.title">
-              <img :src="item.image" :alt="item.title">
-              <figcaption>
-                <span>{{ item.label }}</span>
-                <strong>{{ item.title }}</strong>
-              </figcaption>
-            </figure>
-          </div>
-          <div class="ops-preview-grid">
-            <span>Low Latency</span>
-            <span>Public Projects</span>
-            <span>Maps</span>
-            <span>Docs</span>
-          </div>
-        </div>
         <div class="resource-copy">
           <p class="section-eyebrow">{{ t('home.serviceEntry') }}</p>
           <h2>{{ t('home.serviceEntryTitle') }}</h2>
