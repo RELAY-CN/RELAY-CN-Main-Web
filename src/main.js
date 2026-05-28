@@ -4,6 +4,7 @@ import {createApp} from "vue";
 
 import router from './routes'
 
+import 'bootstrap/dist/css/bootstrap.min.css'
 import '@mdi/font/css/materialdesignicons.css'
 import './assets/css/main.css'
 
