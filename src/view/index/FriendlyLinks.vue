@@ -51,7 +51,7 @@ const getFavicon = (url) => {
 </script>
 
 <template>
-  <section class="bg-[var(--portal-paper)] pb-6 pt-24">
+  <section class="bg-[var(--portal-paper)] pb-8 pt-20 md:pb-10 md:pt-24">
     <div class="page-container">
       <p class="section-eyebrow">{{ t('links.resources') }}</p>
       <h1 class="mt-4 max-w-3xl text-[clamp(34px,4.4vw,56px)] font-black leading-[1.06] text-[var(--portal-ink)]">
@@ -63,16 +63,20 @@ const getFavicon = (url) => {
     </div>
   </section>
 
-  <section class="portal-section">
-    <div class="page-container max-w-[860px]">
-      <p class="section-eyebrow">{{ t('links.directory') }}</p>
-      <h2 class="m-0 max-w-[720px] text-[clamp(30px,3.2vw,42px)] font-black leading-[1.1] text-[var(--portal-ink)]">{{ t('links.directoryTitle') }}</h2>
-      <p class="mt-4 max-w-[720px] text-[16px] leading-[1.85] text-[var(--portal-muted)]">
-        {{ t('links.directoryDesc') }}
-      </p>
+  <section class="border-b border-slate-900/10 bg-[var(--portal-paper)] pb-20 pt-0 md:pb-24">
+    <div class="page-container link-directory-heading border-t border-slate-900/10 pt-7 md:pt-9">
+      <div class="grid gap-5 lg:grid-cols-[minmax(0,0.88fr)_minmax(0,1.12fr)] lg:items-end">
+        <div>
+          <p class="section-eyebrow">{{ t('links.directory') }}</p>
+          <h2 class="m-0 max-w-[660px] text-[clamp(30px,3.2vw,42px)] font-black leading-[1.1] text-[var(--portal-ink)]">{{ t('links.directoryTitle') }}</h2>
+        </div>
+        <p class="m-0 max-w-[660px] text-[16px] leading-[1.85] text-[var(--portal-muted)] lg:justify-self-end">
+          {{ t('links.directoryDesc') }}
+        </p>
+      </div>
     </div>
 
-    <div class="page-container mt-11 grid gap-px border border-slate-900/10 bg-slate-900/10 md:grid-cols-2 xl:grid-cols-3">
+    <div class="page-container link-card-grid mt-8 grid gap-px border border-slate-900/10 bg-slate-900/10 md:mt-10 md:grid-cols-2 xl:grid-cols-3">
       <a
         v-for="link in links"
         :key="link.name"
