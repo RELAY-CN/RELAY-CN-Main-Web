@@ -7,7 +7,7 @@
     @keydown.esc="closeMenu"
   >
     <div class="page-container relative flex h-full items-center justify-between gap-3">
-      <router-link class="inline-flex items-center text-[var(--portal-ink)]" to="/" @click="closeMenu">
+      <router-link class="inline-flex items-center text-[var(--portal-ink)]" to="/" @click="handleInternalNavigation('/')">
         <span>
           <strong :class="isCompact ? 'text-[14px]' : 'text-[16px]'">RELAY-CN</strong>
           <small
@@ -50,7 +50,7 @@
               class="block w-full rounded-lg px-3 py-2 text-[13px] font-semibold leading-5 text-[var(--portal-ink-soft)] transition hover:text-[var(--portal-blue)] md:w-auto md:px-[11px]"
               active-class="!text-[var(--portal-blue)]"
               exact-active-class="!text-[var(--portal-blue)]"
-              @click="closeMenu"
+              @click="handleInternalNavigation(value.url)"
             >
               {{ t(value.label) }}
             </router-link>
@@ -86,7 +86,7 @@
                   class="block rounded-md px-3 py-2 text-[13px] font-medium leading-5 text-[var(--portal-ink-soft)] transition hover:bg-[rgba(31,111,235,0.08)] hover:text-[var(--portal-blue)]"
                   active-class="!text-[var(--portal-blue)]"
                   exact-active-class="!text-[var(--portal-blue)]"
-                  @click="closeMenu"
+                  @click="handleInternalNavigation(valueC.url)"
                 >
                   {{ t(valueC.label) }}
                 </router-link>
@@ -134,11 +134,13 @@
 
 <script setup>
 import { onBeforeUnmount, onMounted, ref } from 'vue';
+import { useRoute } from 'vue-router';
 import { useI18n } from '../../i18n';
 
 const isCompact = ref(false);
 const isMenuOpen = ref(false);
 const openDropdown = ref(null);
+const route = useRoute();
 const { locale, t, toggleLocale } = useI18n();
 
 const navbarData = ref([
@@ -176,6 +178,18 @@ const toggleMenu = () => {
 const closeMenu = () => {
   isMenuOpen.value = false;
   openDropdown.value = null;
+};
+
+const scrollToPageTop = () => {
+  window.scrollTo({ top: 0, left: 0, behavior: 'smooth' });
+};
+
+const handleInternalNavigation = (targetPath) => {
+  closeMenu();
+
+  if (route.path === targetPath) {
+    scrollToPageTop();
+  }
 };
 
 const toggleDropdown = (index) => {
