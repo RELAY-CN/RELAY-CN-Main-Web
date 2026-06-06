@@ -1,5 +1,6 @@
 <script setup>
 import Footer from "../../components/template/Footer.vue";
+import IconSymbol from "../../components/IconSymbol.vue";
 import { computed } from 'vue';
 import { useI18n } from '../../i18n';
 
@@ -90,6 +91,9 @@ const getFavicon = (url) => {
             :src="getFavicon(link.url)"
             :alt="link.name"
             class="h-7 w-7 object-contain md:h-10 md:w-10"
+            loading="lazy"
+            decoding="async"
+            fetchpriority="low"
             @error="e => e.target.src = fallbackIcon"
           >
         </span>
@@ -97,7 +101,7 @@ const getFavicon = (url) => {
           <strong class="block text-[16px] font-semibold leading-tight text-[var(--portal-ink)] md:text-[17px]">{{ link.name }}</strong>
           <small class="mt-1.5 block text-[12px] leading-[1.45] text-[var(--portal-muted)] md:text-[13px]">{{ link.desc }}</small>
         </span>
-        <i class="mdi mdi-open-in-new text-[17px] text-[var(--portal-muted)] md:text-base" aria-hidden="true"></i>
+        <IconSymbol class="link-open-icon text-[var(--portal-muted)]" name="open" size="18" />
       </a>
     </div>
   </section>

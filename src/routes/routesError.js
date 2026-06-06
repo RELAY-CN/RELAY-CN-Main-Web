@@ -1,5 +1,3 @@
-import Home from "../view/index/Main.vue";
-
 export default [
     {
         path: '/:pathMatch(.*)',

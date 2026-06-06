@@ -22,7 +22,6 @@ for (const path in coreRoutes) {
 
 for (const module in modules) {
     const indexRoutePath = path.dirname(module);
-    console.log(indexRoutePath)
     if (!utilsNames.includes(indexRoutePath)) {
         const fileDefault = modules[module].default[0];
 
