@@ -27,7 +27,7 @@ body {
   padding-top: 68px;
   background: var(--portal-paper);
   color: var(--portal-ink);
-  font-family: Inter, "PingFang SC", "Microsoft YaHei", Arial, sans-serif;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", Arial, sans-serif;
   overflow-x: hidden;
   text-rendering: optimizeLegibility;
 }
@@ -571,9 +571,9 @@ a {
   border-right: 0;
 }
 
-.capability-card i {
+.capability-icon {
+  display: block;
   color: var(--portal-blue);
-  font-size: 30px;
 }
 
 .capability-card h3,
@@ -609,12 +609,13 @@ a {
   padding-left: 10px;
 }
 
-.resource-link > i:first-child {
+.resource-icon {
   color: var(--portal-blue);
-  font-size: 28px;
 }
 
-.resource-link > i:last-child {
+.resource-open-icon,
+.link-open-icon {
+  display: block;
   color: var(--portal-muted);
 }
 

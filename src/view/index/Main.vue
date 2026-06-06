@@ -1,13 +1,17 @@
 <script setup>
 import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import Footer from "../../components/template/Footer.vue";
+import IconSymbol from "../../components/IconSymbol.vue";
 import { useI18n } from '../../i18n';
 
 const githubUrl = 'https://github.com/RELAY-CN';
 const mapsUrl = 'https://maps.rw.nebulapause.com';
 const joinGuideUrl = 'https://www.yuque.com/derdct/relay-cn/join';
 const typedLine = ref('');
+const prefersReducedMotion = ref(false);
 let typingTimer = null;
+let motionPreferenceQuery = null;
+let motionPreferenceHandler = null;
 const { locale, t } = useI18n();
 
 const heroTypingText = computed(() => t('home.heroLine'));
@@ -25,31 +29,31 @@ const metrics = computed(() => [
 
 const capabilities = computed(() => [
   {
-    icon: 'mdi-server-network',
+    icon: 'server',
     title: t('home.capabilityServer'),
     text: t('home.capabilityServerText'),
   },
   {
-    icon: 'mdi-router-network',
+    icon: 'network',
     title: t('home.capabilityLatency'),
     text: t('home.capabilityLatencyText'),
   },
   {
-    icon: 'mdi-github',
+    icon: 'github',
     title: t('home.capabilityProjects'),
     text: t('home.capabilityProjectsText'),
   },
   {
-    icon: 'mdi-map-search-outline',
+    icon: 'mapSearch',
     title: t('home.capabilityMaps'),
     text: t('home.capabilityMapsText'),
   },
 ]);
 
 const serviceLinks = computed(() => [
-  { title: t('home.docs'), desc: t('home.docsDesc'), url: joinGuideUrl, icon: 'mdi-book-open-page-variant' },
-  { title: t('home.projects'), desc: t('home.projectsDesc'), url: githubUrl, icon: 'mdi-github' },
-  { title: t('home.maps'), desc: t('home.mapsDesc'), url: mapsUrl, icon: 'mdi-map-outline' },
+  { title: t('home.docs'), desc: t('home.docsDesc'), url: joinGuideUrl, icon: 'book' },
+  { title: t('home.projects'), desc: t('home.projectsDesc'), url: githubUrl, icon: 'github' },
+  { title: t('home.maps'), desc: t('home.mapsDesc'), url: mapsUrl, icon: 'map' },
 ]);
 
 const nodes = [
@@ -77,7 +81,22 @@ const providerLogos = [
 
 const providerTickerLogos = [...providerLogos, ...providerLogos];
 
+const clearHeroTypingTimer = () => {
+  if (typingTimer) {
+    window.clearInterval(typingTimer);
+    typingTimer = null;
+  }
+};
+
 const startHeroTyping = () => {
+  clearHeroTypingTimer();
+
+  // 尊重系统减少动态效果设置，避免在 reduced-motion 下继续运行打字机定时器。
+  if (prefersReducedMotion.value) {
+    typedLine.value = heroTypingText.value;
+    return;
+  }
+
   typedLine.value = '';
   let index = 0;
   const text = heroTypingText.value;
@@ -92,20 +111,34 @@ const startHeroTyping = () => {
 };
 
 onMounted(() => {
+  motionPreferenceQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+  motionPreferenceHandler = (event) => {
+    prefersReducedMotion.value = event.matches;
+  };
+  prefersReducedMotion.value = motionPreferenceQuery.matches;
+
+  if (motionPreferenceQuery.addEventListener) {
+    motionPreferenceQuery.addEventListener('change', motionPreferenceHandler);
+  } else {
+    motionPreferenceQuery.addListener(motionPreferenceHandler);
+  }
+
   startHeroTyping();
 });
 
-watch(locale, () => {
-  if (typingTimer) {
-    window.clearInterval(typingTimer);
-    typingTimer = null;
-  }
+watch([locale, prefersReducedMotion], () => {
   startHeroTyping();
 });
 
 onBeforeUnmount(() => {
-  if (typingTimer) {
-    window.clearInterval(typingTimer);
+  clearHeroTypingTimer();
+
+  if (motionPreferenceQuery && motionPreferenceHandler) {
+    if (motionPreferenceQuery.removeEventListener) {
+      motionPreferenceQuery.removeEventListener('change', motionPreferenceHandler);
+    } else {
+      motionPreferenceQuery.removeListener(motionPreferenceHandler);
+    }
   }
 });
 </script>
@@ -183,7 +216,13 @@ onBeforeUnmount(() => {
       <div class="provider-ticker" aria-label="合作伙伴">
         <div class="provider-track">
           <span class="provider-logo" v-for="(provider, index) in providerTickerLogos" :key="`${provider.alt}-${index}`">
-            <img :src="provider.src" :alt="index < providerLogos.length ? provider.alt : ''">
+            <img
+              :src="provider.src"
+              :alt="index < providerLogos.length ? provider.alt : ''"
+              loading="lazy"
+              decoding="async"
+              fetchpriority="low"
+            >
           </span>
         </div>
       </div>
@@ -199,7 +238,7 @@ onBeforeUnmount(() => {
 
       <div class="page-container capability-grid">
         <article class="capability-card" v-for="item in capabilities" :key="item.title">
-          <i class="mdi" :class="item.icon" aria-hidden="true"></i>
+          <IconSymbol class="capability-icon" :name="item.icon" size="30" />
           <h3>{{ item.title }}</h3>
           <p>{{ item.text }}</p>
         </article>
@@ -217,12 +256,12 @@ onBeforeUnmount(() => {
         </div>
         <div class="resource-list">
           <a class="resource-link" v-for="link in serviceLinks" :key="link.title" :href="link.url" target="_blank" rel="noopener">
-            <i class="mdi" :class="link.icon" aria-hidden="true"></i>
+            <IconSymbol class="resource-icon" :name="link.icon" size="28" />
             <span>
               <strong>{{ link.title }}</strong>
               <small>{{ link.desc }}</small>
             </span>
-            <i class="mdi mdi-open-in-new" aria-hidden="true"></i>
+            <IconSymbol class="resource-open-icon" name="open" size="22" />
           </a>
         </div>
       </div>
@@ -241,7 +280,7 @@ onBeforeUnmount(() => {
           </ul>
         </div>
         <div class="topology-map" :aria-label="t('home.worldMap')">
-          <img alt="World Map" src="../../assets/image/world-map.svg">
+          <img alt="World Map" src="../../assets/image/world-map.svg" loading="lazy" decoding="async" fetchpriority="low">
           <span class="map-node" v-for="node in nodes" :key="`${node.city}-pin`" :style="node.style">
             <span></span>
             {{ node.city }}
