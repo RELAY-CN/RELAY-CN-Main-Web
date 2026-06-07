@@ -149,11 +149,13 @@ async def audit_reduced_motion(browser):
     await page.goto(BASE_URL, wait_until="domcontentloaded", timeout=30_000)
     await page.locator(".typing-text").wait_for(timeout=5_000)
     hero_line = (await page.locator(".typing-text").inner_text(timeout=1_000)).strip()
+    active_animations = await collect_active_motion_animations(page)
     metrics = await collect_page_metrics(page)
     await page.screenshot(path=str(OUT_DIR / "home-reduced-motion.png"), full_page=True)
     await page.close()
 
     assert hero_line == HERO_LINE_ZH, f"reduced-motion: hero line was not rendered immediately: {hero_line}"
+    assert not active_animations, f"reduced-motion: active animations found: {active_animations}"
     return {
         "name": "home-reduced-motion",
         "path": "/",
@@ -337,6 +339,35 @@ async def collect_page_metrics(page):
             visibleMainCount,
           };
         }"""
+    )
+
+
+async def collect_active_motion_animations(page):
+    return await page.evaluate(
+        """() => document.getAnimations({ subtree: true })
+          .filter((animation) => {
+            const timing = animation.effect?.getComputedTiming?.();
+            const target = animation.effect?.target;
+            if (!timing || !(target instanceof Element)) {
+              return false;
+            }
+
+            const box = target.getBoundingClientRect();
+            const style = getComputedStyle(target);
+            const visible = box.width > 0 && box.height > 0 && style.display !== "none" && style.visibility !== "hidden";
+            const longRunning = timing.iterations === Infinity || timing.duration > 100;
+            return visible && longRunning && animation.playState === "running";
+          })
+          .map((animation) => {
+            const target = animation.effect.target;
+            const timing = animation.effect.getComputedTiming();
+            return {
+              animationName: animation.animationName || "",
+              className: typeof target.className === "string" ? target.className : "",
+              duration: timing.duration,
+              iterations: timing.iterations === Infinity ? "Infinity" : timing.iterations,
+            };
+          })"""
     )
 
 

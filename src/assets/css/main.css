@@ -1296,9 +1296,12 @@ p:last-child {
     animation-iteration-count: 1 !important;
   }
 
+  /* 覆盖组件动画与 Tailwind 动画，避免 reduced-motion 下出现漏网的无限动态效果。 */
   *,
   ::before,
   ::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
     scroll-behavior: auto !important;
     transition-duration: 0.001ms !important;
   }
