@@ -105,6 +105,7 @@ async def audit_mobile_navigation(browser):
     await page.locator('#header-nav a[href="/Tos"]').click()
     await page.wait_for_url(f"{BASE_URL}/Tos", wait_until="networkidle", timeout=30_000)
 
+    metrics = await collect_page_metrics(page)
     await page.screenshot(path=str(OUT_DIR / "mobile-navigation.png"), full_page=True)
     await page.close()
     return {
@@ -112,13 +113,7 @@ async def audit_mobile_navigation(browser):
         "path": "/",
         "console": console_messages,
         "failedRequests": failed_requests,
-        "metrics": {
-            "horizontalOverflow": False,
-            "mdiCount": 0,
-            "iconBoxes": [],
-            "resources": [],
-            "blankLinks": [],
-        },
+        "metrics": metrics,
     }
 
 
@@ -132,6 +127,7 @@ async def audit_reduced_motion(browser):
     await page.goto(BASE_URL, wait_until="domcontentloaded", timeout=30_000)
     await page.locator(".typing-text").wait_for(timeout=5_000)
     hero_line = (await page.locator(".typing-text").inner_text(timeout=1_000)).strip()
+    metrics = await collect_page_metrics(page)
     await page.screenshot(path=str(OUT_DIR / "home-reduced-motion.png"), full_page=True)
     await page.close()
 
@@ -141,13 +137,7 @@ async def audit_reduced_motion(browser):
         "path": "/",
         "console": console_messages,
         "failedRequests": failed_requests,
-        "metrics": {
-            "horizontalOverflow": False,
-            "mdiCount": 0,
-            "iconBoxes": [],
-            "resources": [],
-            "blankLinks": [],
-        },
+        "metrics": metrics,
     }
 
 
