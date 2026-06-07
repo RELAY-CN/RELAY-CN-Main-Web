@@ -2,7 +2,7 @@ import Home from "../view/index/Main.vue";
 
 export default [
     {
-        path: '/',  // 重定向到home页面
+        path: '/',
         name: 'Index',
         component: Home,
     },
@@ -12,7 +12,7 @@ export default [
         component: () => import('../view/index/About.vue')
     },
     {
-        path: '/FriendlyLinks',  // 重定向到home页面
+        path: '/FriendlyLinks',
         name: 'Index-FriendlyLinks',
         component: () => import('../view/index/FriendlyLinks.vue')
     },
