@@ -1,6 +1,9 @@
 <template>
-  <main class="not-found">
-    <p><b>404.</b> <ins>That’s an error.</ins></p>
+  <main class="not-found" aria-labelledby="not-found-title">
+    <div class="not-found-title-line">
+      <h1 id="not-found-title">404.</h1>
+      <ins>That’s an error.</ins>
+    </div>
     <p>The requested URL not found on this server. <ins>That’s all we know.</ins></p>
   </main>
 </template>
@@ -18,6 +21,22 @@
 .not-found p {
   margin: 11px 0 22px;
   overflow: hidden;
+}
+
+.not-found-title-line {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  margin: 11px 0 22px;
+  overflow: hidden;
+}
+
+.not-found h1 {
+  display: inline;
+  margin: 0;
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
 }
 
 .not-found ins {
