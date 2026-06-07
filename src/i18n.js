@@ -32,6 +32,9 @@ const messages = {
       docs: '查看文档',
       tos: '服务条款',
       contact: '联系我们',
+      qq: '腾讯 QQ：1346535085',
+      version: '版本 2026.05',
+      statusOnline: '系统在线',
       copyright: '© 2026 NebulaPause.Group / RELAY-CN.Team All rights reserved.',
     },
     home: {
@@ -194,6 +197,9 @@ const messages = {
       docs: 'Documentation',
       tos: 'Terms of Service',
       contact: 'Contact',
+      qq: 'Tencent QQ: 1346535085',
+      version: 'VER. 2026.05',
+      statusOnline: 'SYSTEM ONLINE',
       copyright: '© 2026 NebulaPause.Group / RELAY-CN.Team All rights reserved.',
     },
     home: {
