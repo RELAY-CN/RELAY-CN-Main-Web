@@ -1,4 +1,5 @@
 <script setup>
+import IconSymbol from '../IconSymbol.vue';
 import { useI18n } from '../../i18n';
 
 const { locale, setLocale, t } = useI18n();
@@ -19,19 +20,11 @@ const { locale, setLocale, t } = useI18n();
           <span class="mb-3 block text-[11px] font-black uppercase tracking-[0.16em] text-[var(--portal-blue)]">{{ t('footer.products') }}</span>
           <a class="flex items-center gap-1.5 text-sm font-semibold leading-6 text-[var(--portal-ink-soft)] transition hover:text-[var(--portal-blue)]" href="https://dash.rw.der.kim" target="_blank" rel="noopener noreferrer">
             <span>{{ t('footer.relayCn') }}</span>
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-3 w-3 opacity-50" aria-hidden="true">
-              <path d="M15 3h6v6"></path>
-              <path d="M10 14 21 3"></path>
-              <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
-            </svg>
+            <IconSymbol class="opacity-50" name="open" size="12" />
           </a>
           <a class="mt-2 flex items-center gap-1.5 text-sm font-semibold leading-6 text-[var(--portal-ink-soft)] transition hover:text-[var(--portal-blue)]" href="https://maps.rw.nebulapause.com" target="_blank" rel="noopener noreferrer">
             <span>{{ t('footer.maps') }}</span>
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-3 w-3 opacity-50" aria-hidden="true">
-              <path d="M15 3h6v6"></path>
-              <path d="M10 14 21 3"></path>
-              <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
-            </svg>
+            <IconSymbol class="opacity-50" name="open" size="12" />
           </a>
         </div>
 
@@ -39,19 +32,11 @@ const { locale, setLocale, t } = useI18n();
           <span class="mb-3 block text-[11px] font-black uppercase tracking-[0.16em] text-[var(--portal-blue)]">{{ t('footer.team') }}</span>
           <a class="flex items-center gap-1.5 text-sm font-semibold leading-6 text-[var(--portal-ink-soft)] transition hover:text-[var(--portal-blue)]" href="https://github.com/RELAY-CN" target="_blank" rel="noopener noreferrer">
             <span>{{ t('footer.github') }}</span>
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-3 w-3 opacity-50" aria-hidden="true">
-              <path d="M15 3h6v6"></path>
-              <path d="M10 14 21 3"></path>
-              <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
-            </svg>
+            <IconSymbol class="opacity-50" name="open" size="12" />
           </a>
           <a class="mt-2 flex items-center gap-1.5 text-sm font-semibold leading-6 text-[var(--portal-ink-soft)] transition hover:text-[var(--portal-blue)]" href="https://www.yuque.com/derdct/relay-cn/join" target="_blank" rel="noopener noreferrer">
             <span>{{ t('footer.docs') }}</span>
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-3 w-3 opacity-50" aria-hidden="true">
-              <path d="M15 3h6v6"></path>
-              <path d="M10 14 21 3"></path>
-              <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
-            </svg>
+            <IconSymbol class="opacity-50" name="open" size="12" />
           </a>
           <router-link class="mt-2 block text-sm font-semibold leading-6 text-[var(--portal-ink-soft)] transition hover:text-[var(--portal-blue)]" to="/Tos">
             {{ t('footer.tos') }}
