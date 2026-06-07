@@ -46,7 +46,7 @@ const principles = computed(() => [
       </div>
     </section>
 
-    <section class="subpage-metrics" aria-label="RELAY-CN 数据摘要">
+    <section class="subpage-metrics" :aria-label="t('about.metricsSummary')">
       <div class="page-container subpage-metric-grid">
         <div v-for="stat in stats" :key="stat.label">
           <span>{{ stat.value }}</span>
