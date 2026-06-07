@@ -60,7 +60,7 @@
               :href="value.url"
               class="block w-full rounded-lg px-3 py-2 text-[13px] font-semibold leading-5 text-[var(--portal-ink-soft)] transition hover:text-[var(--portal-blue)] md:w-auto md:px-[11px]"
               target="_blank"
-              rel="noopener"
+              rel="noopener noreferrer"
               @click="closeMenu"
             >
               {{ t(value.label) }}
@@ -96,7 +96,7 @@
                   :href="valueC.url"
                   class="block rounded-md px-3 py-2 text-[13px] font-medium leading-5 text-[var(--portal-ink-soft)] transition hover:bg-[rgba(31,111,235,0.08)] hover:text-[var(--portal-blue)]"
                   target="_blank"
-                  rel="noopener"
+                  rel="noopener noreferrer"
                   @click="closeMenu"
                 >
                   {{ t(valueC.label) }}
@@ -119,7 +119,7 @@
               class="inline-flex w-full items-center justify-between rounded-lg px-3 py-2 text-[13px] font-extrabold leading-5 text-[var(--portal-blue)] transition hover:text-[var(--portal-blue)] md:w-auto md:px-[11px]"
               href="https://dash.rw.der.kim"
               target="_blank"
-              rel="noopener"
+              rel="noopener noreferrer"
               @click="closeMenu"
             >
               {{ t('nav.console') }}

@@ -85,7 +85,7 @@ const links = computed(() => [
         class="grid min-h-[92px] grid-cols-[38px_minmax(0,1fr)_18px] items-center gap-[12px] rounded-[8px] !border !border-slate-900/10 bg-[rgba(251,253,255,0.72)] p-[16px] text-inherit shadow-[0_10px_28px_rgba(17,19,25,0.04)] transition duration-200 hover:-translate-y-0.5 hover:bg-[rgba(251,253,255,0.92)] hover:shadow-[0_14px_34px_rgba(17,19,25,0.08)] md:min-h-[136px] md:grid-cols-[40px_minmax(0,1fr)_auto] md:gap-4 md:rounded-none md:!border-0 md:bg-[rgba(244,248,251,0.58)] md:p-5 md:shadow-none"
         :href="link.url"
         target="_blank"
-        rel="noopener"
+        rel="noopener noreferrer"
       >
         <span class="flex h-[38px] w-[38px] items-center justify-center rounded-[8px] bg-white/70 ring-1 ring-slate-900/10 md:h-10 md:w-10 md:bg-transparent md:ring-0">
           <span
