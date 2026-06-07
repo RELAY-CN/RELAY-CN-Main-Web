@@ -289,32 +289,34 @@ def is_external_resource(resource_url):
 async def run_browser_smoke():
     async with async_playwright() as playwright:
         browser = await playwright.chromium.launch()
-        cases = [
-            ("/", "home-desktop", {"width": 1440, "height": 1100}),
-            ("/", "home-mobile", {"width": 390, "height": 900}),
-            ("/About", "about-desktop", {"width": 1440, "height": 1000}),
-            ("/FriendlyLinks", "links-desktop", {"width": 1440, "height": 1000}),
-            ("/FriendlyLinks", "links-mobile", {"width": 390, "height": 900}),
-            ("/Tos", "tos-mobile", {"width": 390, "height": 900}),
-        ]
-        results = []
-        for path, name, viewport in cases:
-            result = await audit_page(browser, path, name, viewport)
+        try:
+            cases = [
+                ("/", "home-desktop", {"width": 1440, "height": 1100}),
+                ("/", "home-mobile", {"width": 390, "height": 900}),
+                ("/About", "about-desktop", {"width": 1440, "height": 1000}),
+                ("/FriendlyLinks", "links-desktop", {"width": 1440, "height": 1000}),
+                ("/FriendlyLinks", "links-mobile", {"width": 390, "height": 900}),
+                ("/Tos", "tos-mobile", {"width": 390, "height": 900}),
+            ]
+            results = []
+            for path, name, viewport in cases:
+                result = await audit_page(browser, path, name, viewport)
+                assert_page_result(result)
+                results.append(result)
+            result = await audit_mobile_navigation(browser)
             assert_page_result(result)
             results.append(result)
-        result = await audit_mobile_navigation(browser)
-        assert_page_result(result)
-        results.append(result)
-        result = await audit_reduced_motion(browser)
-        assert_page_result(result)
-        results.append(result)
-        result = await audit_storage_blocked_locale(browser)
-        assert_page_result(result)
-        results.append(result)
-        result = await audit_not_found_route(browser)
-        assert_page_result(result)
-        results.append(result)
-        await browser.close()
+            result = await audit_reduced_motion(browser)
+            assert_page_result(result)
+            results.append(result)
+            result = await audit_storage_blocked_locale(browser)
+            assert_page_result(result)
+            results.append(result)
+            result = await audit_not_found_route(browser)
+            assert_page_result(result)
+            results.append(result)
+        finally:
+            await browser.close()
     return results
 
 
