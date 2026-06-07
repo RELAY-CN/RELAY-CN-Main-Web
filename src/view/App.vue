@@ -1,5 +1,5 @@
 <template>
-  <div id="app">
+  <div>
     <Navbar v-show="($route.name !== undefined && $route.name.startsWith('Index'))"></Navbar>
     <router-view></router-view>
   </div>
