@@ -1,5 +1,6 @@
 <template>
   <nav
+    ref="navbarElement"
     :class="[
       isCompact ? 'h-[54px]' : 'h-[68px]',
       'fixed inset-x-0 top-0 z-[1030] border-b border-slate-900/10 bg-[rgba(244,248,251,0.9)] shadow-[0_10px_28px_rgba(17,19,25,0.05)] backdrop-blur-[22px] backdrop-saturate-125 transition-[height,background,box-shadow] duration-200'
@@ -142,6 +143,7 @@ import { useI18n } from '../../i18n';
 const isCompact = ref(false);
 const isMenuOpen = ref(false);
 const openDropdown = ref(null);
+const navbarElement = ref(null);
 const route = useRoute();
 const { locale, t, toggleLocale } = useI18n();
 
@@ -198,6 +200,18 @@ const toggleDropdown = (index) => {
   openDropdown.value = openDropdown.value === index ? null : index;
 };
 
+const handleDocumentPointerDown = (event) => {
+  if (!isMenuOpen.value && openDropdown.value === null) {
+    return;
+  }
+
+  if (navbarElement.value?.contains(event.target)) {
+    return;
+  }
+
+  closeMenu();
+};
+
 const handleLanguageToggle = () => {
   toggleLocale();
   closeMenu();
@@ -206,9 +220,11 @@ const handleLanguageToggle = () => {
 onMounted(() => {
   updateNavbarCompact();
   window.addEventListener('scroll', updateNavbarCompact, { passive: true });
+  document.addEventListener('pointerdown', handleDocumentPointerDown);
 });
 
 onBeforeUnmount(() => {
   window.removeEventListener('scroll', updateNavbarCompact);
+  document.removeEventListener('pointerdown', handleDocumentPointerDown);
 });
 </script>
