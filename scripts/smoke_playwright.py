@@ -179,6 +179,35 @@ async def audit_storage_blocked_locale(browser):
     }
 
 
+async def audit_english_accessibility_labels(browser):
+    page = await browser.new_page(viewport={"width": 1440, "height": 1000})
+    console_messages = []
+    failed_requests = []
+    attach_page_observers(page, console_messages, failed_requests)
+
+    await page.goto(BASE_URL, wait_until="networkidle", timeout=30_000)
+    await page.locator('button[aria-label="语言"]').click()
+    await page.locator('button[aria-label="Language"]').wait_for(timeout=5_000)
+    await page.locator('[aria-label="RELAY-CN basic information"]').wait_for(timeout=1_000)
+    await page.locator('[aria-label="Operational capability summary"]').wait_for(timeout=1_000)
+    await page.locator('[aria-label="Partners"]').wait_for(timeout=1_000)
+
+    await page.locator('a[href="/About"]').first.click()
+    await page.wait_for_url(f"{BASE_URL}/About", wait_until="networkidle", timeout=30_000)
+    await page.locator('[aria-label="RELAY-CN data summary"]').wait_for(timeout=1_000)
+
+    metrics = await collect_page_metrics(page)
+    await page.screenshot(path=str(OUT_DIR / "english-accessibility-labels.png"), full_page=True)
+    await page.close()
+    return {
+        "name": "english-accessibility-labels",
+        "path": "/",
+        "console": console_messages,
+        "failedRequests": failed_requests,
+        "metrics": metrics,
+    }
+
+
 async def audit_not_found_route(browser):
     page = await browser.new_page(viewport={"width": 390, "height": 720})
     console_messages = []
@@ -306,6 +335,9 @@ async def run_browser_smoke():
             assert_page_result(result)
             results.append(result)
             result = await audit_storage_blocked_locale(browser)
+            assert_page_result(result)
+            results.append(result)
+            result = await audit_english_accessibility_labels(browser)
             assert_page_result(result)
             results.append(result)
             result = await audit_not_found_route(browser)
