@@ -284,12 +284,43 @@ const messages = {
 };
 
 function loadLocale() {
-  if (typeof localStorage === 'undefined') {
+  const storage = getLocaleStorage();
+  if (!storage) {
     return fallbackLocale;
   }
 
-  const stored = localStorage.getItem(STORAGE_KEY);
-  return stored === 'en' || stored === 'zh' ? stored : fallbackLocale;
+  try {
+    const stored = storage.getItem(STORAGE_KEY);
+    return stored === 'en' || stored === 'zh' ? stored : fallbackLocale;
+  } catch {
+    return fallbackLocale;
+  }
+}
+
+function getLocaleStorage() {
+  if (typeof window === 'undefined') {
+    return null;
+  }
+
+  try {
+    // 浏览器隐私策略可能让 localStorage getter 抛异常，语言默认值不能阻断页面初始化。
+    return window.localStorage;
+  } catch {
+    return null;
+  }
+}
+
+function persistLocale(nextLocale) {
+  const storage = getLocaleStorage();
+  if (!storage) {
+    return;
+  }
+
+  try {
+    storage.setItem(STORAGE_KEY, nextLocale);
+  } catch {
+    // 存储失败时保留本次内存态语言，避免交互被浏览器策略打断。
+  }
 }
 
 function resolveMessage(path) {
@@ -308,9 +339,7 @@ export function useI18n() {
       return;
     }
     locale.value = nextLocale;
-    if (typeof localStorage !== 'undefined') {
-      localStorage.setItem(STORAGE_KEY, nextLocale);
-    }
+    persistLocale(nextLocale);
   };
 
   const toggleLocale = () => {
