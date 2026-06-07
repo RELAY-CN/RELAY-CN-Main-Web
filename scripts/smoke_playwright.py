@@ -22,6 +22,14 @@ HOME_HEADING_ZH = f"RELAY-CN {HERO_LINE_ZH}"
 HOME_HEADING_EN = f"RELAY-CN {HERO_LINE_EN}"
 WORLD_MAP_ALT_ZH = "节点覆盖示意图"
 WORLD_MAP_ALT_EN = "Node coverage map"
+PAGE_TITLES_ZH = {
+    "/": "RELAY-CN",
+    "/About": "关于我们 - RELAY-CN",
+    "/FriendlyLinks": "合作资源 - RELAY-CN",
+    "/Tos": "用户服务条款 - RELAY-CN",
+    "/missing-route": "没有找到这个页面 - RELAY-CN",
+}
+PAGE_TITLE_ABOUT_EN = "About - RELAY-CN"
 APP_READY_SELECTOR = "#app > div"
 
 
@@ -87,6 +95,7 @@ async def audit_page(browser, path, name, viewport):
     attach_page_observers(page, console_messages, failed_requests)
 
     await goto_app_page(page, path)
+    await assert_page_title(page, PAGE_TITLES_ZH[path], name)
     if path == "/":
         await assert_home_heading_name(page, HOME_HEADING_ZH, name)
         await assert_world_map_alt(page, WORLD_MAP_ALT_ZH, name)
@@ -232,6 +241,7 @@ async def audit_english_accessibility_labels(browser):
 
     await page.locator('a[href="/About"]').first.click()
     await wait_for_app_url(page, "/About")
+    await assert_page_title(page, PAGE_TITLE_ABOUT_EN, "english-a11y")
     await page.locator('[aria-label="RELAY-CN data summary"]').wait_for(timeout=1_000)
 
     metrics = await collect_page_metrics(page)
@@ -253,6 +263,7 @@ async def audit_not_found_route(browser):
     attach_page_observers(page, console_messages, failed_requests)
 
     await goto_app_page(page, "/missing-route")
+    await assert_page_title(page, PAGE_TITLES_ZH["/missing-route"], "not-found")
     await page.locator(".not-found").wait_for(timeout=5_000)
     not_found_text = (await page.locator(".not-found").inner_text(timeout=1_000)).strip()
     heading_text = (await page.get_by_role("heading", name="404").inner_text(timeout=1_000)).strip()
@@ -357,6 +368,11 @@ async def collect_page_metrics(page):
 async def assert_home_heading_name(page, expected_name, name):
     heading_count = await page.get_by_role("heading", name=expected_name).count()
     assert heading_count == 1, f"{name}: home heading accessible name mismatch"
+
+
+async def assert_page_title(page, expected_title, name):
+    actual_title = await page.title()
+    assert actual_title == expected_title, f"{name}: page title mismatch: {actual_title}"
 
 
 async def assert_world_map_alt(page, expected_name, name):

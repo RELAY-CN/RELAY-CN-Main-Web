@@ -6,5 +6,28 @@
 </template>
 
 <script setup>
+import { watchEffect } from 'vue';
+import { useRoute } from 'vue-router';
 import Navbar from "../components/template/Navbar.vue";
+import { useI18n } from '../i18n';
+
+const route = useRoute();
+const { t } = useI18n();
+
+const titleKeysByRouteName = {
+  'Index-About': 'nav.about',
+  'Index-FriendlyLinks': 'nav.links',
+  'Index-Tos': 'nav.tos',
+  '404': 'notFound.title',
+};
+
+watchEffect(() => {
+  if (typeof document === 'undefined') {
+    return;
+  }
+
+  // 路由与语言变化时同步浏览器标题，避免子页面沿用首页默认标题。
+  const titleKey = titleKeysByRouteName[route.name];
+  document.title = titleKey ? `${t(titleKey)} - RELAY-CN` : 'RELAY-CN';
+});
 </script>
