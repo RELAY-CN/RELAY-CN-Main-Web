@@ -39,7 +39,7 @@ const principles = computed(() => [
           </p>
         </div>
         <div class="subpage-panel" :aria-label="t('about.panelLabel')">
-          <span>Focus</span>
+          <span>{{ t('about.panelLabel') }}</span>
           <strong>Rusted Warfare Relay</strong>
           <p>{{ t('about.panelText') }}</p>
         </div>

@@ -17,7 +17,7 @@ const { t } = useI18n();
           </p>
         </div>
         <div class="subpage-panel" :aria-label="t('tos.panelLabel')">
-          <span>Policy</span>
+          <span>{{ t('tos.panelLabel') }}</span>
           <strong>RELAY-CN Service</strong>
           <p>{{ t('tos.panelText') }}</p>
         </div>
