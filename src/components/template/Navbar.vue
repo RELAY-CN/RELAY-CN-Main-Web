@@ -26,7 +26,7 @@
         type="button"
         aria-controls="header-nav"
         :aria-expanded="isMenuOpen.toString()"
-        :aria-label="t('nav.expand')"
+        :aria-label="isMenuOpen ? t('nav.collapse') : t('nav.expand')"
         @click="toggleMenu"
       >
         <span class="flex flex-col gap-1.5" aria-hidden="true">

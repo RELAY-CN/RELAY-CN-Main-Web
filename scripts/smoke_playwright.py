@@ -95,11 +95,15 @@ async def audit_mobile_navigation(browser):
     attach_page_observers(page, console_messages, failed_requests)
 
     await page.goto(BASE_URL, wait_until="networkidle", timeout=30_000)
-    await page.locator('button[aria-controls="header-nav"]').click()
+    menu_button = page.locator('button[aria-controls="header-nav"]')
+    assert await menu_button.get_attribute("aria-label") == "展开导航", "mobile-nav: closed menu label mismatch"
+    await menu_button.click()
+    assert await menu_button.get_attribute("aria-label") == "收起导航", "mobile-nav: open menu label mismatch"
     await page.locator('#header-nav a[href="/About"]').click()
     await page.wait_for_url(f"{BASE_URL}/About", wait_until="networkidle", timeout=30_000)
 
-    await page.locator('button[aria-controls="header-nav"]').click()
+    await menu_button.click()
+    assert await menu_button.get_attribute("aria-label") == "收起导航", "mobile-nav: reopened menu label mismatch"
     # 移动端资源菜单是折叠态，必须先展开后才能访问服务条款。
     await page.locator('#header-nav button[aria-expanded="false"]').first.click()
     await page.locator('#header-nav a[href="/Tos"]').click()
