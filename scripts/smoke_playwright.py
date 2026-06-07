@@ -146,6 +146,42 @@ async def audit_reduced_motion(browser):
     }
 
 
+async def audit_storage_blocked_locale(browser):
+    context = await browser.new_context(viewport={"width": 1440, "height": 1000})
+    await context.add_init_script(
+        """Object.defineProperty(window, "localStorage", {
+          configurable: true,
+          get() {
+            throw new DOMException("localStorage is blocked", "SecurityError");
+          },
+        });"""
+    )
+    page = await context.new_page()
+    console_messages = []
+    failed_requests = []
+    page.on("console", lambda msg: console_messages.append({"type": msg.type, "text": msg.text}))
+    page.on("pageerror", lambda err: console_messages.append({"type": "pageerror", "text": str(err)}))
+    page.on("requestfailed", lambda req: failed_requests.append({"url": req.url, "method": req.method}))
+
+    await page.goto(BASE_URL, wait_until="networkidle", timeout=30_000)
+    await page.locator('button[aria-label="语言"]').click()
+    language_button = page.locator('button[aria-label="Language"]').first
+    await language_button.wait_for(timeout=5_000)
+    language_button_text = (await language_button.inner_text(timeout=1_000)).strip()
+    metrics = await collect_page_metrics(page)
+    await page.screenshot(path=str(OUT_DIR / "storage-blocked-locale.png"), full_page=True)
+    await context.close()
+
+    assert language_button_text == "中文", f"storage-blocked: locale did not switch: {language_button_text}"
+    return {
+        "name": "storage-blocked-locale",
+        "path": "/",
+        "console": console_messages,
+        "failedRequests": failed_requests,
+        "metrics": metrics,
+    }
+
+
 def assert_page_result(result):
     name = result["name"]
     assert not result["failedRequests"], f"{name}: failed requests: {result['failedRequests']}"
@@ -232,6 +268,9 @@ async def run_browser_smoke():
         assert_page_result(result)
         results.append(result)
         result = await audit_reduced_motion(browser)
+        assert_page_result(result)
+        results.append(result)
+        result = await audit_storage_blocked_locale(browser)
         assert_page_result(result)
         results.append(result)
         await browser.close()
