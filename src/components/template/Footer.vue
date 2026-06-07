@@ -46,7 +46,7 @@ const { locale, setLocale, t } = useI18n();
         <div class="col-span-2 border-t border-slate-900/10 pt-3 sm:col-span-1">
           <span class="mb-3 block text-[11px] font-black uppercase tracking-[0.16em] text-[var(--portal-blue)]">{{ t('footer.contact') }}</span>
           <a class="block text-sm font-semibold leading-6 text-[var(--portal-ink-soft)] transition hover:text-[var(--portal-blue)]" href="mailto:dr@der.kim">Email: dr@der.kim</a>
-          <p class="mt-2 text-sm font-semibold leading-6 text-[var(--portal-ink-soft)]">Tencent QQ: 1346535085</p>
+          <p class="mt-2 text-sm font-semibold leading-6 text-[var(--portal-ink-soft)]">{{ t('footer.qq') }}</p>
         </div>
       </div>
     </div>
@@ -57,11 +57,11 @@ const { locale, setLocale, t } = useI18n();
         <button type="button" class="appearance-none cursor-pointer border-0 bg-transparent p-0 font-[inherit] transition hover:text-[var(--portal-blue)]" :class="{ 'text-[var(--portal-blue)]': locale === 'en' }" :aria-pressed="(locale === 'en').toString()" @click="setLocale('en')">EN</button>
         <span aria-hidden="true">·</span>
         <button type="button" class="appearance-none cursor-pointer border-0 bg-transparent p-0 font-[inherit] transition hover:text-[var(--portal-blue)]" :class="{ 'text-[var(--portal-blue)]': locale === 'zh' }" :aria-pressed="(locale === 'zh').toString()" @click="setLocale('zh')">中文</button>
-        <span>VER. 2026.05</span>
+        <span>{{ t('footer.version') }}</span>
       </div>
       <strong class="flex items-center gap-2 text-[var(--portal-blue)] lg:justify-self-end">
         <span class="h-1.5 w-1.5 rounded-full bg-[var(--portal-blue)] animate-[pulse_1.8s_ease-out_infinite]"></span>
-        SYSTEM ONLINE
+        {{ t('footer.statusOnline') }}
       </strong>
     </div>
   </footer>

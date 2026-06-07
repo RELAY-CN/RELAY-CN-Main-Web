@@ -42,6 +42,16 @@ HOME_METRIC_VALUES_EN = [
 ]
 HOME_NODE_LABELS_EN = ["Chengdu", "Beijing", "Zhenjiang", "Shaoxing", "Guangzhou", "Hong Kong"]
 ABOUT_METRIC_VALUES_EN = ["2021", "8+", "200M+"]
+FOOTER_META_ZH = {
+    "qq": "腾讯 QQ：1346535085",
+    "version": "版本 2026.05",
+    "status": "系统在线",
+}
+FOOTER_META_EN = {
+    "qq": "Tencent QQ: 1346535085",
+    "version": "VER. 2026.05",
+    "status": "SYSTEM ONLINE",
+}
 APP_READY_SELECTOR = "#app > div"
 
 
@@ -113,6 +123,7 @@ async def audit_page(browser, path, name, viewport):
         await assert_world_map_alt(page, WORLD_MAP_ALT_ZH, name)
     if path in SUBPAGE_PANEL_LABELS_ZH:
         await assert_subpage_panel_label(page, SUBPAGE_PANEL_LABELS_ZH[path], name)
+    await assert_footer_metadata(page, FOOTER_META_ZH, name)
     initial_metrics = await collect_page_metrics(page)
     await page.screenshot(path=str(OUT_DIR / f"{name}.png"), full_page=True)
     final_metrics = await collect_page_metrics(page)
@@ -254,6 +265,7 @@ async def audit_english_accessibility_labels(browser):
     await page.locator('[aria-label="RELAY-CN basic information"]').wait_for(timeout=1_000)
     await page.locator('[aria-label="Operational capability summary"]').wait_for(timeout=1_000)
     await page.locator('[aria-label="Partners"]').wait_for(timeout=1_000)
+    await assert_footer_metadata(page, FOOTER_META_EN, "english-a11y")
 
     await page.locator('a[href="/About"]').first.click()
     await wait_for_app_url(page, "/About")
@@ -422,6 +434,12 @@ async def assert_home_node_labels(page, expected_values, name):
         """(nodes) => nodes.map((node) => node.textContent.trim())"""
     )
     assert actual_values == expected_values, f"{name}: home node labels mismatch: {actual_values}"
+
+
+async def assert_footer_metadata(page, expected_meta, name):
+    footer_text = await page.locator("footer").inner_text(timeout=1_000)
+    for key, expected_text in expected_meta.items():
+        assert expected_text in footer_text, f"{name}: footer {key} mismatch: {footer_text}"
 
 
 async def collect_active_motion_animations(page):
