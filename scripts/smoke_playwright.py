@@ -188,6 +188,10 @@ async def audit_english_accessibility_labels(browser):
     await page.goto(BASE_URL, wait_until="networkidle", timeout=30_000)
     await page.locator('button[aria-label="语言"]').click()
     await page.locator('button[aria-label="Language"]').wait_for(timeout=5_000)
+    footer_english_button = page.locator('footer button:has-text("EN")').first
+    footer_chinese_button = page.locator('footer button:has-text("中文")').first
+    assert await footer_english_button.get_attribute("aria-pressed") == "true", "footer-locale: EN should be pressed"
+    assert await footer_chinese_button.get_attribute("aria-pressed") == "false", "footer-locale: 中文 should not be pressed"
     await page.locator('[aria-label="RELAY-CN basic information"]').wait_for(timeout=1_000)
     await page.locator('[aria-label="Operational capability summary"]').wait_for(timeout=1_000)
     await page.locator('[aria-label="Partners"]').wait_for(timeout=1_000)
