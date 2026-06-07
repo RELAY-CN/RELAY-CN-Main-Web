@@ -22,9 +22,24 @@ const foundationStats = computed(() => [
 ]);
 
 const metrics = computed(() => [
-  { major: '2', unit: '亿人次', suffix: '+', label: t('home.servedPlayers') },
-  { major: '1200', unit: '万人次', suffix: '+', label: t('home.uplist') },
-  { major: '3000', unit: '万人次', suffix: '+', label: t('home.rooms') },
+  {
+    major: t('home.servedPlayersMajor'),
+    unit: t('home.servedPlayersUnit'),
+    suffix: '+',
+    label: t('home.servedPlayers'),
+  },
+  {
+    major: t('home.uplistMajor'),
+    unit: t('home.uplistUnit'),
+    suffix: '+',
+    label: t('home.uplist'),
+  },
+  {
+    major: t('home.roomsMajor'),
+    unit: t('home.roomsUnit'),
+    suffix: '+',
+    label: t('home.rooms'),
+  },
 ]);
 
 const capabilities = computed(() => [

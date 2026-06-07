@@ -35,6 +35,12 @@ SUBPAGE_PANEL_LABELS_ZH = {
 }
 PAGE_TITLE_ABOUT_EN = "About - RELAY-CN"
 SUBPAGE_PANEL_LABEL_ABOUT_EN = "SERVICE SUMMARY"
+HOME_METRIC_VALUES_EN = [
+    "200+M sessions",
+    "12+M UpList submissions",
+    "30+M room sessions",
+]
+ABOUT_METRIC_VALUES_EN = ["2021", "8+", "200M+"]
 APP_READY_SELECTOR = "#app > div"
 
 
@@ -238,6 +244,7 @@ async def audit_english_accessibility_labels(browser):
     assert html_lang == "en", f"english-a11y: document language did not switch: {html_lang}"
     await assert_home_heading_name(page, HOME_HEADING_EN, "english-a11y")
     await assert_world_map_alt(page, WORLD_MAP_ALT_EN, "english-a11y")
+    await assert_home_metric_values(page, HOME_METRIC_VALUES_EN, "english-a11y")
     footer_english_button = page.locator('footer button:has-text("EN")').first
     footer_chinese_button = page.locator('footer button:has-text("中文")').first
     assert await footer_english_button.get_attribute("aria-pressed") == "true", "footer-locale: EN should be pressed"
@@ -250,6 +257,7 @@ async def audit_english_accessibility_labels(browser):
     await wait_for_app_url(page, "/About")
     await assert_page_title(page, PAGE_TITLE_ABOUT_EN, "english-a11y")
     await assert_subpage_panel_label(page, SUBPAGE_PANEL_LABEL_ABOUT_EN, "english-a11y")
+    await assert_about_metric_values(page, ABOUT_METRIC_VALUES_EN, "english-a11y")
     await page.locator('[aria-label="RELAY-CN data summary"]').wait_for(timeout=1_000)
 
     metrics = await collect_page_metrics(page)
@@ -391,6 +399,20 @@ async def assert_world_map_alt(page, expected_name, name):
 async def assert_subpage_panel_label(page, expected_text, name):
     actual_text = (await page.locator(".subpage-panel > span").inner_text(timeout=1_000)).strip()
     assert actual_text == expected_text, f"{name}: subpage panel label mismatch: {actual_text}"
+
+
+async def assert_home_metric_values(page, expected_values, name):
+    actual_values = await page.locator(".metric-value").evaluate_all(
+        """(nodes) => nodes.map((node) => node.getAttribute("aria-label"))"""
+    )
+    assert actual_values == expected_values, f"{name}: home metric values mismatch: {actual_values}"
+
+
+async def assert_about_metric_values(page, expected_values, name):
+    actual_values = await page.locator(".subpage-metric-grid > div > span").evaluate_all(
+        """(nodes) => nodes.map((node) => node.textContent.trim())"""
+    )
+    assert actual_values == expected_values, f"{name}: about metric values mismatch: {actual_values}"
 
 
 async def collect_active_motion_animations(page):
