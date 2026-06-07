@@ -181,6 +181,49 @@ async def audit_mobile_navigation(browser):
     }
 
 
+async def audit_navigation_dismissal(browser):
+    page = await browser.new_page(viewport={"width": 1440, "height": 1000})
+    console_messages = []
+    failed_requests = []
+    attach_page_observers(page, console_messages, failed_requests)
+
+    await goto_app_page(page, "/")
+    resources_button = page.get_by_role("button", name="资源")
+    resources_menu_id = await resources_button.get_attribute("aria-controls")
+    resources_menu = page.locator(f"#{resources_menu_id}")
+    await resources_button.click()
+    assert await resources_button.get_attribute("aria-expanded") == "true", "nav-dismissal: resources menu should expand"
+    assert await resources_menu.is_visible(), "nav-dismissal: resources menu should be visible after expand"
+    await page.mouse.click(80, 360)
+    assert await resources_button.get_attribute("aria-expanded") == "false", "nav-dismissal: outside click should collapse resources menu"
+    assert await resources_menu.is_hidden(), "nav-dismissal: resources menu should hide after outside click"
+
+    mobile_page = await browser.new_page(viewport={"width": 390, "height": 900})
+    attach_page_observers(mobile_page, console_messages, failed_requests)
+    await goto_app_page(mobile_page, "/")
+    menu_button = mobile_page.locator('button[aria-controls="header-nav"]')
+    header_nav = mobile_page.locator("#header-nav")
+    await menu_button.click()
+    assert await menu_button.get_attribute("aria-expanded") == "true", "nav-dismissal: mobile menu should expand"
+    assert await header_nav.is_visible(), "nav-dismissal: mobile menu should be visible after expand"
+    await mobile_page.mouse.click(12, 860)
+    assert await menu_button.get_attribute("aria-expanded") == "false", "nav-dismissal: outside click should collapse mobile menu"
+    assert await header_nav.is_hidden(), "nav-dismissal: mobile menu should hide after outside click"
+
+    metrics = await collect_page_metrics(page)
+    await page.screenshot(path=str(OUT_DIR / "navigation-dismissal-desktop.png"), full_page=True)
+    await mobile_page.screenshot(path=str(OUT_DIR / "navigation-dismissal-mobile.png"), full_page=True)
+    await page.close()
+    await mobile_page.close()
+    return {
+        "name": "navigation-dismissal",
+        "path": "/",
+        "console": console_messages,
+        "failedRequests": failed_requests,
+        "metrics": metrics,
+    }
+
+
 async def audit_reduced_motion(browser):
     page = await browser.new_page(viewport={"width": 390, "height": 900})
     await page.emulate_media(reduced_motion="reduce")
@@ -496,6 +539,9 @@ async def run_browser_smoke():
                 assert_page_result(result)
                 results.append(result)
             result = await audit_mobile_navigation(browser)
+            assert_page_result(result)
+            results.append(result)
+            result = await audit_navigation_dismissal(browser)
             assert_page_result(result)
             results.append(result)
             result = await audit_reduced_motion(browser)
