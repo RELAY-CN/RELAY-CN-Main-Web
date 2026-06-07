@@ -293,6 +293,8 @@ def assert_metric_snapshot(name, snapshot_name, metrics):
     ]
 
     prefix = f"{name}/{snapshot_name}"
+    assert metrics["mainCount"] == 1, f"{prefix}: expected one main landmark, got {metrics['mainCount']}"
+    assert metrics["visibleMainCount"] == 1, f"{prefix}: expected one visible main landmark, got {metrics['visibleMainCount']}"
     assert not external_resources, f"{prefix}: unexpected external resources: {external_resources}"
     assert not metrics["horizontalOverflow"], f"{prefix}: horizontal overflow"
     assert metrics["mdiCount"] == 0, f"{prefix}: stale mdi nodes found"
@@ -319,12 +321,20 @@ async def collect_page_metrics(page):
             href: node.href,
             relTokens: node.relList ? [...node.relList] : node.rel.split(/\\s+/).filter(Boolean),
           }));
+          const mainNodes = [...document.querySelectorAll("main")];
+          const visibleMainCount = mainNodes.filter((node) => {
+            const box = node.getBoundingClientRect();
+            const style = getComputedStyle(node);
+            return box.width > 0 && box.height > 0 && style.display !== "none" && style.visibility !== "hidden";
+          }).length;
           return {
             resources,
             horizontalOverflow: document.body.scrollWidth > window.innerWidth,
             mdiCount: document.querySelectorAll(".mdi").length,
             iconBoxes: icons,
             blankLinks,
+            mainCount: mainNodes.length,
+            visibleMainCount,
           };
         }"""
     )
