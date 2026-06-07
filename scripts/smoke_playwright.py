@@ -66,34 +66,20 @@ async def audit_page(browser, path, name, viewport):
     page.on("requestfailed", lambda req: failed_requests.append({"url": req.url, "method": req.method}))
 
     await page.goto(f"{BASE_URL}{path}", wait_until="networkidle", timeout=30_000)
+    initial_metrics = await collect_page_metrics(page)
     await page.screenshot(path=str(OUT_DIR / f"{name}.png"), full_page=True)
-    metrics = await page.evaluate(
-        """() => {
-          const resources = performance.getEntriesByType("resource").map((entry) => ({
-            name: entry.name,
-            initiatorType: entry.initiatorType,
-            transferSize: entry.transferSize,
-          }));
-          const icons = [...document.querySelectorAll(".icon-symbol")].map((node) => ({
-            width: Math.round(node.getBoundingClientRect().width),
-            height: Math.round(node.getBoundingClientRect().height),
-            pathCount: node.querySelectorAll("path").length,
-          }));
-          return {
-            resources,
-            horizontalOverflow: document.body.scrollWidth > window.innerWidth,
-            mdiCount: document.querySelectorAll(".mdi").length,
-            iconBoxes: icons,
-          };
-        }"""
-    )
+    final_metrics = await collect_page_metrics(page)
     await page.close()
     return {
         "name": name,
         "path": path,
         "console": console_messages,
         "failedRequests": failed_requests,
-        "metrics": metrics,
+        "metrics": final_metrics,
+        "metricSnapshots": {
+            "initial": initial_metrics,
+            "afterScreenshot": final_metrics,
+        },
     }
 
 
@@ -162,7 +148,16 @@ async def audit_reduced_motion(browser):
 
 def assert_page_result(result):
     name = result["name"]
-    metrics = result["metrics"]
+    assert not result["failedRequests"], f"{name}: failed requests: {result['failedRequests']}"
+    assert not result["console"], f"{name}: console messages: {result['console']}"
+
+    snapshots = result.get("metricSnapshots", {"default": result["metrics"]})
+
+    for snapshot_name, metrics in snapshots.items():
+        assert_metric_snapshot(name, snapshot_name, metrics)
+
+
+def assert_metric_snapshot(name, snapshot_name, metrics):
     resources = metrics["resources"]
     external_resources = [
         r for r in resources
@@ -178,14 +173,36 @@ def assert_page_result(result):
         if icon["width"] > 0 and icon["height"] > 0 and icon["pathCount"] > 0
     ]
 
-    assert not result["failedRequests"], f"{name}: failed requests: {result['failedRequests']}"
-    assert not result["console"], f"{name}: console messages: {result['console']}"
-    assert not external_resources, f"{name}: unexpected external resources: {external_resources}"
-    assert not metrics["horizontalOverflow"], f"{name}: horizontal overflow"
-    assert metrics["mdiCount"] == 0, f"{name}: stale mdi nodes found"
-    assert not font_resources, f"{name}: unexpected font resources: {font_resources}"
-    assert not external_icon_css, f"{name}: external icon CSS loaded: {external_icon_css}"
-    assert len(visible_icons) == len(metrics["iconBoxes"]), f"{name}: invisible local SVG icon"
+    prefix = f"{name}/{snapshot_name}"
+    assert not external_resources, f"{prefix}: unexpected external resources: {external_resources}"
+    assert not metrics["horizontalOverflow"], f"{prefix}: horizontal overflow"
+    assert metrics["mdiCount"] == 0, f"{prefix}: stale mdi nodes found"
+    assert not font_resources, f"{prefix}: unexpected font resources: {font_resources}"
+    assert not external_icon_css, f"{prefix}: external icon CSS loaded: {external_icon_css}"
+    assert len(visible_icons) == len(metrics["iconBoxes"]), f"{prefix}: invisible local SVG icon"
+
+
+async def collect_page_metrics(page):
+    return await page.evaluate(
+        """() => {
+          const resources = performance.getEntriesByType("resource").map((entry) => ({
+            name: entry.name,
+            initiatorType: entry.initiatorType,
+            transferSize: entry.transferSize,
+          }));
+          const icons = [...document.querySelectorAll(".icon-symbol")].map((node) => ({
+            width: Math.round(node.getBoundingClientRect().width),
+            height: Math.round(node.getBoundingClientRect().height),
+            pathCount: node.querySelectorAll("path").length,
+          }));
+          return {
+            resources,
+            horizontalOverflow: document.body.scrollWidth > window.innerWidth,
+            mdiCount: document.querySelectorAll(".mdi").length,
+            iconBoxes: icons,
+          };
+        }"""
+    )
 
 
 def is_external_resource(resource_url):
