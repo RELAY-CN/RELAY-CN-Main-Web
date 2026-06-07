@@ -1,5 +1,5 @@
 import { createRouter, createWebHistory } from "vue-router";
-import * as path from "../utils/strings.js";
+import * as pathUtils from "../utils/strings.js";
 import {createRouterGuard} from "./guard/index.js";
 
 const routes = []
@@ -11,19 +11,19 @@ const childModules = import.meta.glob('./*/!(index).js', { eager: true });
 
 const utilsNames = ["guard"]
 
-for (const path in coreRoutes) {
-    const routeModule = coreRoutes[path].default
+for (const routeModulePath in coreRoutes) {
+    const routeModule = coreRoutes[routeModulePath].default
     if (Array.isArray(routeModule)) {
         routes.push(...routeModule)
     } else {
-        console.error(`The route module at ${path} does not export an array`)
+        console.error(`The route module at ${routeModulePath} does not export an array`)
     }
 }
 
-for (const module in modules) {
-    const indexRoutePath = path.dirname(module);
+for (const parentModulePath in modules) {
+    const indexRoutePath = pathUtils.dirname(parentModulePath);
     if (!utilsNames.includes(indexRoutePath)) {
-        const fileDefault = modules[module].default[0];
+        const fileDefault = modules[parentModulePath].default[0];
 
         const route = {
             path: fileDefault.path,
@@ -35,7 +35,7 @@ for (const module in modules) {
         // 查找并添加子路由
         for (const childPath in childModules) {
             const childFileDefault = childModules[childPath].default;
-            const parentRoutePath = path.dirname(childPath);
+            const parentRoutePath = pathUtils.dirname(childPath);
 
             // 判断子路由是否属于当前父路由
             if (parentRoutePath.startsWith(indexRoutePath)) {
