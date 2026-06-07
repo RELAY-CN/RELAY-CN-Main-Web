@@ -58,12 +58,17 @@ def stop_preview(process):
         process.kill()
 
 
+def attach_page_observers(page, console_messages, failed_requests):
+    page.on("console", lambda msg: console_messages.append({"type": msg.type, "text": msg.text}))
+    page.on("pageerror", lambda err: console_messages.append({"type": "pageerror", "text": str(err)}))
+    page.on("requestfailed", lambda req: failed_requests.append({"url": req.url, "method": req.method}))
+
+
 async def audit_page(browser, path, name, viewport):
     page = await browser.new_page(viewport=viewport)
     console_messages = []
     failed_requests = []
-    page.on("console", lambda msg: console_messages.append({"type": msg.type, "text": msg.text}))
-    page.on("requestfailed", lambda req: failed_requests.append({"url": req.url, "method": req.method}))
+    attach_page_observers(page, console_messages, failed_requests)
 
     await page.goto(f"{BASE_URL}{path}", wait_until="networkidle", timeout=30_000)
     initial_metrics = await collect_page_metrics(page)
@@ -87,8 +92,7 @@ async def audit_mobile_navigation(browser):
     page = await browser.new_page(viewport={"width": 390, "height": 900})
     console_messages = []
     failed_requests = []
-    page.on("console", lambda msg: console_messages.append({"type": msg.type, "text": msg.text}))
-    page.on("requestfailed", lambda req: failed_requests.append({"url": req.url, "method": req.method}))
+    attach_page_observers(page, console_messages, failed_requests)
 
     await page.goto(BASE_URL, wait_until="networkidle", timeout=30_000)
     await page.locator('button[aria-controls="header-nav"]').click()
@@ -113,6 +117,7 @@ async def audit_mobile_navigation(browser):
             "mdiCount": 0,
             "iconBoxes": [],
             "resources": [],
+            "blankLinks": [],
         },
     }
 
@@ -122,8 +127,7 @@ async def audit_reduced_motion(browser):
     await page.emulate_media(reduced_motion="reduce")
     console_messages = []
     failed_requests = []
-    page.on("console", lambda msg: console_messages.append({"type": msg.type, "text": msg.text}))
-    page.on("requestfailed", lambda req: failed_requests.append({"url": req.url, "method": req.method}))
+    attach_page_observers(page, console_messages, failed_requests)
 
     await page.goto(BASE_URL, wait_until="domcontentloaded", timeout=30_000)
     await page.locator(".typing-text").wait_for(timeout=5_000)
@@ -142,6 +146,7 @@ async def audit_reduced_motion(browser):
             "mdiCount": 0,
             "iconBoxes": [],
             "resources": [],
+            "blankLinks": [],
         },
     }
 
@@ -159,9 +164,7 @@ async def audit_storage_blocked_locale(browser):
     page = await context.new_page()
     console_messages = []
     failed_requests = []
-    page.on("console", lambda msg: console_messages.append({"type": msg.type, "text": msg.text}))
-    page.on("pageerror", lambda err: console_messages.append({"type": "pageerror", "text": str(err)}))
-    page.on("requestfailed", lambda req: failed_requests.append({"url": req.url, "method": req.method}))
+    attach_page_observers(page, console_messages, failed_requests)
 
     await page.goto(BASE_URL, wait_until="networkidle", timeout=30_000)
     await page.locator('button[aria-label="语言"]').click()
@@ -208,6 +211,10 @@ def assert_metric_snapshot(name, snapshot_name, metrics):
         icon for icon in metrics["iconBoxes"]
         if icon["width"] > 0 and icon["height"] > 0 and icon["pathCount"] > 0
     ]
+    unsafe_blank_links = [
+        link for link in metrics.get("blankLinks", [])
+        if "noopener" not in link["relTokens"] or "noreferrer" not in link["relTokens"]
+    ]
 
     prefix = f"{name}/{snapshot_name}"
     assert not external_resources, f"{prefix}: unexpected external resources: {external_resources}"
@@ -216,6 +223,7 @@ def assert_metric_snapshot(name, snapshot_name, metrics):
     assert not font_resources, f"{prefix}: unexpected font resources: {font_resources}"
     assert not external_icon_css, f"{prefix}: external icon CSS loaded: {external_icon_css}"
     assert len(visible_icons) == len(metrics["iconBoxes"]), f"{prefix}: invisible local SVG icon"
+    assert not unsafe_blank_links, f"{prefix}: unsafe target blank links: {unsafe_blank_links}"
 
 
 async def collect_page_metrics(page):
@@ -231,11 +239,16 @@ async def collect_page_metrics(page):
             height: Math.round(node.getBoundingClientRect().height),
             pathCount: node.querySelectorAll("path").length,
           }));
+          const blankLinks = [...document.querySelectorAll('a[target="_blank"]')].map((node) => ({
+            href: node.href,
+            relTokens: node.relList ? [...node.relList] : node.rel.split(/\\s+/).filter(Boolean),
+          }));
           return {
             resources,
             horizontalOverflow: document.body.scrollWidth > window.innerWidth,
             mdiCount: document.querySelectorAll(".mdi").length,
             iconBoxes: icons,
+            blankLinks,
           };
         }"""
     )
