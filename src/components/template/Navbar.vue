@@ -143,18 +143,18 @@ const openDropdown = ref(null);
 const route = useRoute();
 const { locale, t, toggleLocale } = useI18n();
 
-const navbarData = ref([
+const navbarData = [
   { url: '/', label: 'nav.home' },
   { url: '/About', label: 'nav.about' },
   { url: '/FriendlyLinks', label: 'nav.links' },
-]);
+];
 
-const externalLinks = ref([
+const externalLinks = [
   { url: 'https://maps.rw.nebulapause.com', label: 'nav.maps' },
   { url: 'https://github.com/RELAY-CN', label: 'nav.projects' },
-]);
+];
 
-const navbarDatas = ref([
+const navbarDatas = [
   {
     label: 'nav.resources',
     children: [
@@ -164,7 +164,7 @@ const navbarDatas = ref([
       { url: 'https://www.yuque.com/derdct/relay-cn/join', label: 'nav.docs' },
     ],
   },
-]);
+];
 
 const updateNavbarCompact = () => {
   isCompact.value = window.scrollY > 24;
