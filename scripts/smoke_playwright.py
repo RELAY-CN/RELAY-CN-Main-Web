@@ -17,6 +17,7 @@ HOST = "127.0.0.1"
 PORT = 4177
 BASE_URL = f"http://{HOST}:{PORT}"
 HERO_LINE_ZH = "为玩家提供快速、可靠、可预期的连接体验"
+APP_READY_SELECTOR = "#app > div"
 
 
 def assert_port_free():
@@ -64,13 +65,23 @@ def attach_page_observers(page, console_messages, failed_requests):
     page.on("requestfailed", lambda req: failed_requests.append({"url": req.url, "method": req.method}))
 
 
+async def goto_app_page(page, path):
+    await page.goto(f"{BASE_URL}{path}", wait_until="load", timeout=30_000)
+    await page.locator(APP_READY_SELECTOR).wait_for(timeout=5_000)
+
+
+async def wait_for_app_url(page, path):
+    await page.wait_for_url(f"{BASE_URL}{path}", wait_until="load", timeout=30_000)
+    await page.locator(APP_READY_SELECTOR).wait_for(timeout=5_000)
+
+
 async def audit_page(browser, path, name, viewport):
     page = await browser.new_page(viewport=viewport)
     console_messages = []
     failed_requests = []
     attach_page_observers(page, console_messages, failed_requests)
 
-    await page.goto(f"{BASE_URL}{path}", wait_until="networkidle", timeout=30_000)
+    await goto_app_page(page, path)
     initial_metrics = await collect_page_metrics(page)
     await page.screenshot(path=str(OUT_DIR / f"{name}.png"), full_page=True)
     final_metrics = await collect_page_metrics(page)
@@ -94,20 +105,20 @@ async def audit_mobile_navigation(browser):
     failed_requests = []
     attach_page_observers(page, console_messages, failed_requests)
 
-    await page.goto(BASE_URL, wait_until="networkidle", timeout=30_000)
+    await goto_app_page(page, "/")
     menu_button = page.locator('button[aria-controls="header-nav"]')
     assert await menu_button.get_attribute("aria-label") == "展开导航", "mobile-nav: closed menu label mismatch"
     await menu_button.click()
     assert await menu_button.get_attribute("aria-label") == "收起导航", "mobile-nav: open menu label mismatch"
     await page.locator('#header-nav a[href="/About"]').click()
-    await page.wait_for_url(f"{BASE_URL}/About", wait_until="networkidle", timeout=30_000)
+    await wait_for_app_url(page, "/About")
 
     await menu_button.click()
     assert await menu_button.get_attribute("aria-label") == "收起导航", "mobile-nav: reopened menu label mismatch"
     # 移动端资源菜单是折叠态，必须先展开后才能访问服务条款。
     await page.locator('#header-nav button[aria-expanded="false"]').first.click()
     await page.locator('#header-nav a[href="/Tos"]').click()
-    await page.wait_for_url(f"{BASE_URL}/Tos", wait_until="networkidle", timeout=30_000)
+    await wait_for_app_url(page, "/Tos")
 
     metrics = await collect_page_metrics(page)
     await page.screenshot(path=str(OUT_DIR / "mobile-navigation.png"), full_page=True)
@@ -160,7 +171,7 @@ async def audit_storage_blocked_locale(browser):
     failed_requests = []
     attach_page_observers(page, console_messages, failed_requests)
 
-    await page.goto(BASE_URL, wait_until="networkidle", timeout=30_000)
+    await goto_app_page(page, "/")
     await page.locator('button[aria-label="语言"]').click()
     language_button = page.locator('button[aria-label="Language"]').first
     await language_button.wait_for(timeout=5_000)
@@ -185,7 +196,7 @@ async def audit_english_accessibility_labels(browser):
     failed_requests = []
     attach_page_observers(page, console_messages, failed_requests)
 
-    await page.goto(BASE_URL, wait_until="networkidle", timeout=30_000)
+    await goto_app_page(page, "/")
     await page.locator('button[aria-label="语言"]').click()
     await page.locator('button[aria-label="Language"]').wait_for(timeout=5_000)
     footer_english_button = page.locator('footer button:has-text("EN")').first
@@ -197,7 +208,7 @@ async def audit_english_accessibility_labels(browser):
     await page.locator('[aria-label="Partners"]').wait_for(timeout=1_000)
 
     await page.locator('a[href="/About"]').first.click()
-    await page.wait_for_url(f"{BASE_URL}/About", wait_until="networkidle", timeout=30_000)
+    await wait_for_app_url(page, "/About")
     await page.locator('[aria-label="RELAY-CN data summary"]').wait_for(timeout=1_000)
 
     metrics = await collect_page_metrics(page)
@@ -218,7 +229,7 @@ async def audit_not_found_route(browser):
     failed_requests = []
     attach_page_observers(page, console_messages, failed_requests)
 
-    await page.goto(f"{BASE_URL}/missing-route", wait_until="networkidle", timeout=30_000)
+    await goto_app_page(page, "/missing-route")
     await page.locator(".not-found").wait_for(timeout=5_000)
     not_found_text = (await page.locator(".not-found").inner_text(timeout=1_000)).strip()
     heading_text = (await page.get_by_role("heading", name="404.").inner_text(timeout=1_000)).strip()
