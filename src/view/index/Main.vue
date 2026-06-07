@@ -174,7 +174,7 @@ onBeforeUnmount(() => {
           <p class="hero-lead">
             {{ t('home.heroLead') }}
           </p>
-          <div class="hero-foundation" aria-label="RELAY-CN 基础信息">
+          <div class="hero-foundation" :aria-label="t('home.foundationSummary')">
             <div class="hero-foundation-item" v-for="item in foundationStats" :key="item.label">
               <span>{{ item.label }}</span>
               <strong :class="{ 'foundation-team-value': item.isTeam }">{{ item.value }}</strong>
@@ -184,7 +184,7 @@ onBeforeUnmount(() => {
       </div>
     </section>
 
-    <section class="metrics-section" aria-label="运营能力摘要">
+    <section class="metrics-section" :aria-label="t('home.performanceSummary')">
       <div class="page-container metrics-layout">
         <div class="metrics-intro">
           <p class="section-eyebrow">— 02 / {{ t('home.performance') }}</p>
@@ -213,7 +213,7 @@ onBeforeUnmount(() => {
           {{ t('home.partnersDesc') }}
         </p>
       </div>
-      <div class="provider-ticker" aria-label="合作伙伴">
+      <div class="provider-ticker" :aria-label="t('home.partnersLabel')">
         <div class="provider-track">
           <span class="provider-logo" v-for="(provider, index) in providerTickerLogos" :key="`${provider.alt}-${index}`">
             <img
