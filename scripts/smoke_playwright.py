@@ -1,0 +1,233 @@
+import asyncio
+import json
+import os
+import socket
+import subprocess
+import time
+from pathlib import Path
+from urllib.request import urlopen
+
+from playwright.async_api import async_playwright
+
+
+ROOT = Path(__file__).resolve().parents[1]
+OUT_DIR = ROOT / ".codex-run" / "smoke-playwright"
+HOST = "127.0.0.1"
+PORT = 4177
+BASE_URL = f"http://{HOST}:{PORT}"
+HERO_LINE_ZH = "为玩家提供快速、可靠、可预期的连接体验"
+
+
+def assert_port_free():
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
+        sock.settimeout(1)
+        if sock.connect_ex((HOST, PORT)) == 0:
+            raise RuntimeError(f"preview port is already in use: {BASE_URL}")
+
+
+def wait_for_preview(timeout_seconds=20):
+    deadline = time.time() + timeout_seconds
+    last_error = None
+    while time.time() < deadline:
+        try:
+            with urlopen(BASE_URL, timeout=1) as response:
+                if response.status == 200:
+                    return
+        except Exception as exc:
+            last_error = exc
+            time.sleep(0.25)
+    raise RuntimeError(f"preview server did not start: {last_error}")
+
+
+def stop_preview(process):
+    # Windows 下 npm.cmd 会再启动 node 子进程，必须清理整棵进程树。
+    if os.name == "nt":
+        subprocess.run(
+            ["taskkill", "/PID", str(process.pid), "/T", "/F"],
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            check=False,
+        )
+        return
+
+    process.terminate()
+    try:
+        process.wait(timeout=5)
+    except subprocess.TimeoutExpired:
+        process.kill()
+
+
+async def audit_page(browser, path, name, viewport):
+    page = await browser.new_page(viewport=viewport)
+    console_messages = []
+    failed_requests = []
+    page.on("console", lambda msg: console_messages.append({"type": msg.type, "text": msg.text}))
+    page.on("requestfailed", lambda req: failed_requests.append({"url": req.url, "method": req.method}))
+
+    await page.goto(f"{BASE_URL}{path}", wait_until="networkidle", timeout=30_000)
+    await page.screenshot(path=str(OUT_DIR / f"{name}.png"), full_page=True)
+    metrics = await page.evaluate(
+        """() => {
+          const resources = performance.getEntriesByType("resource").map((entry) => ({
+            name: entry.name,
+            initiatorType: entry.initiatorType,
+            transferSize: entry.transferSize,
+          }));
+          const icons = [...document.querySelectorAll(".icon-symbol")].map((node) => ({
+            width: Math.round(node.getBoundingClientRect().width),
+            height: Math.round(node.getBoundingClientRect().height),
+            pathCount: node.querySelectorAll("path").length,
+          }));
+          return {
+            resources,
+            horizontalOverflow: document.body.scrollWidth > window.innerWidth,
+            mdiCount: document.querySelectorAll(".mdi").length,
+            iconBoxes: icons,
+          };
+        }"""
+    )
+    await page.close()
+    return {
+        "name": name,
+        "path": path,
+        "console": console_messages,
+        "failedRequests": failed_requests,
+        "metrics": metrics,
+    }
+
+
+async def audit_mobile_navigation(browser):
+    page = await browser.new_page(viewport={"width": 390, "height": 900})
+    console_messages = []
+    failed_requests = []
+    page.on("console", lambda msg: console_messages.append({"type": msg.type, "text": msg.text}))
+    page.on("requestfailed", lambda req: failed_requests.append({"url": req.url, "method": req.method}))
+
+    await page.goto(BASE_URL, wait_until="networkidle", timeout=30_000)
+    await page.locator('button[aria-controls="header-nav"]').click()
+    await page.locator('#header-nav a[href="/About"]').click()
+    await page.wait_for_url(f"{BASE_URL}/About", wait_until="networkidle", timeout=30_000)
+
+    await page.locator('button[aria-controls="header-nav"]').click()
+    # 移动端资源菜单是折叠态，必须先展开后才能访问服务条款。
+    await page.locator('#header-nav button[aria-expanded="false"]').first.click()
+    await page.locator('#header-nav a[href="/Tos"]').click()
+    await page.wait_for_url(f"{BASE_URL}/Tos", wait_until="networkidle", timeout=30_000)
+
+    await page.screenshot(path=str(OUT_DIR / "mobile-navigation.png"), full_page=True)
+    await page.close()
+    return {
+        "name": "mobile-navigation",
+        "path": "/",
+        "console": console_messages,
+        "failedRequests": failed_requests,
+        "metrics": {
+            "horizontalOverflow": False,
+            "mdiCount": 0,
+            "iconBoxes": [],
+            "resources": [],
+        },
+    }
+
+
+async def audit_reduced_motion(browser):
+    page = await browser.new_page(viewport={"width": 390, "height": 900})
+    await page.emulate_media(reduced_motion="reduce")
+    console_messages = []
+    failed_requests = []
+    page.on("console", lambda msg: console_messages.append({"type": msg.type, "text": msg.text}))
+    page.on("requestfailed", lambda req: failed_requests.append({"url": req.url, "method": req.method}))
+
+    await page.goto(BASE_URL, wait_until="domcontentloaded", timeout=30_000)
+    await page.locator(".typing-text").wait_for(timeout=5_000)
+    hero_line = (await page.locator(".typing-text").inner_text(timeout=1_000)).strip()
+    await page.screenshot(path=str(OUT_DIR / "home-reduced-motion.png"), full_page=True)
+    await page.close()
+
+    assert hero_line == HERO_LINE_ZH, f"reduced-motion: hero line was not rendered immediately: {hero_line}"
+    return {
+        "name": "home-reduced-motion",
+        "path": "/",
+        "console": console_messages,
+        "failedRequests": failed_requests,
+        "metrics": {
+            "horizontalOverflow": False,
+            "mdiCount": 0,
+            "iconBoxes": [],
+            "resources": [],
+        },
+    }
+
+
+def assert_page_result(result):
+    name = result["name"]
+    metrics = result["metrics"]
+    resources = metrics["resources"]
+    font_resources = [r for r in resources if ".woff" in r["name"] or ".ttf" in r["name"]]
+    external_icon_css = [
+        r for r in resources
+        if "MaterialDesign-Webfont" in r["name"] or "lib.baomitu.com" in r["name"]
+    ]
+    visible_icons = [
+        icon for icon in metrics["iconBoxes"]
+        if icon["width"] > 0 and icon["height"] > 0 and icon["pathCount"] > 0
+    ]
+
+    assert not result["failedRequests"], f"{name}: failed requests: {result['failedRequests']}"
+    assert not result["console"], f"{name}: console messages: {result['console']}"
+    assert not metrics["horizontalOverflow"], f"{name}: horizontal overflow"
+    assert metrics["mdiCount"] == 0, f"{name}: stale mdi nodes found"
+    assert not font_resources, f"{name}: unexpected font resources: {font_resources}"
+    assert not external_icon_css, f"{name}: external icon CSS loaded: {external_icon_css}"
+    assert len(visible_icons) == len(metrics["iconBoxes"]), f"{name}: invisible local SVG icon"
+
+
+async def run_browser_smoke():
+    async with async_playwright() as playwright:
+        browser = await playwright.chromium.launch()
+        cases = [
+            ("/", "home-desktop", {"width": 1440, "height": 1100}),
+            ("/", "home-mobile", {"width": 390, "height": 900}),
+            ("/About", "about-desktop", {"width": 1440, "height": 1000}),
+            ("/FriendlyLinks", "links-mobile", {"width": 390, "height": 900}),
+            ("/Tos", "tos-mobile", {"width": 390, "height": 900}),
+        ]
+        results = []
+        for path, name, viewport in cases:
+            result = await audit_page(browser, path, name, viewport)
+            assert_page_result(result)
+            results.append(result)
+        result = await audit_mobile_navigation(browser)
+        assert_page_result(result)
+        results.append(result)
+        result = await audit_reduced_motion(browser)
+        assert_page_result(result)
+        results.append(result)
+        await browser.close()
+    return results
+
+
+def main():
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
+    assert_port_free()
+    process = subprocess.Popen(
+        ["npm.cmd", "run", "preview", "--", "--host", HOST, "--port", str(PORT)],
+        cwd=ROOT,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+    )
+    try:
+        wait_for_preview()
+        results = asyncio.run(run_browser_smoke())
+        (OUT_DIR / "summary.json").write_text(
+            json.dumps(results, ensure_ascii=False, indent=2),
+            encoding="utf-8",
+        )
+        print(f"Playwright smoke passed: {len(results)} pages")
+    finally:
+        stop_preview(process)
+
+
+if __name__ == "__main__":
+    main()
