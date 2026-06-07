@@ -8,7 +8,7 @@ const { t } = useI18n();
 const stats = computed(() => [
   { value: '2021', label: t('home.founded') },
   { value: '8+', label: t('about.nodes') },
-  { value: '2亿人次+', label: t('home.servedPlayers') },
+  { value: t('home.servedPlayersValue'), label: t('home.servedPlayers') },
 ]);
 
 const principles = computed(() => [
