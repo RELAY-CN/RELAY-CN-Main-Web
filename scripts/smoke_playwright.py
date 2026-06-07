@@ -251,14 +251,16 @@ async def audit_not_found_route(browser):
     await goto_app_page(page, "/missing-route")
     await page.locator(".not-found").wait_for(timeout=5_000)
     not_found_text = (await page.locator(".not-found").inner_text(timeout=1_000)).strip()
-    heading_text = (await page.get_by_role("heading", name="404.").inner_text(timeout=1_000)).strip()
+    heading_text = (await page.get_by_role("heading", name="404").inner_text(timeout=1_000)).strip()
+    home_link_count = await page.get_by_role("link", name="返回首页").count()
     navbar_visible = await page.locator("nav").is_visible()
     metrics = await collect_page_metrics(page)
     await page.screenshot(path=str(OUT_DIR / "not-found-mobile.png"), full_page=True)
     await page.close()
 
-    assert "404." in not_found_text, f"not-found: 404 text was not rendered: {not_found_text}"
-    assert heading_text == "404.", f"not-found: heading was not accessible: {heading_text}"
+    assert "没有找到这个页面" in not_found_text, f"not-found: localized text was not rendered: {not_found_text}"
+    assert heading_text == "404", f"not-found: heading was not accessible: {heading_text}"
+    assert home_link_count == 1, "not-found: home link was not accessible"
     assert not navbar_visible, "not-found: navbar should be hidden"
     return {
         "name": "not-found-mobile",

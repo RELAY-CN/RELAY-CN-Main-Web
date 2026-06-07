@@ -148,6 +148,12 @@ const messages = {
       disputes: '争议解决',
       disputesText: '本服务条款受中华人民共和国大陆法律管辖。',
     },
+    notFound: {
+      eyebrow: 'Page Not Found',
+      title: '没有找到这个页面',
+      desc: '你访问的地址不存在或已移动。可以返回首页，重新浏览 RELAY-CN 的服务入口与资源内容。',
+      home: '返回首页',
+    },
   },
   en: {
     nav: {
@@ -290,6 +296,12 @@ const messages = {
       disclaimerText: 'The service is provided as is. The team does not make absolute guarantees about continuity, accuracy, or timeliness, and is not liable for indirect, incidental, special, or consequential damages caused by use or inability to use the service.',
       disputes: 'Dispute Resolution',
       disputesText: 'These terms are governed by the laws of mainland China.',
+    },
+    notFound: {
+      eyebrow: 'Page Not Found',
+      title: 'This page cannot be found.',
+      desc: 'The address may be incorrect or the page may have moved. Return home to continue browsing RELAY-CN services and resources.',
+      home: 'Back home',
     },
   },
 };
