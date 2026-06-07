@@ -4,7 +4,7 @@ import {createRouterGuard} from "./guard/index.js";
 
 const routes = []
 
-// 动态导入所有 `index.vue` 作为父路由
+// 动态导入根路由与目录路由模块，集中生成应用路由表。
 const coreRoutes = import.meta.glob("./*.js", { eager: true })
 const modules = import.meta.glob('./*/index.js', { eager: true });
 const childModules = import.meta.glob('./*/!(index).js', { eager: true });
