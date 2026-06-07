@@ -11,44 +11,45 @@ const links = computed(() => [
     name: 'Fancy-CN',
     url: 'https://fancy.someo.top/',
     desc: 'RELAY-幻想天域 (CN)',
+    mark: 'FC',
+    markStyle: { background: 'linear-gradient(135deg, #e0f2fe, #bfdbfe)', color: '#075985' },
   },
   {
     name: 'Rank-CN',
     url: 'https://xmrank.someo.top/',
     desc: '小明排位 (CN)',
+    mark: 'RC',
+    markStyle: { background: 'linear-gradient(135deg, #dcfce7, #bbf7d0)', color: '#166534' },
   },
   {
     name: 'SimpCloud',
     url: 'https://v2.simpcloud.cn/',
     desc: '简幻云',
+    mark: 'SC',
+    markStyle: { background: 'linear-gradient(135deg, #fef3c7, #fde68a)', color: '#92400e' },
   },
   {
     name: 'RELAY-CN GitHub',
     url: 'https://github.com/RELAY-CN',
     desc: t('links.githubDesc'),
+    mark: 'GH',
+    markStyle: { background: 'linear-gradient(135deg, #e5e7eb, #cbd5e1)', color: '#111827' },
   },
   {
     name: 'Rusted Warfare Maps',
     url: 'https://maps.rw.nebulapause.com',
     desc: t('links.mapsDesc'),
+    mark: 'MP',
+    markStyle: { background: 'linear-gradient(135deg, #ccfbf1, #99f6e4)', color: '#115e59' },
   },
   {
     name: t('links.docsName'),
     url: 'https://www.yuque.com/derdct/relay-cn/join',
     desc: t('links.docsDesc'),
+    mark: 'DOC',
+    markStyle: { background: 'linear-gradient(135deg, #ede9fe, #ddd6fe)', color: '#5b21b6' },
   },
 ]);
-
-const fallbackIcon = 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZD0iTTEyIDJDNi40NzcgMiAyIDYuNDc3IDIgMTJzNC40NzcgMTAgMTAgMTAgMTAtNC40NzcgMTAtMTBTMTcuNTIzIDIgMTIgMnptMCAyYzQuNDE4IDAgOCAzLjU4MiA4IDhzLTMuNTgyIDgtOCA4LTgtMy41ODItOC04IDMuNTgyLTggOC04eiIgZmlsbD0iIzExMTMxOSIvPjwvc3ZnPg==';
-
-const getFavicon = (url) => {
-  try {
-    const domain = new URL(url).hostname;
-    return `https://${domain}/favicon.ico`;
-  } catch {
-    return fallbackIcon;
-  }
-};
 </script>
 
 <template>
@@ -87,15 +88,13 @@ const getFavicon = (url) => {
         rel="noopener"
       >
         <span class="flex h-[38px] w-[38px] items-center justify-center rounded-[8px] bg-white/70 ring-1 ring-slate-900/10 md:h-10 md:w-10 md:bg-transparent md:ring-0">
-          <img
-            :src="getFavicon(link.url)"
-            :alt="link.name"
-            class="h-7 w-7 object-contain md:h-10 md:w-10"
-            loading="lazy"
-            decoding="async"
-            fetchpriority="low"
-            @error="e => e.target.src = fallbackIcon"
+          <span
+            class="flex h-7 w-7 items-center justify-center rounded-[7px] text-[10px] font-black leading-none tracking-normal shadow-[inset_0_0_0_1px_rgba(16,24,40,0.08)] md:h-10 md:w-10 md:rounded-[8px] md:text-[11px]"
+            :style="link.markStyle"
+            aria-hidden="true"
           >
+            {{ link.mark }}
+          </span>
         </span>
         <span>
           <strong class="block text-[16px] font-semibold leading-tight text-[var(--portal-ink)] md:text-[17px]">{{ link.name }}</strong>
