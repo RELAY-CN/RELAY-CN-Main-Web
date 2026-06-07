@@ -29,7 +29,12 @@ PAGE_TITLES_ZH = {
     "/Tos": "用户服务条款 - RELAY-CN",
     "/missing-route": "没有找到这个页面 - RELAY-CN",
 }
+SUBPAGE_PANEL_LABELS_ZH = {
+    "/About": "服务摘要",
+    "/Tos": "条款摘要",
+}
 PAGE_TITLE_ABOUT_EN = "About - RELAY-CN"
+SUBPAGE_PANEL_LABEL_ABOUT_EN = "SERVICE SUMMARY"
 APP_READY_SELECTOR = "#app > div"
 
 
@@ -99,6 +104,8 @@ async def audit_page(browser, path, name, viewport):
     if path == "/":
         await assert_home_heading_name(page, HOME_HEADING_ZH, name)
         await assert_world_map_alt(page, WORLD_MAP_ALT_ZH, name)
+    if path in SUBPAGE_PANEL_LABELS_ZH:
+        await assert_subpage_panel_label(page, SUBPAGE_PANEL_LABELS_ZH[path], name)
     initial_metrics = await collect_page_metrics(page)
     await page.screenshot(path=str(OUT_DIR / f"{name}.png"), full_page=True)
     final_metrics = await collect_page_metrics(page)
@@ -242,6 +249,7 @@ async def audit_english_accessibility_labels(browser):
     await page.locator('a[href="/About"]').first.click()
     await wait_for_app_url(page, "/About")
     await assert_page_title(page, PAGE_TITLE_ABOUT_EN, "english-a11y")
+    await assert_subpage_panel_label(page, SUBPAGE_PANEL_LABEL_ABOUT_EN, "english-a11y")
     await page.locator('[aria-label="RELAY-CN data summary"]').wait_for(timeout=1_000)
 
     metrics = await collect_page_metrics(page)
@@ -378,6 +386,11 @@ async def assert_page_title(page, expected_title, name):
 async def assert_world_map_alt(page, expected_name, name):
     image_count = await page.get_by_role("img", name=expected_name).count()
     assert image_count == 1, f"{name}: world map image accessible name mismatch"
+
+
+async def assert_subpage_panel_label(page, expected_text, name):
+    actual_text = (await page.locator(".subpage-panel > span").inner_text(timeout=1_000)).strip()
+    assert actual_text == expected_text, f"{name}: subpage panel label mismatch: {actual_text}"
 
 
 async def collect_active_motion_animations(page):
