@@ -17,6 +17,9 @@ HOST = "127.0.0.1"
 PORT = 4177
 BASE_URL = f"http://{HOST}:{PORT}"
 HERO_LINE_ZH = "为玩家提供快速、可靠、可预期的连接体验"
+HERO_LINE_EN = "Fast, reliable, and predictable connectivity for players."
+HOME_HEADING_ZH = f"RELAY-CN {HERO_LINE_ZH}"
+HOME_HEADING_EN = f"RELAY-CN {HERO_LINE_EN}"
 APP_READY_SELECTOR = "#app > div"
 
 
@@ -82,6 +85,8 @@ async def audit_page(browser, path, name, viewport):
     attach_page_observers(page, console_messages, failed_requests)
 
     await goto_app_page(page, path)
+    if path == "/":
+        await assert_home_heading_name(page, HOME_HEADING_ZH, name)
     initial_metrics = await collect_page_metrics(page)
     await page.screenshot(path=str(OUT_DIR / f"{name}.png"), full_page=True)
     final_metrics = await collect_page_metrics(page)
@@ -212,6 +217,7 @@ async def audit_english_accessibility_labels(browser):
     await page.locator('button[aria-label="Language"]').wait_for(timeout=5_000)
     html_lang = await page.evaluate("document.documentElement.lang")
     assert html_lang == "en", f"english-a11y: document language did not switch: {html_lang}"
+    await assert_home_heading_name(page, HOME_HEADING_EN, "english-a11y")
     footer_english_button = page.locator('footer button:has-text("EN")').first
     footer_chinese_button = page.locator('footer button:has-text("中文")').first
     assert await footer_english_button.get_attribute("aria-pressed") == "true", "footer-locale: EN should be pressed"
@@ -340,6 +346,11 @@ async def collect_page_metrics(page):
           };
         }"""
     )
+
+
+async def assert_home_heading_name(page, expected_name, name):
+    heading_count = await page.get_by_role("heading", name=expected_name).count()
+    assert heading_count == 1, f"{name}: home heading accessible name mismatch"
 
 
 async def collect_active_motion_animations(page):
