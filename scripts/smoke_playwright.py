@@ -116,7 +116,14 @@ async def audit_mobile_navigation(browser):
     await menu_button.click()
     assert await menu_button.get_attribute("aria-label") == "收起导航", "mobile-nav: reopened menu label mismatch"
     # 移动端资源菜单是折叠态，必须先展开后才能访问服务条款。
-    await page.locator('#header-nav button[aria-expanded="false"]').first.click()
+    resources_button = page.get_by_role("button", name="资源")
+    resources_menu_id = await resources_button.get_attribute("aria-controls")
+    assert resources_menu_id == "header-nav-dropdown-0", "mobile-nav: resources menu should be controlled by its button"
+    resources_menu = page.locator(f"#{resources_menu_id}")
+    assert await resources_menu.is_hidden(), "mobile-nav: resources menu should start hidden"
+    await resources_button.click()
+    assert await resources_button.get_attribute("aria-expanded") == "true", "mobile-nav: resources menu should expand"
+    assert await resources_menu.is_visible(), "mobile-nav: resources menu should be visible after expand"
     await page.locator('#header-nav a[href="/Tos"]').click()
     await wait_for_app_url(page, "/Tos")
 
