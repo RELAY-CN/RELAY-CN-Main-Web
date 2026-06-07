@@ -255,7 +255,7 @@ onBeforeUnmount(() => {
           </p>
         </div>
         <div class="resource-list">
-          <a class="resource-link" v-for="link in serviceLinks" :key="link.title" :href="link.url" target="_blank" rel="noopener">
+          <a class="resource-link" v-for="link in serviceLinks" :key="link.title" :href="link.url" target="_blank" rel="noopener noreferrer">
             <IconSymbol class="resource-icon" :name="link.icon" size="28" />
             <span>
               <strong>{{ link.title }}</strong>
