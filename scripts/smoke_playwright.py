@@ -182,11 +182,13 @@ async def audit_storage_blocked_locale(browser):
     await page.locator('button[aria-label="语言"]').click()
     language_button = page.locator('button[aria-label="Language"]').first
     await language_button.wait_for(timeout=5_000)
+    html_lang = await page.evaluate("document.documentElement.lang")
     language_button_text = (await language_button.inner_text(timeout=1_000)).strip()
     metrics = await collect_page_metrics(page)
     await page.screenshot(path=str(OUT_DIR / "storage-blocked-locale.png"), full_page=True)
     await context.close()
 
+    assert html_lang == "en", f"storage-blocked: document language did not switch: {html_lang}"
     assert language_button_text == "中文", f"storage-blocked: locale did not switch: {language_button_text}"
     return {
         "name": "storage-blocked-locale",
@@ -206,6 +208,8 @@ async def audit_english_accessibility_labels(browser):
     await goto_app_page(page, "/")
     await page.locator('button[aria-label="语言"]').click()
     await page.locator('button[aria-label="Language"]').wait_for(timeout=5_000)
+    html_lang = await page.evaluate("document.documentElement.lang")
+    assert html_lang == "en", f"english-a11y: document language did not switch: {html_lang}"
     footer_english_button = page.locator('footer button:has-text("EN")').first
     footer_chinese_button = page.locator('footer button:has-text("中文")').first
     assert await footer_english_button.get_attribute("aria-pressed") == "true", "footer-locale: EN should be pressed"
