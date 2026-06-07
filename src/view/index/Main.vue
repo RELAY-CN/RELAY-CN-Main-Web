@@ -71,14 +71,19 @@ const serviceLinks = computed(() => [
   { title: t('home.maps'), desc: t('home.mapsDesc'), url: mapsUrl, icon: 'map' },
 ]);
 
-const nodes = [
-  { city: '成都', style: { left: '74%', top: '52%' } },
-  { city: '北京', style: { left: '76%', top: '44%' } },
-  { city: '镇江', style: { left: '78%', top: '50%' } },
-  { city: '绍兴', style: { left: '79%', top: '53%' } },
-  { city: '广州', style: { left: '76%', top: '58%' } },
-  { city: 'Hong Kong', style: { left: '77%', top: '61%' } },
+const nodePositions = [
+  { key: 'chengdu', cityKey: 'home.nodeChengdu', style: { left: '74%', top: '52%' } },
+  { key: 'beijing', cityKey: 'home.nodeBeijing', style: { left: '76%', top: '44%' } },
+  { key: 'zhenjiang', cityKey: 'home.nodeZhenjiang', style: { left: '78%', top: '50%' } },
+  { key: 'shaoxing', cityKey: 'home.nodeShaoxing', style: { left: '79%', top: '53%' } },
+  { key: 'guangzhou', cityKey: 'home.nodeGuangzhou', style: { left: '76%', top: '58%' } },
+  { key: 'hong-kong', cityKey: 'home.nodeHongKong', style: { left: '77%', top: '61%' } },
 ];
+
+const nodes = computed(() => nodePositions.map((node) => ({
+  ...node,
+  city: t(node.cityKey),
+})));
 
 const providerLogos = [
   { src: new URL('../../assets/image/coop/pccw.a8170082.svg', import.meta.url).href, alt: 'PCCW' },
@@ -291,12 +296,12 @@ onBeforeUnmount(() => {
             {{ t('home.networkDesc') }}
           </p>
           <ul class="node-list">
-            <li v-for="node in nodes" :key="node.city">{{ node.city }}</li>
+            <li v-for="node in nodes" :key="node.key">{{ node.city }}</li>
           </ul>
         </div>
         <div class="topology-map" :aria-label="t('home.worldMap')">
           <img :alt="t('home.worldMap')" src="../../assets/image/world-map.svg" loading="lazy" decoding="async" fetchpriority="low">
-          <span class="map-node" v-for="node in nodes" :key="`${node.city}-pin`" :style="node.style">
+          <span class="map-node" v-for="node in nodes" :key="`${node.key}-pin`" :style="node.style">
             <span></span>
             {{ node.city }}
           </span>
