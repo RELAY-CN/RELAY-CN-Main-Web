@@ -3,6 +3,7 @@ import { computed, readonly, ref } from 'vue';
 const STORAGE_KEY = 'relay-cn-locale';
 const fallbackLocale = 'zh';
 const locale = ref(loadLocale());
+syncDocumentLocale(locale.value);
 
 const messages = {
   zh: {
@@ -333,6 +334,15 @@ function persistLocale(nextLocale) {
   }
 }
 
+function syncDocumentLocale(nextLocale) {
+  if (typeof document === 'undefined') {
+    return;
+  }
+
+  // 同步文档语言，确保浏览器翻译与辅助技术使用当前界面语言。
+  document.documentElement.lang = nextLocale;
+}
+
 function resolveMessage(path) {
   return path.split('.').reduce((value, key) => value?.[key], messages[locale.value])
     ?? path.split('.').reduce((value, key) => value?.[key], messages[fallbackLocale])
@@ -349,6 +359,7 @@ export function useI18n() {
       return;
     }
     locale.value = nextLocale;
+    syncDocumentLocale(nextLocale);
     persistLocale(nextLocale);
   };
 
