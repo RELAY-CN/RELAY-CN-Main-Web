@@ -70,6 +70,7 @@
             <button
               class="flex w-full appearance-none cursor-pointer items-center justify-between rounded-lg border-0 bg-transparent px-3 py-2 text-left text-[13px] font-semibold leading-5 text-[var(--portal-ink-soft)] transition hover:text-[var(--portal-blue)] md:w-auto md:px-[11px]"
               type="button"
+              :aria-controls="`header-nav-dropdown-${index}`"
               :aria-expanded="(openDropdown === index).toString()"
               @click="toggleDropdown(index)"
             >
@@ -77,6 +78,7 @@
               <span class="ml-2 text-[10px] leading-none transition-transform" :class="openDropdown === index ? 'rotate-180' : ''" aria-hidden="true">▾</span>
             </button>
             <ul
+              :id="`header-nav-dropdown-${index}`"
               v-show="openDropdown === index"
               class="m-0 mt-1 flex list-none flex-col gap-1 rounded-lg border border-slate-900/10 bg-white/95 p-1 shadow-[0_18px_44px_rgba(17,19,25,0.14)] md:absolute md:left-0 md:top-full md:mt-2 md:min-w-44"
             >
