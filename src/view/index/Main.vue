@@ -280,7 +280,7 @@ onBeforeUnmount(() => {
           </ul>
         </div>
         <div class="topology-map" :aria-label="t('home.worldMap')">
-          <img alt="World Map" src="../../assets/image/world-map.svg" loading="lazy" decoding="async" fetchpriority="low">
+          <img :alt="t('home.worldMap')" src="../../assets/image/world-map.svg" loading="lazy" decoding="async" fetchpriority="low">
           <span class="map-node" v-for="node in nodes" :key="`${node.city}-pin`" :style="node.style">
             <span></span>
             {{ node.city }}

@@ -20,6 +20,8 @@ HERO_LINE_ZH = "面向 Rusted Warfare 社区的联机服务与资源门户"
 HERO_LINE_EN = "A service and resource portal for the Rusted Warfare community."
 HOME_HEADING_ZH = f"RELAY-CN {HERO_LINE_ZH}"
 HOME_HEADING_EN = f"RELAY-CN {HERO_LINE_EN}"
+WORLD_MAP_ALT_ZH = "节点覆盖示意图"
+WORLD_MAP_ALT_EN = "Node coverage map"
 APP_READY_SELECTOR = "#app > div"
 
 
@@ -87,6 +89,7 @@ async def audit_page(browser, path, name, viewport):
     await goto_app_page(page, path)
     if path == "/":
         await assert_home_heading_name(page, HOME_HEADING_ZH, name)
+        await assert_world_map_alt(page, WORLD_MAP_ALT_ZH, name)
     initial_metrics = await collect_page_metrics(page)
     await page.screenshot(path=str(OUT_DIR / f"{name}.png"), full_page=True)
     final_metrics = await collect_page_metrics(page)
@@ -218,6 +221,7 @@ async def audit_english_accessibility_labels(browser):
     html_lang = await page.evaluate("document.documentElement.lang")
     assert html_lang == "en", f"english-a11y: document language did not switch: {html_lang}"
     await assert_home_heading_name(page, HOME_HEADING_EN, "english-a11y")
+    await assert_world_map_alt(page, WORLD_MAP_ALT_EN, "english-a11y")
     footer_english_button = page.locator('footer button:has-text("EN")').first
     footer_chinese_button = page.locator('footer button:has-text("中文")').first
     assert await footer_english_button.get_attribute("aria-pressed") == "true", "footer-locale: EN should be pressed"
@@ -353,6 +357,11 @@ async def collect_page_metrics(page):
 async def assert_home_heading_name(page, expected_name, name):
     heading_count = await page.get_by_role("heading", name=expected_name).count()
     assert heading_count == 1, f"{name}: home heading accessible name mismatch"
+
+
+async def assert_world_map_alt(page, expected_name, name):
+    image_count = await page.get_by_role("img", name=expected_name).count()
+    assert image_count == 1, f"{name}: world map image accessible name mismatch"
 
 
 async def collect_active_motion_animations(page):
