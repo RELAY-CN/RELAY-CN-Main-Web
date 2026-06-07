@@ -5,6 +5,7 @@ import socket
 import subprocess
 import time
 from pathlib import Path
+from urllib.parse import urlparse
 from urllib.request import urlopen
 
 from playwright.async_api import async_playwright
@@ -163,6 +164,10 @@ def assert_page_result(result):
     name = result["name"]
     metrics = result["metrics"]
     resources = metrics["resources"]
+    external_resources = [
+        r for r in resources
+        if is_external_resource(r["name"])
+    ]
     font_resources = [r for r in resources if ".woff" in r["name"] or ".ttf" in r["name"]]
     external_icon_css = [
         r for r in resources
@@ -175,11 +180,19 @@ def assert_page_result(result):
 
     assert not result["failedRequests"], f"{name}: failed requests: {result['failedRequests']}"
     assert not result["console"], f"{name}: console messages: {result['console']}"
+    assert not external_resources, f"{name}: unexpected external resources: {external_resources}"
     assert not metrics["horizontalOverflow"], f"{name}: horizontal overflow"
     assert metrics["mdiCount"] == 0, f"{name}: stale mdi nodes found"
     assert not font_resources, f"{name}: unexpected font resources: {font_resources}"
     assert not external_icon_css, f"{name}: external icon CSS loaded: {external_icon_css}"
     assert len(visible_icons) == len(metrics["iconBoxes"]), f"{name}: invisible local SVG icon"
+
+
+def is_external_resource(resource_url):
+    parsed = urlparse(resource_url)
+    if parsed.scheme not in ("http", "https"):
+        return False
+    return parsed.netloc != f"{HOST}:{PORT}"
 
 
 async def run_browser_smoke():
@@ -189,6 +202,7 @@ async def run_browser_smoke():
             ("/", "home-desktop", {"width": 1440, "height": 1100}),
             ("/", "home-mobile", {"width": 390, "height": 900}),
             ("/About", "about-desktop", {"width": 1440, "height": 1000}),
+            ("/FriendlyLinks", "links-desktop", {"width": 1440, "height": 1000}),
             ("/FriendlyLinks", "links-mobile", {"width": 390, "height": 900}),
             ("/Tos", "tos-mobile", {"width": 390, "height": 900}),
         ]
