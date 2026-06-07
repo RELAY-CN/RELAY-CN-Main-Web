@@ -160,7 +160,7 @@ onBeforeUnmount(() => {
       </div>
       <div class="page-container hero-layout">
         <div class="hero-copy">
-          <h1 id="hero-title" class="hero-title">
+          <h1 id="hero-title" class="hero-title" :aria-label="`RELAY-CN ${heroTypingText}`">
             <span class="title-kicker">
               <span class="hero-badge" aria-hidden="true"></span>
               <span>— 01 / {{ t('home.heroKicker') }}</span>
