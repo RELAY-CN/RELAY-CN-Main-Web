@@ -407,6 +407,10 @@ def assert_metric_snapshot(name, snapshot_name, metrics):
         logo for logo in metrics.get("providerLogoImages", [])
         if logo["widthAttr"] != "232" or logo["heightAttr"] != "82"
     ]
+    exposed_duplicated_provider_logos = [
+        logo for logo in metrics.get("providerLogoImages", [])
+        if logo["alt"] == "" and logo["wrapperAriaHidden"] != "true"
+    ]
     skip_links = metrics.get("skipLinks", [])
     main_targets = metrics.get("mainTargets", [])
 
@@ -425,6 +429,7 @@ def assert_metric_snapshot(name, snapshot_name, metrics):
     assert len(visible_icons) == len(metrics["iconBoxes"]), f"{prefix}: invisible local SVG icon"
     assert not unsafe_blank_links, f"{prefix}: unsafe target blank links: {unsafe_blank_links}"
     assert not unstable_provider_logos, f"{prefix}: provider logo intrinsic size missing: {unstable_provider_logos}"
+    assert not exposed_duplicated_provider_logos, f"{prefix}: duplicated provider logos should be hidden: {exposed_duplicated_provider_logos}"
 
 
 async def collect_page_metrics(page):
@@ -448,10 +453,11 @@ async def collect_page_metrics(page):
             href: node.getAttribute("href") || "",
             text: node.textContent.trim(),
           }));
-          const providerLogoImages = [...document.querySelectorAll(".provider-logo img")].map((node) => ({
-            alt: node.getAttribute("alt") || "",
-            widthAttr: node.getAttribute("width") || "",
-            heightAttr: node.getAttribute("height") || "",
+          const providerLogoImages = [...document.querySelectorAll(".provider-logo")].map((node) => ({
+            alt: node.querySelector("img")?.getAttribute("alt") || "",
+            wrapperAriaHidden: node.getAttribute("aria-hidden") || "",
+            widthAttr: node.querySelector("img")?.getAttribute("width") || "",
+            heightAttr: node.querySelector("img")?.getAttribute("height") || "",
           }));
           const mainNodes = [...document.querySelectorAll("main")];
           const mainTargets = [...document.querySelectorAll("main#main-content")].map((node) => ({
