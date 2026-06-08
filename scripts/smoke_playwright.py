@@ -395,6 +395,16 @@ async def audit_english_accessibility_labels(browser):
     await page.locator('[aria-label="RELAY-CN basic information"]').wait_for(timeout=1_000)
     await page.locator('[aria-label="Operational capability summary"]').wait_for(timeout=1_000)
     await page.locator('[aria-label="Partners"]').wait_for(timeout=1_000)
+    english_new_window_labels = await page.locator('a[target="_blank"]').evaluate_all(
+        """(nodes) => nodes
+          .map((node) => node.getAttribute("aria-label") || "")
+          .filter(Boolean)"""
+    )
+    labels_with_cjk_separator = [
+        label for label in english_new_window_labels
+        if "，" in label
+    ]
+    assert not labels_with_cjk_separator, f"english-a11y: new-window labels should use English punctuation: {labels_with_cjk_separator}"
     await assert_footer_metadata(page, FOOTER_META_EN, "english-a11y")
 
     await page.locator('a[href="/About"]').first.click()
