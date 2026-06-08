@@ -28,7 +28,7 @@ const principles = computed(() => [
 </script>
 
 <template>
-  <main class="subpage">
+  <main id="main-content" class="subpage" tabindex="-1">
     <section class="subpage-hero">
       <div class="page-container subpage-hero-grid">
         <div>

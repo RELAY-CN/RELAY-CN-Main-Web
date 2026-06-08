@@ -407,10 +407,16 @@ def assert_metric_snapshot(name, snapshot_name, metrics):
         logo for logo in metrics.get("providerLogoImages", [])
         if logo["widthAttr"] != "232" or logo["heightAttr"] != "82"
     ]
+    skip_links = metrics.get("skipLinks", [])
+    main_targets = metrics.get("mainTargets", [])
 
     prefix = f"{name}/{snapshot_name}"
     assert metrics["mainCount"] == 1, f"{prefix}: expected one main landmark, got {metrics['mainCount']}"
     assert metrics["visibleMainCount"] == 1, f"{prefix}: expected one visible main landmark, got {metrics['visibleMainCount']}"
+    assert len(skip_links) == 1, f"{prefix}: expected one skip link, got {skip_links}"
+    assert skip_links[0]["href"] == "#main-content", f"{prefix}: skip link target mismatch: {skip_links}"
+    assert len(main_targets) == 1, f"{prefix}: expected one main-content target, got {main_targets}"
+    assert main_targets[0]["tabIndex"] == "-1", f"{prefix}: main-content target should be focusable: {main_targets}"
     assert not external_resources, f"{prefix}: unexpected external resources: {external_resources}"
     assert not metrics["horizontalOverflow"], f"{prefix}: horizontal overflow"
     assert metrics["mdiCount"] == 0, f"{prefix}: stale mdi nodes found"
@@ -438,12 +444,19 @@ async def collect_page_metrics(page):
             href: node.href,
             relTokens: node.relList ? [...node.relList] : node.rel.split(/\\s+/).filter(Boolean),
           }));
+          const skipLinks = [...document.querySelectorAll("a.skip-link")].map((node) => ({
+            href: node.getAttribute("href") || "",
+            text: node.textContent.trim(),
+          }));
           const providerLogoImages = [...document.querySelectorAll(".provider-logo img")].map((node) => ({
             alt: node.getAttribute("alt") || "",
             widthAttr: node.getAttribute("width") || "",
             heightAttr: node.getAttribute("height") || "",
           }));
           const mainNodes = [...document.querySelectorAll("main")];
+          const mainTargets = [...document.querySelectorAll("main#main-content")].map((node) => ({
+            tabIndex: node.getAttribute("tabindex") || "",
+          }));
           const visibleMainCount = mainNodes.filter((node) => {
             const box = node.getBoundingClientRect();
             const style = getComputedStyle(node);
@@ -455,7 +468,9 @@ async def collect_page_metrics(page):
             mdiCount: document.querySelectorAll(".mdi").length,
             iconBoxes: icons,
             blankLinks,
+            skipLinks,
             providerLogoImages,
+            mainTargets,
             mainCount: mainNodes.length,
             visibleMainCount,
           };
