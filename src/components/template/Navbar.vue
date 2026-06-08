@@ -62,6 +62,7 @@
               class="block w-full rounded-lg px-3 py-2 text-[13px] font-semibold leading-5 text-[var(--portal-ink-soft)] transition hover:text-[var(--portal-blue)] md:w-auto md:px-[11px]"
               target="_blank"
               rel="noopener noreferrer"
+              :aria-label="externalLinkLabel(value.label)"
               @click="closeMenu"
             >
               {{ t(value.label) }}
@@ -105,6 +106,7 @@
                   class="block rounded-md px-3 py-2 text-[13px] font-medium leading-5 text-[var(--portal-ink-soft)] transition hover:bg-[rgba(31,111,235,0.08)] hover:text-[var(--portal-blue)]"
                   target="_blank"
                   rel="noopener noreferrer"
+                  :aria-label="externalLinkLabel(valueC.label)"
                   @click="closeMenu"
                 >
                   {{ t(valueC.label) }}
@@ -128,6 +130,7 @@
               href="https://dash.rw.der.kim"
               target="_blank"
               rel="noopener noreferrer"
+              :aria-label="externalLinkLabel('nav.console')"
               @click="closeMenu"
             >
               {{ t('nav.console') }}
@@ -178,6 +181,8 @@ const navbarDatas = [
 const isDropdownRouteActive = (menu) => (
   menu.children.some((child) => child.url === route.path)
 );
+
+const externalLinkLabel = (labelKey) => `${t(labelKey)}，${t('common.newWindowLabel')}`;
 
 const updateNavbarCompact = () => {
   isCompact.value = window.scrollY > 24;

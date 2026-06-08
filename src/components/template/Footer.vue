@@ -3,6 +3,8 @@ import IconSymbol from '../IconSymbol.vue';
 import { useI18n } from '../../i18n';
 
 const { locale, setLocale, t } = useI18n();
+
+const externalLinkLabel = (labelKey) => `${t(labelKey)}，${t('common.newWindowLabel')}`;
 </script>
 
 <template>
@@ -18,11 +20,11 @@ const { locale, setLocale, t } = useI18n();
       <div class="grid grid-cols-2 gap-x-5 gap-y-6 sm:grid-cols-3 md:gap-8">
         <div class="border-t border-slate-900/10 pt-3">
           <span class="mb-3 block text-[11px] font-black uppercase tracking-[0.16em] text-[var(--portal-blue)]">{{ t('footer.products') }}</span>
-          <a class="flex items-center gap-1.5 text-sm font-semibold leading-6 text-[var(--portal-ink-soft)] transition hover:text-[var(--portal-blue)]" href="https://dash.rw.der.kim" target="_blank" rel="noopener noreferrer">
+          <a class="flex items-center gap-1.5 text-sm font-semibold leading-6 text-[var(--portal-ink-soft)] transition hover:text-[var(--portal-blue)]" href="https://dash.rw.der.kim" target="_blank" rel="noopener noreferrer" :aria-label="externalLinkLabel('footer.relayCn')">
             <span>{{ t('footer.relayCn') }}</span>
             <IconSymbol class="opacity-50" name="open" size="12" />
           </a>
-          <a class="mt-2 flex items-center gap-1.5 text-sm font-semibold leading-6 text-[var(--portal-ink-soft)] transition hover:text-[var(--portal-blue)]" href="https://maps.rw.nebulapause.com" target="_blank" rel="noopener noreferrer">
+          <a class="mt-2 flex items-center gap-1.5 text-sm font-semibold leading-6 text-[var(--portal-ink-soft)] transition hover:text-[var(--portal-blue)]" href="https://maps.rw.nebulapause.com" target="_blank" rel="noopener noreferrer" :aria-label="externalLinkLabel('footer.maps')">
             <span>{{ t('footer.maps') }}</span>
             <IconSymbol class="opacity-50" name="open" size="12" />
           </a>
@@ -30,11 +32,11 @@ const { locale, setLocale, t } = useI18n();
 
         <div class="border-t border-slate-900/10 pt-3">
           <span class="mb-3 block text-[11px] font-black uppercase tracking-[0.16em] text-[var(--portal-blue)]">{{ t('footer.team') }}</span>
-          <a class="flex items-center gap-1.5 text-sm font-semibold leading-6 text-[var(--portal-ink-soft)] transition hover:text-[var(--portal-blue)]" href="https://github.com/RELAY-CN" target="_blank" rel="noopener noreferrer">
+          <a class="flex items-center gap-1.5 text-sm font-semibold leading-6 text-[var(--portal-ink-soft)] transition hover:text-[var(--portal-blue)]" href="https://github.com/RELAY-CN" target="_blank" rel="noopener noreferrer" :aria-label="externalLinkLabel('footer.github')">
             <span>{{ t('footer.github') }}</span>
             <IconSymbol class="opacity-50" name="open" size="12" />
           </a>
-          <a class="mt-2 flex items-center gap-1.5 text-sm font-semibold leading-6 text-[var(--portal-ink-soft)] transition hover:text-[var(--portal-blue)]" href="https://www.yuque.com/derdct/relay-cn/join" target="_blank" rel="noopener noreferrer">
+          <a class="mt-2 flex items-center gap-1.5 text-sm font-semibold leading-6 text-[var(--portal-ink-soft)] transition hover:text-[var(--portal-blue)]" href="https://www.yuque.com/derdct/relay-cn/join" target="_blank" rel="noopener noreferrer" :aria-label="externalLinkLabel('footer.docs')">
             <span>{{ t('footer.docs') }}</span>
             <IconSymbol class="opacity-50" name="open" size="12" />
           </a>

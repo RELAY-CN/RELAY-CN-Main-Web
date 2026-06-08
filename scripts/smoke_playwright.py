@@ -28,6 +28,7 @@ WORLD_MAP_ALT_EN = "Node coverage map"
 META_DESCRIPTION_ZH = "围绕 Rusted Warfare 联机、服务器和社区资源，提供长期维护的服务入口与基础设施支持。"
 META_DESCRIPTION_EN = "A maintained service and infrastructure portal for Rusted Warfare multiplayer, servers, community resources, and public projects."
 MIN_TEXT_CONTRAST_RATIO = 4.5
+NEW_WINDOW_LABEL_TOKENS = ("新窗口打开", "opens in a new window")
 PAGE_DESCRIPTIONS_ZH = {
     "/": META_DESCRIPTION_ZH,
     "/About": "了解 RELAY-CN 的维护团队、节点部署、服务范围与面向 Rusted Warfare 社区的长期运营目标。",
@@ -479,6 +480,10 @@ def assert_metric_snapshot(name, snapshot_name, metrics):
         link for link in metrics.get("blankLinks", [])
         if "noopener" not in link["relTokens"] or "noreferrer" not in link["relTokens"]
     ]
+    unnamed_new_window_links = [
+        link for link in metrics.get("blankLinks", [])
+        if not any(token in link["ariaLabel"] for token in NEW_WINDOW_LABEL_TOKENS)
+    ]
     unstable_provider_logos = [
         logo for logo in metrics.get("providerLogoImages", [])
         if logo["widthAttr"] != "232" or logo["heightAttr"] != "82"
@@ -512,6 +517,7 @@ def assert_metric_snapshot(name, snapshot_name, metrics):
     assert not external_icon_css, f"{prefix}: external icon CSS loaded: {external_icon_css}"
     assert len(visible_icons) == len(metrics["iconBoxes"]), f"{prefix}: invisible local SVG icon"
     assert not unsafe_blank_links, f"{prefix}: unsafe target blank links: {unsafe_blank_links}"
+    assert not unnamed_new_window_links, f"{prefix}: target blank links should announce new window: {unnamed_new_window_links}"
     assert not unstable_provider_logos, f"{prefix}: provider logo intrinsic size missing: {unstable_provider_logos}"
     assert not undersized_footer_locale_buttons, f"{prefix}: footer locale buttons are too small: {undersized_footer_locale_buttons}"
     assert not exposed_duplicated_provider_logos, f"{prefix}: duplicated provider logos should be hidden: {exposed_duplicated_provider_logos}"
@@ -567,6 +573,8 @@ async def collect_page_metrics(page):
           }));
           const blankLinks = [...document.querySelectorAll('a[target="_blank"]')].map((node) => ({
             href: node.href,
+            text: node.textContent.trim(),
+            ariaLabel: node.getAttribute("aria-label") || "",
             relTokens: node.relList ? [...node.relList] : node.rel.split(/\\s+/).filter(Boolean),
           }));
           const skipLinks = [...document.querySelectorAll("a.skip-link")].map((node) => ({
