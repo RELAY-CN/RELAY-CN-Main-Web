@@ -240,7 +240,12 @@ onBeforeUnmount(() => {
       </div>
       <div class="provider-ticker" :aria-label="t('home.partnersLabel')">
         <div class="provider-track">
-          <span class="provider-logo" v-for="(provider, index) in providerTickerLogos" :key="`${provider.alt}-${index}`">
+          <span
+            class="provider-logo"
+            v-for="(provider, index) in providerTickerLogos"
+            :key="`${provider.alt}-${index}`"
+            :aria-hidden="index >= providerLogos.length ? 'true' : undefined"
+          >
             <img
               :src="provider.src"
               :alt="index < providerLogos.length ? provider.alt : ''"
