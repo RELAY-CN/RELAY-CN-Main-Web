@@ -269,6 +269,44 @@ async def audit_navigation_dismissal(browser):
     }
 
 
+async def audit_desktop_dropdown_current(browser):
+    page = await browser.new_page(viewport={"width": 1440, "height": 1000})
+    console_messages = []
+    failed_requests = []
+    attach_page_observers(page, console_messages, failed_requests)
+
+    await goto_app_page(page, "/Tos")
+    resources_button = page.get_by_role("button", name="资源")
+    visible_current_items = await page.locator("nav [aria-current]").evaluate_all(
+        """(nodes) => nodes
+          .filter((node) => {
+            const box = node.getBoundingClientRect();
+            const style = getComputedStyle(node);
+            return box.width > 0 && box.height > 0 && style.display !== "none" && style.visibility !== "hidden";
+          })
+          .map((node) => ({
+            text: node.textContent.trim(),
+            ariaCurrent: node.getAttribute("aria-current"),
+          }))"""
+    )
+    metrics = await collect_page_metrics(page)
+    await page.screenshot(path=str(OUT_DIR / "desktop-dropdown-current.png"), full_page=True)
+
+    assert await resources_button.get_attribute("aria-current") == "true", "dropdown-current: resources parent should expose current state"
+    assert any(
+        item["ariaCurrent"] == "true" and "资源" in item["text"]
+        for item in visible_current_items
+    ), f"dropdown-current: active dropdown parent should be visible: {visible_current_items}"
+    await page.close()
+    return {
+        "name": "desktop-dropdown-current",
+        "path": "/Tos",
+        "console": console_messages,
+        "failedRequests": failed_requests,
+        "metrics": metrics,
+    }
+
+
 async def audit_reduced_motion(browser):
     page = await browser.new_page(viewport={"width": 390, "height": 900})
     await page.emulate_media(reduced_motion="reduce")
@@ -779,6 +817,9 @@ async def run_browser_smoke():
             assert_page_result(result)
             results.append(result)
             result = await audit_navigation_dismissal(browser)
+            assert_page_result(result)
+            results.append(result)
+            result = await audit_desktop_dropdown_current(browser)
             assert_page_result(result)
             results.append(result)
             result = await audit_reduced_motion(browser)
