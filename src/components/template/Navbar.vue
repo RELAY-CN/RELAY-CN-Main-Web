@@ -69,10 +69,14 @@
           </li>
           <li v-for="(value, index) in navbarDatas" :key="value.label" class="relative">
             <button
-              class="flex w-full appearance-none cursor-pointer items-center justify-between rounded-lg border-0 bg-transparent px-3 py-2 text-left text-[13px] font-semibold leading-5 text-[var(--portal-ink-soft)] transition hover:text-[var(--portal-blue)] md:w-auto md:px-[11px]"
+              :class="[
+                'flex w-full appearance-none cursor-pointer items-center justify-between rounded-lg border-0 bg-transparent px-3 py-2 text-left text-[13px] font-semibold leading-5 text-[var(--portal-ink-soft)] transition hover:text-[var(--portal-blue)] md:w-auto md:px-[11px]',
+                isDropdownRouteActive(value) ? '!text-[var(--portal-blue)]' : ''
+              ]"
               type="button"
               :aria-controls="`header-nav-dropdown-${index}`"
               :aria-expanded="(openDropdown === index).toString()"
+              :aria-current="isDropdownRouteActive(value) ? 'true' : undefined"
               aria-haspopup="true"
               @click="toggleDropdown(index)"
             >
@@ -170,6 +174,10 @@ const navbarDatas = [
     ],
   },
 ];
+
+const isDropdownRouteActive = (menu) => (
+  menu.children.some((child) => child.url === route.path)
+);
 
 const updateNavbarCompact = () => {
   isCompact.value = window.scrollY > 24;
