@@ -73,6 +73,7 @@
               type="button"
               :aria-controls="`header-nav-dropdown-${index}`"
               :aria-expanded="(openDropdown === index).toString()"
+              aria-haspopup="true"
               @click="toggleDropdown(index)"
             >
               <span>{{ t(value.label) }}</span>
