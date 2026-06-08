@@ -4,7 +4,7 @@ import { useI18n } from '../../i18n';
 
 const { locale, setLocale, t } = useI18n();
 
-const externalLinkLabel = (labelKey) => `${t(labelKey)}，${t('common.newWindowLabel')}`;
+const externalLinkLabel = (labelKey) => `${t(labelKey)}${t('common.labelSeparator')}${t('common.newWindowLabel')}`;
 </script>
 
 <template>

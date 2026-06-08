@@ -182,7 +182,7 @@ const isDropdownRouteActive = (menu) => (
   menu.children.some((child) => child.url === route.path)
 );
 
-const externalLinkLabel = (labelKey) => `${t(labelKey)}，${t('common.newWindowLabel')}`;
+const externalLinkLabel = (labelKey) => `${t(labelKey)}${t('common.labelSeparator')}${t('common.newWindowLabel')}`;
 
 const updateNavbarCompact = () => {
   isCompact.value = window.scrollY > 24;
