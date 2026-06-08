@@ -71,7 +71,10 @@ const serviceLinks = computed(() => [
   { title: t('home.maps'), desc: t('home.mapsDesc'), url: mapsUrl, icon: 'map' },
 ]);
 
-const externalLinkLabel = (title, desc) => `${title}，${desc.replace(/[。.!！?？]+$/, '')}，${t('common.newWindowLabel')}`;
+const externalLinkLabel = (title, desc) => {
+  const separator = t('common.labelSeparator');
+  return `${title}${separator}${desc.replace(/[。.!！?？]+$/, '')}${separator}${t('common.newWindowLabel')}`;
+};
 
 const nodePositions = [
   { key: 'chengdu', cityKey: 'home.nodeChengdu', style: { left: '74%', top: '52%' } },

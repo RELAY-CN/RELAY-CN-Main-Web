@@ -51,7 +51,10 @@ const links = computed(() => [
   },
 ]);
 
-const externalLinkLabel = (name, desc) => `${name}，${desc.replace(/[。.!！?？]+$/, '')}，${t('common.newWindowLabel')}`;
+const externalLinkLabel = (name, desc) => {
+  const separator = t('common.labelSeparator');
+  return `${name}${separator}${desc.replace(/[。.!！?？]+$/, '')}${separator}${t('common.newWindowLabel')}`;
+};
 </script>
 
 <template>
