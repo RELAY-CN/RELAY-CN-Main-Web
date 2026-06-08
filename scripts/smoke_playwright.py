@@ -412,6 +412,10 @@ def assert_metric_snapshot(name, snapshot_name, metrics):
         logo for logo in metrics.get("providerLogoImages", [])
         if logo["widthAttr"] != "232" or logo["heightAttr"] != "82"
     ]
+    undersized_footer_locale_buttons = [
+        button for button in metrics.get("footerLocaleButtons", [])
+        if button["width"] < 24 or button["height"] < 24
+    ]
     exposed_duplicated_provider_logos = [
         logo for logo in metrics.get("providerLogoImages", [])
         if logo["alt"] == "" and logo["wrapperAriaHidden"] != "true"
@@ -434,6 +438,7 @@ def assert_metric_snapshot(name, snapshot_name, metrics):
     assert len(visible_icons) == len(metrics["iconBoxes"]), f"{prefix}: invisible local SVG icon"
     assert not unsafe_blank_links, f"{prefix}: unsafe target blank links: {unsafe_blank_links}"
     assert not unstable_provider_logos, f"{prefix}: provider logo intrinsic size missing: {unstable_provider_logos}"
+    assert not undersized_footer_locale_buttons, f"{prefix}: footer locale buttons are too small: {undersized_footer_locale_buttons}"
     assert not exposed_duplicated_provider_logos, f"{prefix}: duplicated provider logos should be hidden: {exposed_duplicated_provider_logos}"
 
 
@@ -464,6 +469,14 @@ async def collect_page_metrics(page):
             widthAttr: node.querySelector("img")?.getAttribute("width") || "",
             heightAttr: node.querySelector("img")?.getAttribute("height") || "",
           }));
+          const footerLocaleButtons = [...document.querySelectorAll("footer button")].map((node) => {
+            const box = node.getBoundingClientRect();
+            return {
+              text: node.textContent.trim(),
+              width: Math.round(box.width),
+              height: Math.round(box.height),
+            };
+          });
           const mainNodes = [...document.querySelectorAll("main")];
           const mainTargets = [...document.querySelectorAll("main#main-content")].map((node) => ({
             tabIndex: node.getAttribute("tabindex") || "",
@@ -481,6 +494,7 @@ async def collect_page_metrics(page):
             blankLinks,
             skipLinks,
             providerLogoImages,
+            footerLocaleButtons,
             mainTargets,
             mainCount: mainNodes.length,
             visibleMainCount,

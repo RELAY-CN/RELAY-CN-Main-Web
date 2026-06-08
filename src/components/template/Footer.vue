@@ -54,9 +54,9 @@ const { locale, setLocale, t } = useI18n();
     <div class="page-container grid gap-3 border-t border-slate-900/10 py-4 text-[11px] font-black text-[var(--portal-muted)] md:text-xs lg:grid-cols-[minmax(0,1fr)_auto_auto] lg:items-center">
       <p class="m-0 max-w-[300px] leading-5 md:max-w-none">{{ t('footer.copyright') }}</p>
       <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
-        <button type="button" class="appearance-none cursor-pointer border-0 bg-transparent p-0 font-[inherit] transition hover:text-[var(--portal-blue)]" :class="{ 'text-[var(--portal-blue)]': locale === 'en' }" :aria-pressed="(locale === 'en').toString()" @click="setLocale('en')">EN</button>
+        <button type="button" class="inline-flex min-h-6 min-w-6 appearance-none cursor-pointer items-center justify-center border-0 bg-transparent px-1 py-0 font-[inherit] leading-none transition hover:text-[var(--portal-blue)]" :class="{ 'text-[var(--portal-blue)]': locale === 'en' }" :aria-pressed="(locale === 'en').toString()" @click="setLocale('en')">EN</button>
         <span aria-hidden="true">·</span>
-        <button type="button" class="appearance-none cursor-pointer border-0 bg-transparent p-0 font-[inherit] transition hover:text-[var(--portal-blue)]" :class="{ 'text-[var(--portal-blue)]': locale === 'zh' }" :aria-pressed="(locale === 'zh').toString()" @click="setLocale('zh')">中文</button>
+        <button type="button" class="inline-flex min-h-6 min-w-6 appearance-none cursor-pointer items-center justify-center border-0 bg-transparent px-1 py-0 font-[inherit] leading-none transition hover:text-[var(--portal-blue)]" :class="{ 'text-[var(--portal-blue)]': locale === 'zh' }" :aria-pressed="(locale === 'zh').toString()" @click="setLocale('zh')">中文</button>
         <span>{{ t('footer.version') }}</span>
       </div>
       <strong class="flex items-center gap-2 text-[var(--portal-blue)] lg:justify-self-end">
