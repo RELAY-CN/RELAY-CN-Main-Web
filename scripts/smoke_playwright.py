@@ -1,9 +1,10 @@
 import asyncio
 import json
-import os
 import socket
-import subprocess
+import threading
 import time
+from functools import partial
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlparse
 from urllib.request import urlopen
@@ -12,6 +13,7 @@ from playwright.async_api import async_playwright
 
 
 ROOT = Path(__file__).resolve().parents[1]
+DIST_DIR = ROOT / "dist"
 OUT_DIR = ROOT / ".codex-run" / "smoke-playwright"
 HOST = "127.0.0.1"
 PORT = 4177
@@ -76,22 +78,29 @@ def wait_for_preview(timeout_seconds=20):
     raise RuntimeError(f"preview server did not start: {last_error}")
 
 
-def stop_preview(process):
-    # Windows 下 npm.cmd 会再启动 node 子进程，必须清理整棵进程树。
-    if os.name == "nt":
-        subprocess.run(
-            ["taskkill", "/PID", str(process.pid), "/T", "/F"],
-            stdout=subprocess.DEVNULL,
-            stderr=subprocess.DEVNULL,
-            check=False,
-        )
+class SpaStaticHandler(SimpleHTTPRequestHandler):
+    def send_head(self):
+        requested_path = urlparse(self.path).path
+        requested_file = DIST_DIR / requested_path.lstrip("/")
+        if requested_path != "/" and not requested_file.is_file() and not Path(requested_path).suffix:
+            self.path = "/index.html"
+        return super().send_head()
+
+    def log_message(self, *_args):
         return
 
-    process.terminate()
-    try:
-        process.wait(timeout=5)
-    except subprocess.TimeoutExpired:
-        process.kill()
+
+def start_preview_server():
+    handler = partial(SpaStaticHandler, directory=str(DIST_DIR))
+    server = ThreadingHTTPServer((HOST, PORT), handler)
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    return server
+
+
+def stop_preview(server):
+    server.shutdown()
+    server.server_close()
 
 
 def attach_page_observers(page, console_messages, failed_requests):
@@ -564,13 +573,7 @@ async def run_browser_smoke():
 def main():
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     assert_port_free()
-    process = subprocess.Popen(
-        ["npm.cmd", "run", "preview", "--", "--host", HOST, "--port", str(PORT)],
-        cwd=ROOT,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
-        text=True,
-    )
+    server = start_preview_server()
     try:
         wait_for_preview()
         results = asyncio.run(run_browser_smoke())
@@ -580,7 +583,7 @@ def main():
         )
         print(f"Playwright smoke passed: {len(results)} pages")
     finally:
-        stop_preview(process)
+        stop_preview(server)
 
 
 if __name__ == "__main__":
