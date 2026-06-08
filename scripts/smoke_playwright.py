@@ -27,6 +27,7 @@ WORLD_MAP_ALT_ZH = "节点覆盖示意图"
 WORLD_MAP_ALT_EN = "Node coverage map"
 META_DESCRIPTION_ZH = "围绕 Rusted Warfare 联机、服务器和社区资源，提供长期维护的服务入口与基础设施支持。"
 META_DESCRIPTION_EN = "A maintained service and infrastructure portal for Rusted Warfare multiplayer, servers, community resources, and public projects."
+MIN_TEXT_CONTRAST_RATIO = 4.5
 PAGE_TITLES_ZH = {
     "/": "RELAY-CN",
     "/About": "关于我们 - RELAY-CN",
@@ -437,6 +438,10 @@ def assert_metric_snapshot(name, snapshot_name, metrics):
         logo for logo in metrics.get("providerLogoImages", [])
         if logo["alt"] == "" and logo["wrapperAriaHidden"] != "true"
     ]
+    low_contrast_accent_text = [
+        sample for sample in metrics.get("accentTextContrast", [])
+        if sample["ratio"] is None or sample["ratio"] < MIN_TEXT_CONTRAST_RATIO
+    ]
     skip_links = metrics.get("skipLinks", [])
     main_targets = metrics.get("mainTargets", [])
 
@@ -457,11 +462,46 @@ def assert_metric_snapshot(name, snapshot_name, metrics):
     assert not unstable_provider_logos, f"{prefix}: provider logo intrinsic size missing: {unstable_provider_logos}"
     assert not undersized_footer_locale_buttons, f"{prefix}: footer locale buttons are too small: {undersized_footer_locale_buttons}"
     assert not exposed_duplicated_provider_logos, f"{prefix}: duplicated provider logos should be hidden: {exposed_duplicated_provider_logos}"
+    assert not low_contrast_accent_text, f"{prefix}: accent text contrast too low: {low_contrast_accent_text}"
 
 
 async def collect_page_metrics(page):
     return await page.evaluate(
         """() => {
+          const parseHexColor = (value) => {
+            const hex = value.trim().replace("#", "");
+            if (!/^[0-9a-fA-F]{6}$/.test(hex)) {
+              return null;
+            }
+            return {
+              r: Number.parseInt(hex.slice(0, 2), 16),
+              g: Number.parseInt(hex.slice(2, 4), 16),
+              b: Number.parseInt(hex.slice(4, 6), 16),
+            };
+          };
+          const relativeChannel = (channel) => {
+            const value = channel / 255;
+            return value <= 0.03928 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+          };
+          const relativeLuminance = (color) => (
+            0.2126 * relativeChannel(color.r)
+            + 0.7152 * relativeChannel(color.g)
+            + 0.0722 * relativeChannel(color.b)
+          );
+          const contrastRatio = (foreground, background) => {
+            const foregroundColor = parseHexColor(foreground);
+            const backgroundColor = parseHexColor(background);
+            if (!foregroundColor || !backgroundColor) {
+              return null;
+            }
+            const lighter = Math.max(relativeLuminance(foregroundColor), relativeLuminance(backgroundColor));
+            const darker = Math.min(relativeLuminance(foregroundColor), relativeLuminance(backgroundColor));
+            return Number(((lighter + 0.05) / (darker + 0.05)).toFixed(2));
+          };
+          const rootStyle = getComputedStyle(document.documentElement);
+          const portalBlue = rootStyle.getPropertyValue("--portal-blue").trim();
+          const portalPaper = rootStyle.getPropertyValue("--portal-paper").trim();
+          const portalSurface = rootStyle.getPropertyValue("--portal-surface").trim();
           const resources = performance.getEntriesByType("resource").map((entry) => ({
             name: entry.name,
             initiatorType: entry.initiatorType,
@@ -498,6 +538,14 @@ async def collect_page_metrics(page):
           const mainTargets = [...document.querySelectorAll("main#main-content")].map((node) => ({
             tabIndex: node.getAttribute("tabindex") || "",
           }));
+          const accentTextContrast = [
+            { name: "portal-blue-on-paper", foreground: portalBlue, background: portalPaper },
+            { name: "portal-blue-on-surface", foreground: portalBlue, background: portalSurface },
+            { name: "portal-blue-on-white", foreground: portalBlue, background: "#ffffff" },
+          ].map((sample) => ({
+            ...sample,
+            ratio: contrastRatio(sample.foreground, sample.background),
+          }));
           const visibleMainCount = mainNodes.filter((node) => {
             const box = node.getBoundingClientRect();
             const style = getComputedStyle(node);
@@ -512,6 +560,7 @@ async def collect_page_metrics(page):
             skipLinks,
             providerLogoImages,
             footerLocaleButtons,
+            accentTextContrast,
             mainTargets,
             mainCount: mainNodes.length,
             visibleMainCount,
