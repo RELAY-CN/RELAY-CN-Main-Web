@@ -71,6 +71,8 @@ const serviceLinks = computed(() => [
   { title: t('home.maps'), desc: t('home.mapsDesc'), url: mapsUrl, icon: 'map' },
 ]);
 
+const externalLinkLabel = (title, desc) => `${title}，${desc.replace(/[。.!！?？]+$/, '')}，${t('common.newWindowLabel')}`;
+
 const nodePositions = [
   { key: 'chengdu', cityKey: 'home.nodeChengdu', style: { left: '74%', top: '52%' } },
   { key: 'beijing', cityKey: 'home.nodeBeijing', style: { left: '76%', top: '44%' } },
@@ -297,7 +299,7 @@ onBeforeUnmount(() => {
           </p>
         </div>
         <div class="resource-list">
-          <a class="resource-link" v-for="link in serviceLinks" :key="link.title" :href="link.url" target="_blank" rel="noopener noreferrer">
+          <a class="resource-link" v-for="link in serviceLinks" :key="link.title" :href="link.url" target="_blank" rel="noopener noreferrer" :aria-label="externalLinkLabel(link.title, link.desc)">
             <IconSymbol class="resource-icon" :name="link.icon" size="28" />
             <span>
               <strong>{{ link.title }}</strong>
