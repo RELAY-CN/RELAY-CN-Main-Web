@@ -42,6 +42,7 @@ HOME_METRIC_VALUES_EN = [
     "12+M UpList submissions",
     "30+M room sessions",
 ]
+HOME_NODE_LABELS_ZH = ["成都", "北京", "镇江", "绍兴", "广州", "Hong Kong"]
 HOME_NODE_LABELS_EN = ["Chengdu", "Beijing", "Zhenjiang", "Shaoxing", "Guangzhou", "Hong Kong"]
 ABOUT_METRIC_VALUES_EN = ["2021", "8+", "200M+"]
 FOOTER_META_ZH = {
@@ -130,6 +131,10 @@ async def audit_page(browser, path, name, viewport):
     if path == "/":
         await assert_home_heading_name(page, HOME_HEADING_ZH, name)
         await assert_world_map_alt(page, WORLD_MAP_ALT_ZH, name)
+        if name == "home-desktop":
+            await assert_desktop_map_node_labels(page, HOME_NODE_LABELS_ZH, name)
+        if name == "home-mobile":
+            await assert_mobile_map_node_labels(page, HOME_NODE_LABELS_ZH, name)
     if path in SUBPAGE_PANEL_LABELS_ZH:
         await assert_subpage_panel_label(page, SUBPAGE_PANEL_LABELS_ZH[path], name)
     await assert_footer_metadata(page, FOOTER_META_ZH, name)
@@ -486,6 +491,28 @@ async def assert_home_node_labels(page, expected_values, name):
         """(nodes) => nodes.map((node) => node.textContent.trim())"""
     )
     assert actual_values == expected_values, f"{name}: home node labels mismatch: {actual_values}"
+
+
+async def assert_desktop_map_node_labels(page, expected_values, name):
+    actual_values = await page.locator(".topology-map .map-node-label").evaluate_all(
+        """(nodes) => nodes
+          .filter((node) => getComputedStyle(node).display !== "none")
+          .map((node) => node.textContent.trim())"""
+    )
+    assert actual_values == expected_values, f"{name}: desktop map node labels mismatch: {actual_values}"
+
+
+async def assert_mobile_map_node_labels(page, expected_values, name):
+    list_values = await page.locator(".node-list li").evaluate_all(
+        """(nodes) => nodes.map((node) => node.textContent.trim())"""
+    )
+    visible_map_labels = await page.locator(".topology-map .map-node-label").evaluate_all(
+        """(nodes) => nodes
+          .filter((node) => getComputedStyle(node).display !== "none")
+          .map((node) => node.textContent.trim())"""
+    )
+    assert list_values == expected_values, f"{name}: mobile node list labels mismatch: {list_values}"
+    assert not visible_map_labels, f"{name}: mobile map node labels should be hidden: {visible_map_labels}"
 
 
 async def assert_footer_metadata(page, expected_meta, name):
