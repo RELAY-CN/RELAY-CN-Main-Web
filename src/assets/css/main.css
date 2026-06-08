@@ -1245,7 +1245,9 @@ p:last-child {
   }
 
   .resource-link {
-    grid-template-columns: 1fr;
+    grid-template-columns: 28px minmax(0, 1fr) 22px;
+    gap: 12px;
+    align-items: start;
   }
 
   .terms-card article {
