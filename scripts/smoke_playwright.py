@@ -135,6 +135,7 @@ async def audit_page(browser, path, name, viewport):
             await assert_desktop_map_node_labels(page, HOME_NODE_LABELS_ZH, name)
         if name == "home-mobile":
             await assert_mobile_map_node_labels(page, HOME_NODE_LABELS_ZH, name)
+            await assert_mobile_resource_link_layout(page, name)
     if path in SUBPAGE_PANEL_LABELS_ZH:
         await assert_subpage_panel_label(page, SUBPAGE_PANEL_LABELS_ZH[path], name)
     await assert_footer_metadata(page, FOOTER_META_ZH, name)
@@ -545,6 +546,34 @@ async def assert_mobile_map_node_labels(page, expected_values, name):
     )
     assert list_values == expected_values, f"{name}: mobile node list labels mismatch: {list_values}"
     assert not visible_map_labels, f"{name}: mobile map node labels should be hidden: {visible_map_labels}"
+
+
+async def assert_mobile_resource_link_layout(page, name):
+    invalid_links = await page.locator(".resource-link").evaluate_all(
+        """(links) => links.map((link) => {
+          const leadingIcon = link.querySelector(":scope > .resource-icon");
+          const text = link.querySelector(":scope > span");
+          const openIcon = link.querySelector(":scope > .resource-open-icon");
+          const leadingBox = leadingIcon?.getBoundingClientRect();
+          const textBox = text?.getBoundingClientRect();
+          const openBox = openIcon?.getBoundingClientRect();
+          const valid = leadingBox && textBox && openBox
+            && leadingBox.left < textBox.left
+            && textBox.right < openBox.left
+            && openBox.top <= textBox.bottom;
+
+          return valid ? null : {
+            text: text?.textContent.trim() || "",
+            leadingIconLeft: leadingBox ? Math.round(leadingBox.left) : null,
+            textLeft: textBox ? Math.round(textBox.left) : null,
+            textRight: textBox ? Math.round(textBox.right) : null,
+            openIconLeft: openBox ? Math.round(openBox.left) : null,
+            openIconTop: openBox ? Math.round(openBox.top) : null,
+            textBottom: textBox ? Math.round(textBox.bottom) : null,
+          };
+        }).filter(Boolean)"""
+    )
+    assert not invalid_links, f"{name}: mobile resource link icons should stay aligned: {invalid_links}"
 
 
 async def assert_footer_metadata(page, expected_meta, name):
