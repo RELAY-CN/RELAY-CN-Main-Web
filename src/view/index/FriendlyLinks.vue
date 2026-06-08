@@ -53,7 +53,7 @@ const links = computed(() => [
 </script>
 
 <template>
-  <main>
+  <main id="main-content" tabindex="-1">
     <section class="bg-[var(--portal-paper)] pb-[24px] pt-[44px] md:pb-10 md:pt-24">
       <div class="page-container">
         <p class="section-eyebrow">{{ t('links.resources') }}</p>

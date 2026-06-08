@@ -1,5 +1,6 @@
 <template>
   <div>
+    <a class="skip-link" href="#main-content">{{ t('common.skipToContent') }}</a>
     <Navbar v-show="($route.name !== undefined && $route.name.startsWith('Index'))"></Navbar>
     <router-view></router-view>
   </div>

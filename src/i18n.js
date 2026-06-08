@@ -7,6 +7,9 @@ syncDocumentLocale(locale.value);
 
 const messages = {
   zh: {
+    common: {
+      skipToContent: '跳转到主要内容',
+    },
     nav: {
       home: '首页',
       about: '关于我们',
@@ -172,6 +175,9 @@ const messages = {
     },
   },
   en: {
+    common: {
+      skipToContent: 'Skip to main content',
+    },
     nav: {
       home: 'Home',
       about: 'About',
