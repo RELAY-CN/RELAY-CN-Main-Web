@@ -432,6 +432,7 @@ async def audit_not_found_route(browser):
     home_link_count = await page.get_by_role("link", name="返回首页").count()
     navbar_count = await page.locator("nav").count()
     navbar_visible = await page.locator("nav").is_visible()
+    not_found_box = await page.locator(".not-found").bounding_box()
     metrics = await collect_page_metrics(page)
     await page.screenshot(path=str(OUT_DIR / "not-found-mobile.png"), full_page=True)
     await page.close()
@@ -441,6 +442,7 @@ async def audit_not_found_route(browser):
     assert home_link_count == 1, "not-found: home link was not accessible"
     assert navbar_count == 0, f"not-found: navbar should not be mounted: {navbar_count}"
     assert not navbar_visible, "not-found: navbar should be hidden"
+    assert not_found_box and round(not_found_box["y"]) == 0, f"not-found: no-nav page should not keep navbar offset: {not_found_box}"
     return {
         "name": "not-found-mobile",
         "path": "/missing-route",

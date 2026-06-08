@@ -41,6 +41,7 @@ watchEffect(() => {
   // 路由与语言变化时同步浏览器标题，避免子页面沿用首页默认标题。
   const titleKey = titleKeysByRouteName[route.name];
   document.title = titleKey ? `${t(titleKey)} - RELAY-CN` : 'RELAY-CN';
+  document.body.classList.toggle('app-no-navbar', !showNavbar.value);
 
   let metaDescription = document.querySelector('meta[name="description"]');
   if (!metaDescription) {
