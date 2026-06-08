@@ -403,6 +403,10 @@ def assert_metric_snapshot(name, snapshot_name, metrics):
         link for link in metrics.get("blankLinks", [])
         if "noopener" not in link["relTokens"] or "noreferrer" not in link["relTokens"]
     ]
+    unstable_provider_logos = [
+        logo for logo in metrics.get("providerLogoImages", [])
+        if logo["widthAttr"] != "232" or logo["heightAttr"] != "82"
+    ]
 
     prefix = f"{name}/{snapshot_name}"
     assert metrics["mainCount"] == 1, f"{prefix}: expected one main landmark, got {metrics['mainCount']}"
@@ -414,6 +418,7 @@ def assert_metric_snapshot(name, snapshot_name, metrics):
     assert not external_icon_css, f"{prefix}: external icon CSS loaded: {external_icon_css}"
     assert len(visible_icons) == len(metrics["iconBoxes"]), f"{prefix}: invisible local SVG icon"
     assert not unsafe_blank_links, f"{prefix}: unsafe target blank links: {unsafe_blank_links}"
+    assert not unstable_provider_logos, f"{prefix}: provider logo intrinsic size missing: {unstable_provider_logos}"
 
 
 async def collect_page_metrics(page):
@@ -433,6 +438,11 @@ async def collect_page_metrics(page):
             href: node.href,
             relTokens: node.relList ? [...node.relList] : node.rel.split(/\\s+/).filter(Boolean),
           }));
+          const providerLogoImages = [...document.querySelectorAll(".provider-logo img")].map((node) => ({
+            alt: node.getAttribute("alt") || "",
+            widthAttr: node.getAttribute("width") || "",
+            heightAttr: node.getAttribute("height") || "",
+          }));
           const mainNodes = [...document.querySelectorAll("main")];
           const visibleMainCount = mainNodes.filter((node) => {
             const box = node.getBoundingClientRect();
@@ -445,6 +455,7 @@ async def collect_page_metrics(page):
             mdiCount: document.querySelectorAll(".mdi").length,
             iconBoxes: icons,
             blankLinks,
+            providerLogoImages,
             mainCount: mainNodes.length,
             visibleMainCount,
           };
