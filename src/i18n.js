@@ -105,6 +105,7 @@ const messages = {
       nodeHongKong: 'Hong Kong',
     },
     about: {
+      metaDescription: '了解 RELAY-CN 的维护团队、节点部署、服务范围与面向 Rusted Warfare 社区的长期运营目标。',
       eyebrow: 'About RELAY-CN',
       title: '面向 Rusted Warfare 社区的服务门户。',
       desc: 'RELAY-CN 聚焦 Rusted Warfare / 铁锈战争的服务器服务、RELAY 接入、公开项目与玩家资源，为玩家、服主与社区团队提供统一入口。',
@@ -123,6 +124,7 @@ const messages = {
       principleOpenText: '保持公开项目、地图站与文档可访问，方便玩家、开发者和社区协作者了解服务范围。',
     },
     links: {
+      metaDescription: '集中访问 RELAY-CN 公开项目、地图资源站、接入文档与社区合作资源。',
       resources: 'Resources',
       title: '合作资源与常用入口',
       desc: '集中整理 RELAY-CN 公开项目、地图站、文档和社区合作站点，方便快速访问。',
@@ -135,6 +137,7 @@ const messages = {
       docsDesc: '接入说明与准备',
     },
     tos: {
+      metaDescription: '阅读 RELAY-CN 服务条款，了解用户责任、使用限制、隐私说明、服务终止与争议处理规则。',
       eyebrow: 'Terms of Service',
       title: '用户服务条款',
       desc: '欢迎使用 RELAY-CN 服务。以下条款用于界定服务边界、用户责任、使用限制与争议处理方式；使用前请仔细阅读。',
@@ -169,6 +172,7 @@ const messages = {
       disputesText: '本服务条款受中华人民共和国大陆法律管辖。',
     },
     notFound: {
+      metaDescription: '当前地址不存在或已移动，可返回 RELAY-CN 首页继续浏览联机服务、服务器与社区资源。',
       eyebrow: 'Page Not Found',
       title: '没有找到这个页面',
       desc: '你访问的地址不存在或已移动。可以返回首页，重新浏览 RELAY-CN 的服务入口与资源内容。',
@@ -274,6 +278,7 @@ const messages = {
       nodeHongKong: 'Hong Kong',
     },
     about: {
+      metaDescription: 'Learn about RELAY-CN maintainers, node coverage, service scope, and long-term operations for the Rusted Warfare community.',
       eyebrow: 'About RELAY-CN',
       title: 'A service portal for the Rusted Warfare community.',
       desc: 'RELAY-CN focuses on Rusted Warfare server services, RELAY access, public projects, and player resources, providing a unified entry point for players, hosts, and communities.',
@@ -292,6 +297,7 @@ const messages = {
       principleOpenText: 'Keep public projects, maps, and documentation accessible so players, developers, and community collaborators can understand service scope.',
     },
     links: {
+      metaDescription: 'Access RELAY-CN public projects, map resources, documentation, and community partner links from one directory.',
       resources: 'Resources',
       title: 'Partner resources and common entries.',
       desc: 'RELAY-CN public projects, map resources, documentation, and community partner sites in one place.',
@@ -304,6 +310,7 @@ const messages = {
       docsDesc: 'Access notes and preparation',
     },
     tos: {
+      metaDescription: 'Read RELAY-CN terms covering user responsibilities, usage restrictions, privacy notes, service termination, and dispute handling.',
       eyebrow: 'Terms of Service',
       title: 'Terms of Service',
       desc: 'Welcome to RELAY-CN. These terms define service boundaries, user responsibilities, usage limits, and dispute handling. Please read them before use.',
@@ -338,6 +345,7 @@ const messages = {
       disputesText: 'These terms are governed by the laws of mainland China.',
     },
     notFound: {
+      metaDescription: 'This address does not exist or has moved. Return to RELAY-CN to continue browsing services and community resources.',
       eyebrow: 'Page Not Found',
       title: 'This page cannot be found.',
       desc: 'The address may be incorrect or the page may have moved. Return home to continue browsing RELAY-CN services and resources.',

@@ -26,6 +26,13 @@ const titleKeysByRouteName = {
   '404': 'notFound.title',
 };
 
+const descriptionKeysByRouteName = {
+  'Index-About': 'about.metaDescription',
+  'Index-FriendlyLinks': 'links.metaDescription',
+  'Index-Tos': 'tos.metaDescription',
+  '404': 'notFound.metaDescription',
+};
+
 watchEffect(() => {
   if (typeof document === 'undefined') {
     return;
@@ -41,6 +48,7 @@ watchEffect(() => {
     metaDescription.setAttribute('name', 'description');
     document.head.appendChild(metaDescription);
   }
-  metaDescription.setAttribute('content', t('common.metaDescription'));
+  const descriptionKey = descriptionKeysByRouteName[route.name] ?? 'common.metaDescription';
+  metaDescription.setAttribute('content', t(descriptionKey));
 });
 </script>

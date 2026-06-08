@@ -28,6 +28,20 @@ WORLD_MAP_ALT_EN = "Node coverage map"
 META_DESCRIPTION_ZH = "围绕 Rusted Warfare 联机、服务器和社区资源，提供长期维护的服务入口与基础设施支持。"
 META_DESCRIPTION_EN = "A maintained service and infrastructure portal for Rusted Warfare multiplayer, servers, community resources, and public projects."
 MIN_TEXT_CONTRAST_RATIO = 4.5
+PAGE_DESCRIPTIONS_ZH = {
+    "/": META_DESCRIPTION_ZH,
+    "/About": "了解 RELAY-CN 的维护团队、节点部署、服务范围与面向 Rusted Warfare 社区的长期运营目标。",
+    "/FriendlyLinks": "集中访问 RELAY-CN 公开项目、地图资源站、接入文档与社区合作资源。",
+    "/Tos": "阅读 RELAY-CN 服务条款，了解用户责任、使用限制、隐私说明、服务终止与争议处理规则。",
+    "/missing-route": "当前地址不存在或已移动，可返回 RELAY-CN 首页继续浏览联机服务、服务器与社区资源。",
+}
+PAGE_DESCRIPTIONS_EN = {
+    "/": META_DESCRIPTION_EN,
+    "/About": "Learn about RELAY-CN maintainers, node coverage, service scope, and long-term operations for the Rusted Warfare community.",
+    "/FriendlyLinks": "Access RELAY-CN public projects, map resources, documentation, and community partner links from one directory.",
+    "/Tos": "Read RELAY-CN terms covering user responsibilities, usage restrictions, privacy notes, service termination, and dispute handling.",
+    "/missing-route": "This address does not exist or has moved. Return to RELAY-CN to continue browsing services and community resources.",
+}
 PAGE_TITLES_ZH = {
     "/": "RELAY-CN",
     "/About": "关于我们 - RELAY-CN",
@@ -141,7 +155,7 @@ async def audit_page(browser, path, name, viewport):
 
     await goto_app_page(page, path)
     await assert_page_title(page, PAGE_TITLES_ZH[path], name)
-    await assert_meta_description(page, META_DESCRIPTION_ZH, name)
+    await assert_meta_description(page, PAGE_DESCRIPTIONS_ZH[path], name)
     if path == "/":
         await assert_home_heading_name(page, HOME_HEADING_ZH, name)
         await assert_world_map_alt(page, WORLD_MAP_ALT_ZH, name)
@@ -308,7 +322,7 @@ async def audit_storage_blocked_locale(browser):
     await context.close()
 
     assert html_lang == "en", f"storage-blocked: document language did not switch: {html_lang}"
-    assert meta_description == META_DESCRIPTION_EN, f"storage-blocked: meta description mismatch: {meta_description}"
+    assert meta_description == PAGE_DESCRIPTIONS_EN["/"], f"storage-blocked: meta description mismatch: {meta_description}"
     assert language_button_text == "中文", f"storage-blocked: locale did not switch: {language_button_text}"
     return {
         "name": "storage-blocked-locale",
@@ -330,7 +344,7 @@ async def audit_english_accessibility_labels(browser):
     await page.locator('button[aria-label="Language"]').wait_for(timeout=5_000)
     html_lang = await page.evaluate("document.documentElement.lang")
     assert html_lang == "en", f"english-a11y: document language did not switch: {html_lang}"
-    await assert_meta_description(page, META_DESCRIPTION_EN, "english-a11y")
+    await assert_meta_description(page, PAGE_DESCRIPTIONS_EN["/"], "english-a11y")
     await assert_home_heading_name(page, HOME_HEADING_EN, "english-a11y")
     await assert_world_map_alt(page, WORLD_MAP_ALT_EN, "english-a11y")
     await assert_home_metric_values(page, HOME_METRIC_VALUES_EN, "english-a11y")
@@ -347,6 +361,7 @@ async def audit_english_accessibility_labels(browser):
     await page.locator('a[href="/About"]').first.click()
     await wait_for_app_url(page, "/About")
     await assert_page_title(page, PAGE_TITLE_ABOUT_EN, "english-a11y")
+    await assert_meta_description(page, PAGE_DESCRIPTIONS_EN["/About"], "english-a11y")
     await assert_subpage_panel_label(page, SUBPAGE_PANEL_LABEL_ABOUT_EN, "english-a11y")
     await assert_about_metric_values(page, ABOUT_METRIC_VALUES_EN, "english-a11y")
     await page.locator('[aria-label="RELAY-CN data summary"]').wait_for(timeout=1_000)
@@ -371,7 +386,7 @@ async def audit_not_found_route(browser):
 
     await goto_app_page(page, "/missing-route")
     await assert_page_title(page, PAGE_TITLES_ZH["/missing-route"], "not-found")
-    await assert_meta_description(page, META_DESCRIPTION_ZH, "not-found")
+    await assert_meta_description(page, PAGE_DESCRIPTIONS_ZH["/missing-route"], "not-found")
     await page.locator(".not-found").wait_for(timeout=5_000)
     not_found_text = (await page.locator(".not-found").inner_text(timeout=1_000)).strip()
     heading_text = (await page.get_by_role("heading", name="404").inner_text(timeout=1_000)).strip()
