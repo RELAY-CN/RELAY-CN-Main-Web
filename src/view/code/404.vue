@@ -5,7 +5,7 @@ const { t } = useI18n();
 </script>
 
 <template>
-  <main class="not-found" aria-labelledby="not-found-title">
+  <main id="main-content" class="not-found" tabindex="-1" aria-labelledby="not-found-title">
     <section class="not-found-content" aria-describedby="not-found-desc">
       <p class="section-eyebrow">{{ t('notFound.eyebrow') }}</p>
       <h1 id="not-found-title">404</h1>

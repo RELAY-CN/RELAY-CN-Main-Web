@@ -169,7 +169,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <main class="enterprise-page">
+  <main id="main-content" class="enterprise-page" tabindex="-1">
     <section class="portal-hero" aria-labelledby="hero-title">
       <div class="hero-backdrop"></div>
       <div class="hero-grid-layer" aria-hidden="true"></div>
