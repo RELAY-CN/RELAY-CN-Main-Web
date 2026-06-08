@@ -25,6 +25,8 @@ HOME_HEADING_ZH = f"RELAY-CN {HERO_LINE_ZH}"
 HOME_HEADING_EN = f"RELAY-CN {HERO_LINE_EN}"
 WORLD_MAP_ALT_ZH = "节点覆盖示意图"
 WORLD_MAP_ALT_EN = "Node coverage map"
+META_DESCRIPTION_ZH = "围绕 Rusted Warfare 联机、服务器和社区资源，提供长期维护的服务入口与基础设施支持。"
+META_DESCRIPTION_EN = "A maintained service and infrastructure portal for Rusted Warfare multiplayer, servers, community resources, and public projects."
 PAGE_TITLES_ZH = {
     "/": "RELAY-CN",
     "/About": "关于我们 - RELAY-CN",
@@ -138,6 +140,7 @@ async def audit_page(browser, path, name, viewport):
 
     await goto_app_page(page, path)
     await assert_page_title(page, PAGE_TITLES_ZH[path], name)
+    await assert_meta_description(page, META_DESCRIPTION_ZH, name)
     if path == "/":
         await assert_home_heading_name(page, HOME_HEADING_ZH, name)
         await assert_world_map_alt(page, WORLD_MAP_ALT_ZH, name)
@@ -297,12 +300,14 @@ async def audit_storage_blocked_locale(browser):
     language_button = page.locator('button[aria-label="Language"]').first
     await language_button.wait_for(timeout=5_000)
     html_lang = await page.evaluate("document.documentElement.lang")
+    meta_description = await get_meta_description(page)
     language_button_text = (await language_button.inner_text(timeout=1_000)).strip()
     metrics = await collect_page_metrics(page)
     await page.screenshot(path=str(OUT_DIR / "storage-blocked-locale.png"), full_page=True)
     await context.close()
 
     assert html_lang == "en", f"storage-blocked: document language did not switch: {html_lang}"
+    assert meta_description == META_DESCRIPTION_EN, f"storage-blocked: meta description mismatch: {meta_description}"
     assert language_button_text == "中文", f"storage-blocked: locale did not switch: {language_button_text}"
     return {
         "name": "storage-blocked-locale",
@@ -324,6 +329,7 @@ async def audit_english_accessibility_labels(browser):
     await page.locator('button[aria-label="Language"]').wait_for(timeout=5_000)
     html_lang = await page.evaluate("document.documentElement.lang")
     assert html_lang == "en", f"english-a11y: document language did not switch: {html_lang}"
+    await assert_meta_description(page, META_DESCRIPTION_EN, "english-a11y")
     await assert_home_heading_name(page, HOME_HEADING_EN, "english-a11y")
     await assert_world_map_alt(page, WORLD_MAP_ALT_EN, "english-a11y")
     await assert_home_metric_values(page, HOME_METRIC_VALUES_EN, "english-a11y")
@@ -364,6 +370,7 @@ async def audit_not_found_route(browser):
 
     await goto_app_page(page, "/missing-route")
     await assert_page_title(page, PAGE_TITLES_ZH["/missing-route"], "not-found")
+    await assert_meta_description(page, META_DESCRIPTION_ZH, "not-found")
     await page.locator(".not-found").wait_for(timeout=5_000)
     not_found_text = (await page.locator(".not-found").inner_text(timeout=1_000)).strip()
     heading_text = (await page.get_by_role("heading", name="404").inner_text(timeout=1_000)).strip()
@@ -521,6 +528,18 @@ async def assert_home_heading_name(page, expected_name, name):
 async def assert_page_title(page, expected_title, name):
     actual_title = await page.title()
     assert actual_title == expected_title, f"{name}: page title mismatch: {actual_title}"
+
+
+async def get_meta_description(page):
+    description = page.locator('meta[name="description"]')
+    if await description.count() == 0:
+        return ""
+    return await description.first.get_attribute("content") or ""
+
+
+async def assert_meta_description(page, expected_description, name):
+    actual_description = await get_meta_description(page)
+    assert actual_description == expected_description, f"{name}: meta description mismatch: {actual_description}"
 
 
 async def assert_world_map_alt(page, expected_name, name):
