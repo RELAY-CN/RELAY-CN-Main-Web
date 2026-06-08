@@ -50,6 +50,8 @@ const links = computed(() => [
     markStyle: { background: 'linear-gradient(135deg, #ede9fe, #ddd6fe)', color: '#5b21b6' },
   },
 ]);
+
+const externalLinkLabel = (name, desc) => `${name}，${desc.replace(/[。.!！?？]+$/, '')}，${t('common.newWindowLabel')}`;
 </script>
 
 <template>
@@ -87,6 +89,7 @@ const links = computed(() => [
           :href="link.url"
           target="_blank"
           rel="noopener noreferrer"
+          :aria-label="externalLinkLabel(link.name, link.desc)"
         >
           <span class="flex h-[38px] w-[38px] items-center justify-center rounded-[8px] bg-white/70 ring-1 ring-slate-900/10 md:h-10 md:w-10 md:bg-transparent md:ring-0">
             <span
