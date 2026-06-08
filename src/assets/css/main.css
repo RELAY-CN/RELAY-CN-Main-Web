@@ -735,6 +735,11 @@ a {
   animation: nodePulse 2s ease-out infinite;
 }
 
+.map-node-label {
+  /* 近距节点只错开文字，避免移动真实点位。 */
+  transform: translate(var(--map-node-label-x, 0), var(--map-node-label-y, 0));
+}
+
 .partner-layout {
   align-items: start;
 }
