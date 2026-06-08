@@ -75,9 +75,19 @@ const nodePositions = [
   { key: 'chengdu', cityKey: 'home.nodeChengdu', style: { left: '74%', top: '52%' } },
   { key: 'beijing', cityKey: 'home.nodeBeijing', style: { left: '76%', top: '44%' } },
   { key: 'zhenjiang', cityKey: 'home.nodeZhenjiang', style: { left: '78%', top: '50%' } },
-  { key: 'shaoxing', cityKey: 'home.nodeShaoxing', style: { left: '79%', top: '53%' } },
+  {
+    key: 'shaoxing',
+    cityKey: 'home.nodeShaoxing',
+    style: { left: '79%', top: '53%' },
+    labelStyle: { '--map-node-label-x': '28px' },
+  },
   { key: 'guangzhou', cityKey: 'home.nodeGuangzhou', style: { left: '76%', top: '58%' } },
-  { key: 'hong-kong', cityKey: 'home.nodeHongKong', style: { left: '77%', top: '61%' } },
+  {
+    key: 'hong-kong',
+    cityKey: 'home.nodeHongKong',
+    style: { left: '77%', top: '61%' },
+    labelStyle: { '--map-node-label-x': '28px' },
+  },
 ];
 
 const nodes = computed(() => nodePositions.map((node) => ({
@@ -315,7 +325,7 @@ onBeforeUnmount(() => {
           <img :alt="t('home.worldMap')" src="../../assets/image/world-map.svg" loading="lazy" decoding="async" fetchpriority="low">
           <span class="map-node" v-for="node in nodes" :key="`${node.key}-pin`" :style="node.style">
             <span class="map-node-dot" aria-hidden="true"></span>
-            <span class="map-node-label">{{ node.city }}</span>
+            <span class="map-node-label" :style="node.labelStyle">{{ node.city }}</span>
           </span>
         </div>
       </div>
