@@ -534,7 +534,36 @@ async def assert_desktop_map_node_labels(page, expected_values, name):
           .filter((node) => getComputedStyle(node).display !== "none")
           .map((node) => node.textContent.trim())"""
     )
+    overlapping_labels = await page.locator(".topology-map .map-node-label").evaluate_all(
+        """(nodes) => {
+          const visibleBoxes = nodes
+            .filter((node) => getComputedStyle(node).display !== "none")
+            .map((node) => {
+              const box = node.getBoundingClientRect();
+              return {
+                text: node.textContent.trim(),
+                left: Math.round(box.left),
+                top: Math.round(box.top),
+                right: Math.round(box.right),
+                bottom: Math.round(box.bottom),
+              };
+            });
+          const overlaps = [];
+          for (let i = 0; i < visibleBoxes.length; i += 1) {
+            for (let j = i + 1; j < visibleBoxes.length; j += 1) {
+              const a = visibleBoxes[i];
+              const b = visibleBoxes[j];
+              if (Math.max(a.left, b.left) < Math.min(a.right, b.right)
+                && Math.max(a.top, b.top) < Math.min(a.bottom, b.bottom)) {
+                overlaps.push([a.text, b.text]);
+              }
+            }
+          }
+          return overlaps;
+        }"""
+    )
     assert actual_values == expected_values, f"{name}: desktop map node labels mismatch: {actual_values}"
+    assert not overlapping_labels, f"{name}: desktop map node labels overlap: {overlapping_labels}"
 
 
 async def assert_mobile_map_node_labels(page, expected_values, name):
