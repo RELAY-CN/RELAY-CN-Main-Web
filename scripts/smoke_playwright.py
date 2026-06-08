@@ -16,7 +16,8 @@ ROOT = Path(__file__).resolve().parents[1]
 DIST_DIR = ROOT / "dist"
 OUT_DIR = ROOT / ".codex-run" / "smoke-playwright"
 HOST = "127.0.0.1"
-PORT = 4177
+PREFERRED_PORT = 4177
+PORT = PREFERRED_PORT
 BASE_URL = f"http://{HOST}:{PORT}"
 HERO_LINE_ZH = "面向 Rusted Warfare 社区的联机服务与资源门户"
 HERO_LINE_EN = "A service and resource portal for the Rusted Warfare community."
@@ -92,8 +93,17 @@ class SpaStaticHandler(SimpleHTTPRequestHandler):
 
 
 def start_preview_server():
+    global PORT, BASE_URL
+
     handler = partial(SpaStaticHandler, directory=str(DIST_DIR))
-    server = ThreadingHTTPServer((HOST, PORT), handler)
+    try:
+        server = ThreadingHTTPServer((HOST, PREFERRED_PORT), handler)
+    except OSError:
+        # 本机代理或系统保留端口可能占用默认端口，回退到系统分配的可用端口。
+        server = ThreadingHTTPServer((HOST, 0), handler)
+
+    PORT = server.server_address[1]
+    BASE_URL = f"http://{HOST}:{PORT}"
     thread = threading.Thread(target=server.serve_forever, daemon=True)
     thread.start()
     return server
@@ -707,7 +717,6 @@ async def run_browser_smoke():
 
 def main():
     OUT_DIR.mkdir(parents=True, exist_ok=True)
-    assert_port_free()
     server = start_preview_server()
     try:
         wait_for_preview()
