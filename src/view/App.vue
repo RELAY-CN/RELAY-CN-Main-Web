@@ -1,19 +1,23 @@
 <template>
   <div>
     <a class="skip-link" href="#main-content">{{ t('common.skipToContent') }}</a>
-    <Navbar v-show="($route.name !== undefined && $route.name.startsWith('Index'))"></Navbar>
+    <Navbar v-if="showNavbar"></Navbar>
     <router-view></router-view>
   </div>
 </template>
 
 <script setup>
-import { watchEffect } from 'vue';
+import { computed, watchEffect } from 'vue';
 import { useRoute } from 'vue-router';
 import Navbar from "../components/template/Navbar.vue";
 import { useI18n } from '../i18n';
 
 const route = useRoute();
 const { t } = useI18n();
+
+const showNavbar = computed(() => (
+  route.name !== undefined && String(route.name).startsWith('Index')
+));
 
 const titleKeysByRouteName = {
   'Index-About': 'nav.about',
