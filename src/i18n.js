@@ -9,6 +9,7 @@ const messages = {
   zh: {
     common: {
       skipToContent: '跳转到主要内容',
+      metaDescription: '围绕 Rusted Warfare 联机、服务器和社区资源，提供长期维护的服务入口与基础设施支持。',
     },
     nav: {
       home: '首页',
@@ -177,6 +178,7 @@ const messages = {
   en: {
     common: {
       skipToContent: 'Skip to main content',
+      metaDescription: 'A maintained service and infrastructure portal for Rusted Warfare multiplayer, servers, community resources, and public projects.',
     },
     nav: {
       home: 'Home',

@@ -34,5 +34,13 @@ watchEffect(() => {
   // 路由与语言变化时同步浏览器标题，避免子页面沿用首页默认标题。
   const titleKey = titleKeysByRouteName[route.name];
   document.title = titleKey ? `${t(titleKey)} - RELAY-CN` : 'RELAY-CN';
+
+  let metaDescription = document.querySelector('meta[name="description"]');
+  if (!metaDescription) {
+    metaDescription = document.createElement('meta');
+    metaDescription.setAttribute('name', 'description');
+    document.head.appendChild(metaDescription);
+  }
+  metaDescription.setAttribute('content', t('common.metaDescription'));
 });
 </script>
