@@ -99,6 +99,11 @@ const providerLogos = [
   { src: new URL('../../assets/image/coop/cu.6c7525cd.svg', import.meta.url).href, alt: 'China Unicom' },
 ];
 
+const providerLogoSize = {
+  width: 232,
+  height: 82,
+};
+
 const providerTickerLogos = [...providerLogos, ...providerLogos];
 
 const clearHeroTypingTimer = () => {
@@ -239,6 +244,8 @@ onBeforeUnmount(() => {
             <img
               :src="provider.src"
               :alt="index < providerLogos.length ? provider.alt : ''"
+              :width="providerLogoSize.width"
+              :height="providerLogoSize.height"
               loading="lazy"
               decoding="async"
               fetchpriority="low"
