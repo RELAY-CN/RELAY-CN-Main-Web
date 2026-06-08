@@ -703,7 +703,7 @@ a {
   animation: nodeFloat 3.4s ease-in-out infinite alternate;
 }
 
-.map-node span {
+.map-node-dot {
   width: 11px;
   height: 11px;
   border: 2px solid #fff;
@@ -1239,7 +1239,12 @@ p:last-child {
   }
 
   .map-node {
+    gap: 0;
     font-size: 11px;
+  }
+
+  .map-node-label {
+    display: none;
   }
 
   .contact-line {
@@ -1274,7 +1279,6 @@ p:last-child {
   }
 
   .map-node {
-    gap: 5px;
     font-size: 10px;
   }
 
@@ -1291,7 +1295,7 @@ p:last-child {
   .hero-signal-layer span,
   .topology-map::after,
   .map-node,
-  .map-node span {
+  .map-node-dot {
     animation-duration: 0.001ms !important;
     animation-iteration-count: 1 !important;
   }
