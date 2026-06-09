@@ -67,7 +67,7 @@ ABOUT_METRIC_VALUES_EN = ["2021", "8+", "200M+"]
 FOOTER_META_ZH = {
     "qq": "腾讯 QQ：1346535085",
     "version": "版本 2026.05",
-    "status": "系统在线",
+    "status": "SYSTEM ONLINE",
 }
 FOOTER_META_EN = {
     "qq": "Tencent QQ: 1346535085",
@@ -162,6 +162,7 @@ async def audit_page(browser, path, name, viewport):
         await assert_world_map_alt(page, WORLD_MAP_ALT_ZH, name)
         if name == "home-desktop":
             await assert_desktop_map_node_labels(page, HOME_NODE_LABELS_ZH, name)
+            await assert_provider_ticker_moves(page, name)
         if name == "home-mobile":
             await assert_mobile_map_node_labels(page, HOME_NODE_LABELS_ZH, name)
             await assert_mobile_resource_link_layout(page, name)
@@ -318,7 +319,12 @@ async def audit_reduced_motion(browser):
     await page.goto(BASE_URL, wait_until="domcontentloaded", timeout=30_000)
     await page.locator(".typing-text").wait_for(timeout=5_000)
     hero_line = (await page.locator(".typing-text").inner_text(timeout=1_000)).strip()
-    active_animations = await collect_active_motion_animations(page)
+    active_animations = [
+        animation
+        for animation in await collect_active_motion_animations(page)
+        if animation["animationName"] != "providerMarquee"
+    ]
+    await assert_provider_ticker_moves(page, "home-reduced-motion")
     metrics = await collect_page_metrics(page)
     await page.screenshot(path=str(OUT_DIR / "home-reduced-motion.png"), full_page=True)
     await page.close()
@@ -778,6 +784,23 @@ async def assert_footer_metadata(page, expected_meta, name):
     footer_text = await page.locator("footer").inner_text(timeout=1_000)
     for key, expected_text in expected_meta.items():
         assert expected_text in footer_text, f"{name}: footer {key} mismatch: {footer_text}"
+
+
+async def assert_provider_ticker_moves(page, name):
+    initial_x = await page.locator(".provider-track").evaluate(
+        """(node) => {
+          const transform = getComputedStyle(node).transform;
+          return transform === "none" ? 0 : new DOMMatrixReadOnly(transform).m41;
+        }"""
+    )
+    await page.wait_for_timeout(350)
+    later_x = await page.locator(".provider-track").evaluate(
+        """(node) => {
+          const transform = getComputedStyle(node).transform;
+          return transform === "none" ? 0 : new DOMMatrixReadOnly(transform).m41;
+        }"""
+    )
+    assert abs(later_x - initial_x) > 1, f"{name}: provider ticker did not move: {initial_x} -> {later_x}"
 
 
 async def collect_active_motion_animations(page):
