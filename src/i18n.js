@@ -40,7 +40,7 @@ const messages = {
       contact: '联系我们',
       qq: '腾讯 QQ：1346535085',
       version: '版本 2026.05',
-      statusOnline: '系统在线',
+      statusOnline: 'SYSTEM ONLINE',
       copyright: '© 2026 NebulaPause.Group / RELAY-CN.Team All rights reserved.',
     },
     home: {
