@@ -217,8 +217,8 @@ onBeforeUnmount(() => {
       </div>
     </section>
 
-    <section class="overflow-hidden bg-[var(--portal-paper)] pt-9 text-[var(--portal-ink)]">
-      <div class="page-container mb-[44px] flex max-w-[860px] flex-col items-center text-center">
+    <section class="overflow-hidden bg-[var(--portal-paper)] pt-16 text-[var(--portal-ink)] md:pt-20">
+      <div class="page-container mb-16 flex max-w-[860px] flex-col items-center text-center md:mb-20">
         <h2 class="m-0 text-[13px] font-black leading-[1.35] text-[var(--portal-ink)]">{{ t('home.partnersTitle') }}</h2>
         <p class="mx-auto mb-0 mt-[7px] max-w-[740px] text-xs leading-[1.62] text-[var(--portal-muted)]">
           {{ t('home.partnersDesc') }}
