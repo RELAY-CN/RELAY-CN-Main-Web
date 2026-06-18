@@ -74,7 +74,7 @@ a {
 
 .page-container {
   width: min(1320px, calc(100% - 32px));
-  margin: 0 auto;
+  margin-inline: auto;
 }
 
 .enterprise-page {
@@ -779,6 +779,7 @@ button:focus-visible,
   width: 100%;
   border-block: 1px solid rgba(16, 24, 40, 0.08);
   background: transparent;
+  padding-block: 36px;
 }
 
 .provider-ticker::before,
