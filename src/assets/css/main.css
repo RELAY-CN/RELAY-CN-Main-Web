@@ -244,6 +244,15 @@ a {
   animation: caretBlink 0.72s step-end infinite;
 }
 
+a:focus-visible,
+button:focus-visible,
+.resource-link:focus-visible,
+.not-found-home:focus-visible {
+  outline: 2px solid var(--portal-blue);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
 .hero-lead {
   max-width: 680px;
   margin: 26px 0 0;
@@ -475,6 +484,11 @@ a {
   justify-content: flex-start;
   padding: 96px 24px 50px;
   border-right: 1px solid var(--portal-line);
+  transition: background 0.25s ease;
+}
+
+.metric-item:hover {
+  background: rgba(0, 132, 204, 0.035);
 }
 
 .metric-item:last-child {
@@ -591,6 +605,12 @@ a {
   padding: 34px 28px 30px;
   border-right: 1px solid var(--portal-line);
   background: transparent;
+  transition: background 0.25s ease, transform 0.25s ease;
+}
+
+.capability-card:hover {
+  background: rgba(0, 132, 204, 0.05);
+  transform: translateY(-3px);
 }
 
 .capability-card:last-child {
@@ -600,6 +620,11 @@ a {
 .capability-icon {
   display: block;
   color: var(--portal-blue);
+  transition: transform 0.25s ease;
+}
+
+.capability-card:hover .capability-icon {
+  transform: translateY(-3px);
 }
 
 .capability-card h3,
@@ -804,6 +829,12 @@ a {
   padding: 8px 18px;
   filter: grayscale(1) contrast(1.05);
   opacity: 0.54;
+  transition: filter 0.3s ease, opacity 0.3s ease;
+}
+
+.provider-logo:hover img {
+  filter: grayscale(0) contrast(1);
+  opacity: 1;
 }
 
 .faq-list {
@@ -906,8 +937,8 @@ a {
 
 @keyframes contentReveal {
   from {
-    opacity: 1;
-    transform: translateY(10px);
+    opacity: 0;
+    transform: translateY(16px);
   }
 
   to {
@@ -918,7 +949,7 @@ a {
 
 @keyframes caretBlink {
   50% {
-    border-color: transparent;
+    opacity: 0;
   }
 }
 
