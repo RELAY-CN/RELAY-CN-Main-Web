@@ -8,10 +8,7 @@ const githubUrl = 'https://github.com/RELAY-CN';
 const mapsUrl = 'https://maps.rw.nebulapause.com';
 const joinGuideUrl = 'https://www.yuque.com/derdct/relay-cn/join';
 const typedLine = ref('');
-const prefersReducedMotion = ref(false);
 let typingTimer = null;
-let motionPreferenceQuery = null;
-let motionPreferenceHandler = null;
 const { locale, t } = useI18n();
 
 const heroTypingText = computed(() => t('home.heroLine'));
@@ -131,12 +128,6 @@ const clearHeroTypingTimer = () => {
 const startHeroTyping = () => {
   clearHeroTypingTimer();
 
-  // 尊重系统减少动态效果设置，避免在 reduced-motion 下继续运行打字机定时器。
-  if (prefersReducedMotion.value) {
-    typedLine.value = heroTypingText.value;
-    return;
-  }
-
   typedLine.value = '';
   let index = 0;
   const text = heroTypingText.value;
@@ -151,35 +142,15 @@ const startHeroTyping = () => {
 };
 
 onMounted(() => {
-  motionPreferenceQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
-  motionPreferenceHandler = (event) => {
-    prefersReducedMotion.value = event.matches;
-  };
-  prefersReducedMotion.value = motionPreferenceQuery.matches;
-
-  if (motionPreferenceQuery.addEventListener) {
-    motionPreferenceQuery.addEventListener('change', motionPreferenceHandler);
-  } else {
-    motionPreferenceQuery.addListener(motionPreferenceHandler);
-  }
-
   startHeroTyping();
 });
 
-watch([locale, prefersReducedMotion], () => {
+watch(locale, () => {
   startHeroTyping();
 });
 
 onBeforeUnmount(() => {
   clearHeroTypingTimer();
-
-  if (motionPreferenceQuery && motionPreferenceHandler) {
-    if (motionPreferenceQuery.removeEventListener) {
-      motionPreferenceQuery.removeEventListener('change', motionPreferenceHandler);
-    } else {
-      motionPreferenceQuery.removeListener(motionPreferenceHandler);
-    }
-  }
 });
 </script>
 
@@ -247,7 +218,7 @@ onBeforeUnmount(() => {
     </section>
 
     <section class="overflow-hidden bg-[var(--portal-paper)] pt-9 text-[var(--portal-ink)]">
-      <div class="page-container mb-[18px] flex max-w-[860px] flex-col items-center text-center">
+      <div class="page-container mb-[44px] flex max-w-[860px] flex-col items-center text-center">
         <h2 class="m-0 text-[13px] font-black leading-[1.35] text-[var(--portal-ink)]">{{ t('home.partnersTitle') }}</h2>
         <p class="mx-auto mb-0 mt-[7px] max-w-[740px] text-xs leading-[1.62] text-[var(--portal-muted)]">
           {{ t('home.partnersDesc') }}

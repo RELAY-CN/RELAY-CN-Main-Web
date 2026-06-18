@@ -228,7 +228,7 @@ a {
   display: inline-block;
   min-height: 1.5em;
   max-width: 760px;
-  color: var(--portal-ink-soft);
+  color: var(--portal-blue);
   font-size: 22px;
   line-height: 1.5;
   font-weight: 700;
@@ -937,12 +937,10 @@ button:focus-visible,
 
 @keyframes contentReveal {
   from {
-    opacity: 0;
     transform: translateY(16px);
   }
 
   to {
-    opacity: 1;
     transform: translateY(0);
   }
 }
@@ -1376,6 +1374,11 @@ p:last-child {
   .provider-track {
     /* 合作伙伴轨道是内容展示入口；保留滚动，避免后半组标识停在视口外。 */
     animation-duration: 36s !important;
+    animation-iteration-count: infinite !important;
+  }
+
+  .typing-caret {
+    /* 打字机为内容呈现效果，按产品意图始终闪烁，不随减少动态效果停止。 */
     animation-iteration-count: infinite !important;
   }
 }
