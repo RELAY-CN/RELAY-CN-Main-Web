@@ -23,3 +23,8 @@ dist-ssr
 *.sln
 *.sw?
 .ace-tool/
+
+# 本地运行/测试产物
+.codex-run/
+test-results/
+AutoGitPush.dr
