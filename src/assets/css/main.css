@@ -809,6 +809,10 @@ button:focus-visible,
   animation: providerMarquee 36s linear infinite;
 }
 
+.provider-ticker--paused .provider-track {
+  animation-play-state: paused;
+}
+
 .provider-ticker:hover .provider-track,
 .provider-ticker:focus-within .provider-track {
   animation-play-state: paused;
@@ -833,9 +837,57 @@ button:focus-visible,
   transition: filter 0.3s ease, opacity 0.3s ease;
 }
 
-.provider-logo:hover img {
-  filter: grayscale(0) contrast(1);
-  opacity: 1;
+.provider-heading h2 {
+  margin: 0;
+  color: var(--portal-ink);
+  font-size: clamp(24px, 3vw, 36px);
+  line-height: 1.15;
+  font-weight: 900;
+}
+
+.provider-motion-toggle {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  margin-top: 20px;
+  border: 1px solid var(--portal-line);
+  border-radius: var(--portal-radius);
+  padding: 0 16px;
+  background: transparent;
+  color: var(--portal-ink-soft);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.provider-motion-toggle:focus-visible {
+  outline: 3px solid rgba(24, 105, 220, 0.28);
+  outline-offset: 3px;
+}
+
+.provider-motion-toggle[aria-pressed="true"] {
+  border-color: var(--portal-blue);
+  background: rgba(0, 115, 176, 0.08);
+  color: var(--portal-blue);
+}
+
+.provider-ticker--static .provider-track {
+  display: grid;
+  width: min(1180px, calc(100% - 32px));
+  margin-inline: auto;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  animation: none;
+}
+
+.provider-ticker--static .provider-logo {
+  width: 100%;
+  min-width: 0;
+}
+
+.provider-ticker--static .provider-logo--duplicate {
+  display: none;
 }
 
 .faq-list {
@@ -1355,31 +1407,11 @@ p:last-child {
     scroll-behavior: auto;
   }
 
-  .hero-signal-layer span,
-  .topology-map::after,
-  .map-node,
-  .map-node-dot {
-    animation-duration: 0.001ms !important;
-    animation-iteration-count: 1 !important;
-  }
-
   *,
   ::before,
   ::after {
-    animation-duration: 0.001ms !important;
-    animation-iteration-count: 1 !important;
+    animation: none !important;
     scroll-behavior: auto !important;
     transition-duration: 0.001ms !important;
-  }
-
-  .provider-track {
-    /* 合作伙伴轨道是内容展示入口；保留滚动，避免后半组标识停在视口外。 */
-    animation-duration: 36s !important;
-    animation-iteration-count: infinite !important;
-  }
-
-  .typing-caret {
-    /* 打字机为内容呈现效果，按产品意图始终闪烁，不随减少动态效果停止。 */
-    animation-iteration-count: infinite !important;
   }
 }
