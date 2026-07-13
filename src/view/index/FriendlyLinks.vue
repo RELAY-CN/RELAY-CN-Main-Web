@@ -2,6 +2,7 @@
 import Footer from "../../components/template/Footer.vue";
 import IconSymbol from "../../components/IconSymbol.vue";
 import { computed } from 'vue';
+import { serviceLinks } from '../../data/serviceLinks';
 import { useI18n } from '../../i18n';
 
 const { t } = useI18n();
@@ -30,21 +31,21 @@ const links = computed(() => [
   },
   {
     name: 'RELAY-CN GitHub',
-    url: 'https://github.com/RELAY-CN',
+    url: serviceLinks.github,
     desc: t('links.githubDesc'),
     mark: 'GH',
     markStyle: { background: 'linear-gradient(135deg, #e5e7eb, #cbd5e1)', color: '#111827' },
   },
   {
     name: 'Rusted Warfare Maps',
-    url: 'https://maps.rw.nebulapause.com',
+    url: serviceLinks.maps,
     desc: t('links.mapsDesc'),
     mark: 'MP',
     markStyle: { background: 'linear-gradient(135deg, #ccfbf1, #99f6e4)', color: '#115e59' },
   },
   {
     name: t('links.docsName'),
-    url: 'https://www.yuque.com/derdct/relay-cn/join',
+    url: serviceLinks.docs,
     desc: t('links.docsDesc'),
     mark: 'DOC',
     markStyle: { background: 'linear-gradient(135deg, #ede9fe, #ddd6fe)', color: '#5b21b6' },

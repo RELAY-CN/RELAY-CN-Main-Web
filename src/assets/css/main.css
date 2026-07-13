@@ -85,7 +85,7 @@ a {
 .portal-hero {
   isolation: isolate;
   position: relative;
-  min-height: 752px;
+  min-height: 640px;
   color: var(--portal-ink);
   background: var(--portal-paper);
 }
@@ -259,6 +259,47 @@ button:focus-visible,
   color: var(--portal-muted);
   font-size: 18px;
   line-height: 1.9;
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 28px;
+}
+
+.hero-action {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--portal-blue);
+  border-radius: var(--portal-radius);
+  padding: 0 20px;
+  font-size: 14px;
+  font-weight: 900;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.hero-action--primary {
+  background: var(--portal-blue);
+  color: #fff;
+}
+
+.hero-action--primary:hover {
+  background: var(--portal-blue);
+  color: #fff;
+}
+
+.hero-action--secondary {
+  background: transparent;
+  color: var(--portal-blue);
+}
+
+.hero-action--secondary:hover {
+  background: rgba(0, 115, 176, 0.08);
+  color: var(--portal-blue);
 }
 
 .section-eyebrow {
@@ -547,6 +588,14 @@ button:focus-visible,
   line-height: 1;
   font-weight: 900;
   letter-spacing: 0;
+}
+
+.metric-note {
+  max-width: 220px;
+  margin: 16px 0 0;
+  color: var(--portal-muted);
+  font-size: 13px;
+  line-height: 1.65;
 }
 
 .portal-section {
@@ -1213,6 +1262,17 @@ p:last-child {
     border-bottom: 0;
   }
 
+}
+
+@media (max-width: 639px) {
+  .hero-actions {
+    width: 100%;
+    flex-direction: column;
+  }
+
+  .hero-action {
+    width: 100%;
+  }
 }
 
 @media (max-width: 640px) {
