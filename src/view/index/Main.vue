@@ -2,11 +2,9 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import Footer from "../../components/template/Footer.vue";
 import IconSymbol from "../../components/IconSymbol.vue";
+import { serviceLinks } from '../../data/serviceLinks';
 import { useI18n } from '../../i18n';
 
-const githubUrl = 'https://github.com/RELAY-CN';
-const mapsUrl = 'https://maps.rw.nebulapause.com';
-const joinGuideUrl = 'https://www.yuque.com/derdct/relay-cn/join';
 const typedLine = ref('');
 const prefersReducedMotion = ref(false);
 const isProviderPaused = ref(false);
@@ -27,18 +25,21 @@ const metrics = computed(() => [
     unit: t('home.servedPlayersUnit'),
     suffix: '+',
     label: t('home.servedPlayers'),
+    note: t('home.servedPlayersNote'),
   },
   {
     major: t('home.uplistMajor'),
     unit: t('home.uplistUnit'),
     suffix: '+',
     label: t('home.uplist'),
+    note: t('home.uplistNote'),
   },
   {
     major: t('home.roomsMajor'),
     unit: t('home.roomsUnit'),
     suffix: '+',
     label: t('home.rooms'),
+    note: t('home.roomsNote'),
   },
 ]);
 
@@ -65,10 +66,10 @@ const capabilities = computed(() => [
   },
 ]);
 
-const serviceLinks = computed(() => [
-  { title: t('home.docs'), desc: t('home.docsDesc'), url: joinGuideUrl, icon: 'book' },
-  { title: t('home.projects'), desc: t('home.projectsDesc'), url: githubUrl, icon: 'github' },
-  { title: t('home.maps'), desc: t('home.mapsDesc'), url: mapsUrl, icon: 'map' },
+const resourceLinks = computed(() => [
+  { title: t('home.docs'), desc: t('home.docsDesc'), url: serviceLinks.docs, icon: 'book' },
+  { title: t('home.projects'), desc: t('home.projectsDesc'), url: serviceLinks.github, icon: 'github' },
+  { title: t('home.maps'), desc: t('home.mapsDesc'), url: serviceLinks.maps, icon: 'map' },
 ]);
 
 const externalLinkLabel = (title, desc) => {
@@ -215,6 +216,26 @@ onBeforeUnmount(() => {
           <p class="hero-lead">
             {{ t('home.heroLead') }}
           </p>
+          <div class="hero-actions">
+            <a
+              class="hero-action hero-action--primary"
+              :href="serviceLinks.console"
+              target="_blank"
+              rel="noopener noreferrer"
+              :aria-label="externalLinkLabel(t('home.consoleCta'), t('home.consoleCtaDesc'))"
+            >
+              {{ t('home.consoleCta') }}
+            </a>
+            <a
+              class="hero-action hero-action--secondary"
+              :href="serviceLinks.docs"
+              target="_blank"
+              rel="noopener noreferrer"
+              :aria-label="externalLinkLabel(t('home.docsCta'), t('home.docsCtaDesc'))"
+            >
+              {{ t('home.docsCta') }}
+            </a>
+          </div>
           <div class="hero-foundation" :aria-label="t('home.foundationSummary')">
             <div class="hero-foundation-item" v-for="item in foundationStats" :key="item.label">
               <span>{{ item.label }}</span>
@@ -242,6 +263,7 @@ onBeforeUnmount(() => {
               </div>
               <span class="metric-unit">{{ metric.unit }}</span>
             </div>
+            <p class="metric-note">{{ metric.note }}</p>
           </div>
         </div>
       </div>
@@ -321,7 +343,7 @@ onBeforeUnmount(() => {
           </p>
         </div>
         <div class="resource-list">
-          <a class="resource-link" v-for="link in serviceLinks" :key="link.title" :href="link.url" target="_blank" rel="noopener noreferrer" :aria-label="externalLinkLabel(link.title, link.desc)">
+          <a class="resource-link" v-for="link in resourceLinks" :key="link.title" :href="link.url" target="_blank" rel="noopener noreferrer" :aria-label="externalLinkLabel(link.title, link.desc)">
             <IconSymbol class="resource-icon" :name="link.icon" size="28" />
             <span>
               <strong>{{ link.title }}</strong>
