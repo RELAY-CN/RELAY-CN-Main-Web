@@ -8,7 +8,10 @@ const githubUrl = 'https://github.com/RELAY-CN';
 const mapsUrl = 'https://maps.rw.nebulapause.com';
 const joinGuideUrl = 'https://www.yuque.com/derdct/relay-cn/join';
 const typedLine = ref('');
+const prefersReducedMotion = ref(false);
+const isProviderPaused = ref(false);
 let typingTimer = null;
+let reducedMotionQuery = null;
 const { locale, t } = useI18n();
 
 const heroTypingText = computed(() => t('home.heroLine'));
@@ -116,7 +119,10 @@ const providerLogoSize = {
   height: 82,
 };
 
-const providerTickerLogos = [...providerLogos, ...providerLogos];
+const providerTickerLogos = [
+  ...providerLogos.map((provider) => ({ ...provider, isDuplicate: false })),
+  ...providerLogos.map((provider) => ({ ...provider, isDuplicate: true })),
+];
 
 const clearHeroTypingTimer = () => {
   if (typingTimer) {
@@ -141,16 +147,40 @@ const startHeroTyping = () => {
   }, 48);
 };
 
-onMounted(() => {
+// 运行时偏好变化复用唯一计时器，避免切换后并行打字。
+const applyMotionPreference = (matches) => {
+  prefersReducedMotion.value = matches;
+  clearHeroTypingTimer();
+  if (matches) {
+    typedLine.value = heroTypingText.value;
+    return;
+  }
   startHeroTyping();
+};
+
+const handleMotionPreferenceChange = ({ matches }) => applyMotionPreference(matches);
+
+onMounted(() => {
+  if (typeof window.matchMedia !== 'function') {
+    startHeroTyping();
+    return;
+  }
+  reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+  applyMotionPreference(reducedMotionQuery.matches);
+  reducedMotionQuery.addEventListener('change', handleMotionPreferenceChange);
 });
 
 watch(locale, () => {
+  if (prefersReducedMotion.value) {
+    typedLine.value = heroTypingText.value;
+    return;
+  }
   startHeroTyping();
 });
 
 onBeforeUnmount(() => {
   clearHeroTypingTimer();
+  reducedMotionQuery?.removeEventListener('change', handleMotionPreferenceChange);
 });
 </script>
 
@@ -218,23 +248,41 @@ onBeforeUnmount(() => {
     </section>
 
     <section class="overflow-hidden bg-[var(--portal-paper)] pt-16 text-[var(--portal-ink)] md:pt-20">
-      <div class="page-container mb-16 flex max-w-[860px] flex-col items-center text-center md:mb-20">
-        <h2 class="m-0 text-[13px] font-black leading-[1.35] text-[var(--portal-ink)]">{{ t('home.partnersTitle') }}</h2>
+      <div class="provider-heading page-container mb-16 flex max-w-[860px] flex-col items-center text-center md:mb-20">
+        <p class="section-eyebrow">— 03 / {{ t('home.partnersEyebrow') }}</p>
+        <h2>{{ t('home.partnersTitle') }}</h2>
         <p class="mx-auto mb-0 mt-[7px] max-w-[740px] text-xs leading-[1.62] text-[var(--portal-muted)]">
           {{ t('home.partnersDesc') }}
         </p>
+        <button
+          v-if="!prefersReducedMotion"
+          class="provider-motion-toggle"
+          type="button"
+          :aria-pressed="isProviderPaused.toString()"
+          @click="isProviderPaused = !isProviderPaused"
+        >
+          {{ t('home.pausePartners') }}
+        </button>
       </div>
-      <div class="provider-ticker" :aria-label="t('home.partnersLabel')">
+      <div
+        class="provider-ticker"
+        :class="{
+          'provider-ticker--paused': isProviderPaused,
+          'provider-ticker--static': prefersReducedMotion,
+        }"
+        :aria-label="t('home.partnersLabel')"
+      >
         <div class="provider-track">
           <span
             class="provider-logo"
             v-for="(provider, index) in providerTickerLogos"
             :key="`${provider.alt}-${index}`"
-            :aria-hidden="index >= providerLogos.length ? 'true' : undefined"
+            :class="{ 'provider-logo--duplicate': provider.isDuplicate }"
+            :aria-hidden="provider.isDuplicate ? 'true' : undefined"
           >
             <img
               :src="provider.src"
-              :alt="index < providerLogos.length ? provider.alt : ''"
+              :alt="provider.isDuplicate ? '' : provider.alt"
               :width="providerLogoSize.width"
               :height="providerLogoSize.height"
               loading="lazy"
