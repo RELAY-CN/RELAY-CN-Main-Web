@@ -28,6 +28,7 @@ WORLD_MAP_ALT_EN = "Node coverage map"
 META_DESCRIPTION_ZH = "围绕 Rusted Warfare 联机、服务器和社区资源，提供长期维护的服务入口与基础设施支持。"
 META_DESCRIPTION_EN = "A maintained service and infrastructure portal for Rusted Warfare multiplayer, servers, community resources, and public projects."
 MIN_TEXT_CONTRAST_RATIO = 4.5
+TOUCH_TARGET_EPSILON_PX = 0.01
 NEW_WINDOW_LABEL_TOKENS = ("新窗口打开", "opens in a new window")
 PAGE_DESCRIPTIONS_ZH = {
     "/": META_DESCRIPTION_ZH,
@@ -60,6 +61,32 @@ HOME_METRIC_VALUES_EN = [
     "200+M sessions",
     "12+M UpList submissions",
     "30+M room sessions",
+]
+CONSOLE_URL = "https://dash.rw.der.kim"
+DOCS_URL = "https://www.yuque.com/derdct/relay-cn/join"
+HOME_CTA_LABELS_ZH = {
+    "console": "进入控制台",
+    "docs": "查看接入文档",
+    "new_window": "新窗口打开",
+    "console_accessible": "进入控制台，打开 RELAY-CN 控制台，新窗口打开",
+    "docs_accessible": "查看接入文档，阅读 RELAY 接入说明与准备，新窗口打开",
+}
+HOME_CTA_LABELS_EN = {
+    "console": "Open Console",
+    "docs": "Read Access Docs",
+    "new_window": "opens in a new window",
+    "console_accessible": "Open Console, Open the RELAY-CN console, opens in a new window",
+    "docs_accessible": "Read Access Docs, Read RELAY access instructions and preparation, opens in a new window",
+}
+HOME_METRIC_NOTES_ZH = [
+    "覆盖玩家访问、连接与联机场景",
+    "来自社区列表与房间发现请求",
+    "覆盖联机大厅与房间会话记录",
+]
+HOME_METRIC_NOTES_EN = [
+    "Across player access, routing, and multiplayer use",
+    "From community listing and room discovery requests",
+    "Across lobbies and room session records",
 ]
 HOME_NODE_LABELS_ZH = ["成都", "北京", "镇江", "绍兴", "广州", "Hong Kong"]
 HOME_NODE_LABELS_EN = ["Chengdu", "Beijing", "Zhenjiang", "Shaoxing", "Guangzhou", "Hong Kong"]
@@ -160,6 +187,14 @@ async def audit_page(browser, path, name, viewport):
     if path == "/":
         await assert_home_heading_name(page, HOME_HEADING_ZH, name)
         await assert_world_map_alt(page, WORLD_MAP_ALT_ZH, name)
+        await assert_home_ctas(
+            page,
+            HOME_CTA_LABELS_ZH,
+            "stacked" if viewport["width"] <= 639 else "row",
+            name,
+            expected_hero_min_height=640 if viewport["width"] >= 992 else None,
+        )
+        await assert_home_metric_notes(page, HOME_METRIC_NOTES_ZH, name)
         if name == "home-desktop":
             await assert_desktop_map_node_labels(page, HOME_NODE_LABELS_ZH, name)
             await assert_provider_ticker_moves(page, name)
@@ -545,7 +580,15 @@ async def audit_english_accessibility_labels(browser):
     await assert_meta_description(page, PAGE_DESCRIPTIONS_EN["/"], "english-a11y")
     await assert_home_heading_name(page, HOME_HEADING_EN, "english-a11y")
     await assert_world_map_alt(page, WORLD_MAP_ALT_EN, "english-a11y")
+    await assert_home_ctas(
+        page,
+        HOME_CTA_LABELS_EN,
+        "row",
+        "english-a11y",
+        expected_hero_min_height=640,
+    )
     await assert_home_metric_values(page, HOME_METRIC_VALUES_EN, "english-a11y")
+    await assert_home_metric_notes(page, HOME_METRIC_NOTES_EN, "english-a11y")
     await assert_home_node_labels(page, HOME_NODE_LABELS_EN, "english-a11y")
     footer_english_button = page.locator('footer button:has-text("EN")').first
     footer_chinese_button = page.locator('footer button:has-text("中文")').first
@@ -836,11 +879,152 @@ async def assert_subpage_panel_label(page, expected_text, name):
     assert actual_text == expected_text, f"{name}: subpage panel label mismatch: {actual_text}"
 
 
+async def assert_home_ctas(
+    page,
+    expected_labels,
+    expected_layout,
+    name,
+    expected_hero_min_height=None,
+):
+    hero = page.locator(".portal-hero")
+    console_cta = hero.locator(f'a.hero-action--primary[href="{CONSOLE_URL}"]')
+    docs_cta = hero.locator(f'a.hero-action--secondary[href="{DOCS_URL}"]')
+
+    assert await console_cta.count() == 1, f"{name}: expected one console CTA"
+    assert await docs_cta.count() == 1, f"{name}: expected one docs CTA"
+    assert await hero.locator(".hero-action").count() == 2, f"{name}: expected exactly two hero CTAs"
+    assert await hero.locator(".hero-copy > .hero-lead + .hero-actions").count() == 1, (
+        f"{name}: hero actions should immediately follow the lead"
+    )
+    assert await hero.locator(".hero-copy > .hero-actions + .hero-foundation").count() == 1, (
+        f"{name}: hero foundation should immediately follow the actions"
+    )
+
+    geometry = await hero.locator(".hero-actions").evaluate(
+        """(actions) => {
+          const readBox = (node) => {
+            const box = node.getBoundingClientRect();
+            return {
+              x: box.x,
+              y: box.y,
+              width: box.width,
+              height: box.height,
+            };
+          };
+          return {
+            actions: readBox(actions),
+            console: readBox(actions.querySelector('.hero-action--primary')),
+            docs: readBox(actions.querySelector('.hero-action--secondary')),
+          };
+        }"""
+    )
+    cta_boxes = {
+        "console": geometry["console"],
+        "docs": geometry["docs"],
+    }
+    for key, locator in (("console", console_cta), ("docs", docs_cta)):
+        visible_text = (await locator.inner_text(timeout=1_000)).strip()
+        aria_label = await locator.get_attribute("aria-label") or ""
+        rel_tokens = (await locator.get_attribute("rel") or "").split()
+        box = cta_boxes[key]
+
+        assert visible_text == expected_labels[key], f"{name}: {key} CTA text mismatch: {visible_text}"
+        assert aria_label == expected_labels[f"{key}_accessible"], (
+            f"{name}: {key} CTA accessible label mismatch: {aria_label}"
+        )
+        assert await locator.get_attribute("target") == "_blank", f"{name}: {key} CTA target mismatch"
+        assert {"noopener", "noreferrer"}.issubset(rel_tokens), f"{name}: {key} CTA rel mismatch"
+        assert box and box["height"] + TOUCH_TARGET_EPSILON_PX >= 44, (
+            f"{name}: {key} CTA is below 44px: {box}"
+        )
+        assert box["width"] + TOUCH_TARGET_EPSILON_PX >= 44, (
+            f"{name}: {key} CTA touch width is below 44px: {box}"
+        )
+
+    await console_cta.hover()
+    await page.wait_for_timeout(250)
+    hover_contrast = await console_cta.evaluate(
+        """(node) => {
+          const parseColor = (value) => {
+            const match = value.match(/rgba?\\(([^)]+)\\)/);
+            if (!match) return null;
+            const channels = match[1].split(',').map((channel) => Number.parseFloat(channel.trim()));
+            return channels.length >= 3 ? channels.slice(0, 3) : null;
+          };
+          const channel = (value) => {
+            const normalized = value / 255;
+            return normalized <= 0.03928
+              ? normalized / 12.92
+              : ((normalized + 0.055) / 1.055) ** 2.4;
+          };
+          const luminance = (color) => (
+            0.2126 * channel(color[0])
+            + 0.7152 * channel(color[1])
+            + 0.0722 * channel(color[2])
+          );
+          const style = getComputedStyle(node);
+          const foreground = parseColor(style.color);
+          const background = parseColor(style.backgroundColor);
+          if (!foreground || !background) return null;
+          const lighter = Math.max(luminance(foreground), luminance(background));
+          const darker = Math.min(luminance(foreground), luminance(background));
+          return (lighter + 0.05) / (darker + 0.05);
+        }"""
+    )
+    assert hover_contrast is not None and hover_contrast >= MIN_TEXT_CONTRAST_RATIO, (
+        f"{name}: primary CTA hover contrast too low: {hover_contrast}"
+    )
+    console_box = cta_boxes["console"]
+    docs_box = cta_boxes["docs"]
+    if expected_layout == "stacked":
+        actions_box = geometry["actions"]
+        assert actions_box, f"{name}: hero actions container has no layout box"
+        assert round(console_box["width"]) == round(docs_box["width"]), (
+            f"{name}: stacked CTA widths differ: {cta_boxes}"
+        )
+        assert abs(console_box["y"] - docs_box["y"]) > 1, (
+            f"{name}: stacked CTAs remained on one row: {cta_boxes}"
+        )
+        for key, box in cta_boxes.items():
+            assert abs(box["width"] - actions_box["width"]) <= 1, (
+                f"{name}: {key} CTA does not fill the stacked actions width: "
+                f"CTA={box}, actions={actions_box}"
+            )
+    else:
+        assert expected_layout == "row", f"{name}: unsupported CTA layout expectation: {expected_layout}"
+        assert abs(console_box["y"] - docs_box["y"]) <= 1, (
+            f"{name}: row CTAs do not share a row: {cta_boxes}"
+        )
+        assert console_box["x"] + console_box["width"] <= docs_box["x"], (
+            f"{name}: row CTAs overlap or have reversed order: {cta_boxes}"
+        )
+
+    if expected_hero_min_height is not None:
+        actual_min_height = await hero.evaluate("(node) => getComputedStyle(node).minHeight")
+        assert actual_min_height == f"{expected_hero_min_height}px", (
+            f"{name}: hero min-height mismatch: {actual_min_height}"
+        )
+
+
 async def assert_home_metric_values(page, expected_values, name):
     actual_values = await page.locator(".metric-value").evaluate_all(
         """(nodes) => nodes.map((node) => node.getAttribute("aria-label"))"""
     )
     assert actual_values == expected_values, f"{name}: home metric values mismatch: {actual_values}"
+
+
+async def assert_home_metric_notes(page, expected_notes, name):
+    notes = page.locator(".metric-item .metric-note")
+    note_count = await notes.count()
+    assert note_count == len(expected_notes), f"{name}: expected {len(expected_notes)} metric notes, got {note_count}"
+
+    actual_notes = [value.strip() for value in await notes.all_inner_texts()]
+    assert actual_notes == expected_notes, f"{name}: metric notes mismatch: {actual_notes}"
+    assert await page.locator(".metric-item .metric-value + .metric-note").count() == len(expected_notes), (
+        f"{name}: each metric note should immediately follow its value"
+    )
+    for index, note in enumerate(await notes.all()):
+        assert await note.is_visible(), f"{name}: metric note {index + 1} is not visible"
 
 
 async def assert_about_metric_values(page, expected_values, name):
@@ -1001,6 +1185,8 @@ async def run_browser_smoke():
             cases = [
                 ("/", "home-desktop", {"width": 1440, "height": 1100}),
                 ("/", "home-mobile", {"width": 390, "height": 900}),
+                ("/", "home-cta-639", {"width": 639, "height": 900}),
+                ("/", "home-cta-640", {"width": 640, "height": 900}),
                 ("/About", "about-desktop", {"width": 1440, "height": 1000}),
                 ("/FriendlyLinks", "links-desktop", {"width": 1440, "height": 1000}),
                 ("/FriendlyLinks", "links-mobile", {"width": 390, "height": 900}),

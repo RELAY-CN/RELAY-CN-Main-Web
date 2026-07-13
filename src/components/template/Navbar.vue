@@ -127,7 +127,7 @@
           <li class="nav-item nav-console-item">
             <a
               class="inline-flex w-full items-center justify-between rounded-lg px-3 py-2 text-[13px] font-extrabold leading-5 text-[var(--portal-blue)] transition hover:text-[var(--portal-blue)] md:w-auto md:px-[11px]"
-              href="https://dash.rw.der.kim"
+              :href="serviceLinks.console"
               target="_blank"
               rel="noopener noreferrer"
               :aria-label="externalLinkLabel('nav.console')"
@@ -146,6 +146,7 @@
 <script setup>
 import { onBeforeUnmount, onMounted, ref } from 'vue';
 import { useRoute } from 'vue-router';
+import { serviceLinks } from '../../data/serviceLinks';
 import { useI18n } from '../../i18n';
 
 const isCompact = ref(false);
@@ -162,8 +163,8 @@ const navbarData = [
 ];
 
 const externalLinks = [
-  { url: 'https://maps.rw.nebulapause.com', label: 'nav.maps' },
-  { url: 'https://github.com/RELAY-CN', label: 'nav.projects' },
+  { url: serviceLinks.maps, label: 'nav.maps' },
+  { url: serviceLinks.github, label: 'nav.projects' },
 ];
 
 const navbarDatas = [
@@ -173,7 +174,7 @@ const navbarDatas = [
       { url: '/Tos', label: 'nav.tos' },
     ],
     externalChildren: [
-      { url: 'https://www.yuque.com/derdct/relay-cn/join', label: 'nav.docs' },
+      { url: serviceLinks.docs, label: 'nav.docs' },
     ],
   },
 ];
