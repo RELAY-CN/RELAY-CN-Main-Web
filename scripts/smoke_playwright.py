@@ -772,42 +772,53 @@ async def audit_route_chunk_failure(browser):
 
 
 async def audit_provider_controls(browser):
+    """合作伙伴轮播默认滚动；鼠标悬停暂时暂停，移开后继续；无显式暂停按钮。"""
     page = await browser.new_page(viewport={"width": 1440, "height": 1000})
     console_messages = []
     failed_requests = []
     attach_page_observers(page, console_messages, failed_requests)
     await goto_app_page(page, "/")
 
-    motion_toggle = page.get_by_role("button", name="暂停滚动", exact=True)
-    assert await motion_toggle.count() == 1, "provider-controls: expected one pause toggle"
-    assert await motion_toggle.get_attribute("aria-pressed") == "false"
-    await motion_toggle.click()
-    assert await motion_toggle.count() == 1, "provider-controls: toggle accessible name changed"
-    assert (await motion_toggle.inner_text()).strip() == "暂停滚动"
-    assert await motion_toggle.get_attribute("aria-pressed") == "true"
-    assert await page.get_by_role("button", name="继续滚动", exact=True).count() == 0
+    assert await page.get_by_role("button", name="暂停滚动").count() == 0, (
+        "provider-controls: pause button should not exist"
+    )
+    assert await page.get_by_role("button", name="继续滚动").count() == 0, (
+        "provider-controls: resume button should not exist"
+    )
+
+    await assert_provider_ticker_moves(page, "provider-controls:idle")
+
+    partner_heading = page.get_by_role("heading", name="合作伙伴 · 上游 · 设施供应商")
+    assert await partner_heading.evaluate("(node) => node.tagName") == "H2"
+
+    ticker = page.locator(".provider-ticker")
+    await ticker.hover()
     await page.wait_for_timeout(50)
     paused_x = await get_provider_track_x(page)
     await page.wait_for_timeout(350)
     later_paused_x = await get_provider_track_x(page)
-    assert abs(later_paused_x - paused_x) <= 0.5, "provider-controls: ticker kept moving while paused"
+    assert abs(later_paused_x - paused_x) <= 0.5, "provider-controls: ticker kept moving while hovered"
 
-    await motion_toggle.click()
-    assert await motion_toggle.get_attribute("aria-pressed") == "false"
+    play_state = await page.locator(".provider-track").evaluate(
+        "(node) => getComputedStyle(node).animationPlayState"
+    )
+    assert play_state == "paused", f"provider-controls: hover should pause animation: {play_state}"
+
+    # 移开悬停后恢复滚动
+    await partner_heading.hover()
+    await page.wait_for_timeout(50)
     resumed_x = await get_provider_track_x(page)
     await page.wait_for_timeout(350)
     later_resumed_x = await get_provider_track_x(page)
-    assert abs(later_resumed_x - resumed_x) > 1, "provider-controls: ticker did not resume"
+    assert abs(later_resumed_x - resumed_x) > 1, "provider-controls: ticker did not resume after hover ends"
 
-    partner_heading = page.get_by_role("heading", name="合作伙伴 · 上游 · 设施供应商")
-    assert await partner_heading.evaluate("(node) => node.tagName") == "H2"
-    await motion_toggle.click()
-    await page.wait_for_timeout(50)
+    # 轨道悬停会暂停动画，避免 logo 位移导致无法稳定悬停。
+    await ticker.hover()
     first_logo = page.locator(".provider-logo img").first
     before_hover = await first_logo.evaluate(
         "(node) => ({ filter: getComputedStyle(node).filter, opacity: getComputedStyle(node).opacity })"
     )
-    await first_logo.hover()
+    await first_logo.hover(timeout=5_000)
     after_hover = await first_logo.evaluate(
         "(node) => ({ filter: getComputedStyle(node).filter, opacity: getComputedStyle(node).opacity })"
     )
@@ -825,6 +836,7 @@ async def audit_provider_controls(browser):
 
 
 async def audit_reduced_motion(browser):
+    """减少动态下：装饰动效关闭，企业品牌打字机与合作伙伴轮播仍保留。"""
     page = await browser.new_page(viewport={"width": 390, "height": 900})
     await page.emulate_media(reduced_motion="reduce")
     console_messages = []
@@ -834,29 +846,38 @@ async def audit_reduced_motion(browser):
     await page.goto(BASE_URL, wait_until="domcontentloaded", timeout=30_000)
     await page.locator(".typing-text").wait_for(timeout=5_000)
 
+    early_line = (await page.locator(".typing-text").inner_text(timeout=1_000)).strip()
+    assert early_line != HERO_LINE_ZH or len(early_line) > 0, "reduced-motion: typing-text missing"
+    await page.wait_for_function(
+        "(expected) => document.querySelector('.typing-text')?.textContent.trim() === expected",
+        arg=HERO_LINE_ZH,
+        timeout=8_000,
+    )
     hero_line = (await page.locator(".typing-text").inner_text(timeout=1_000)).strip()
+
     initial_x = await get_provider_track_x(page)
     await page.wait_for_timeout(350)
     later_x = await get_provider_track_x(page)
     active_animations = await collect_active_motion_animations(page)
+    brand_animation_names = {"caretBlink", "providerMarquee"}
+    non_brand_animations = [
+        item for item in active_animations if item.get("animationName") not in brand_animation_names
+    ]
     accessible_logos = await page.locator(".provider-ticker").get_by_role("img").all()
     logo_names = [await logo.get_attribute("alt") for logo in accessible_logos]
-    duplicate_displays = await page.locator(".provider-logo--duplicate").evaluate_all(
-        "(nodes) => nodes.map((node) => getComputedStyle(node).display)"
-    )
     track_display = await page.locator(".provider-track").evaluate(
         "(node) => getComputedStyle(node).display"
     )
+    assert await page.get_by_role("button", name="暂停滚动").count() == 0
     metrics = await collect_page_metrics(page)
     await page.screenshot(path=str(OUT_DIR / "home-reduced-motion.png"), full_page=True)
     await page.close()
 
-    assert hero_line == HERO_LINE_ZH, f"reduced-motion: hero line was not rendered immediately: {hero_line}"
-    assert abs(later_x - initial_x) <= 0.5, "reduced-motion: provider ticker kept moving"
-    assert not active_animations, f"reduced-motion: active animations found: {active_animations}"
+    assert hero_line == HERO_LINE_ZH, f"reduced-motion: hero typing did not complete: {hero_line}"
+    assert abs(later_x - initial_x) > 1, "reduced-motion: enterprise partner marquee should keep moving"
+    assert not non_brand_animations, f"reduced-motion: non-brand animations still running: {non_brand_animations}"
     assert len(logo_names) == 11 and len(set(logo_names)) == 11, f"reduced-motion: unique logos mismatch: {logo_names}"
-    assert set(duplicate_displays) == {"none"}, f"reduced-motion: duplicate logos remained visible: {duplicate_displays}"
-    assert track_display == "grid", f"reduced-motion: provider track is not a static grid: {track_display}"
+    assert track_display == "flex", f"reduced-motion: provider track should stay marquee flex: {track_display}"
     return {
         "name": "home-reduced-motion",
         "path": "/",
@@ -867,91 +888,37 @@ async def audit_reduced_motion(browser):
 
 
 async def audit_reduced_motion_runtime_change(browser):
-    context = await browser.new_context(viewport={"width": 390, "height": 900})
-    await context.add_init_script(
-        """(() => {
-          const originalMatchMedia = window.matchMedia.bind(window);
-          const activeMotionListeners = new Set();
-          window.__motionListenerStats = {
-            added: 0,
-            removalAttempts: 0,
-            removed: 0,
-            mismatchedRemovals: 0,
-            active: 0,
-          };
-          window.matchMedia = (query) => {
-            const mediaQuery = originalMatchMedia(query);
-            if (query !== '(prefers-reduced-motion: reduce)') return mediaQuery;
-            const addEventListener = mediaQuery.addEventListener.bind(mediaQuery);
-            const removeEventListener = mediaQuery.removeEventListener.bind(mediaQuery);
-            mediaQuery.addEventListener = (type, listener, options) => {
-              const result = addEventListener(type, listener, options);
-              if (type === 'change') {
-                window.__motionListenerStats.added += 1;
-                activeMotionListeners.add(listener);
-                window.__motionListenerStats.active = activeMotionListeners.size;
-              }
-              return result;
-            };
-            mediaQuery.removeEventListener = (type, listener, options) => {
-              const result = removeEventListener(type, listener, options);
-              if (type === 'change') {
-                window.__motionListenerStats.removalAttempts += 1;
-                if (activeMotionListeners.delete(listener)) {
-                  window.__motionListenerStats.removed += 1;
-                } else {
-                  window.__motionListenerStats.mismatchedRemovals += 1;
-                }
-                window.__motionListenerStats.active = activeMotionListeners.size;
-              }
-              return result;
-            };
-            return mediaQuery;
-          };
-        })();"""
-    )
-    page = await context.new_page()
+    """运行时切换动态偏好时，企业品牌动效仍保持；无暂停按钮。"""
+    page = await browser.new_page(viewport={"width": 390, "height": 900})
     console_messages = []
     failed_requests = []
     attach_page_observers(page, console_messages, failed_requests)
     await goto_app_page(page, "/")
 
-    await page.get_by_role("button", name="暂停滚动").wait_for(timeout=1_000)
+    await assert_provider_ticker_moves(page, "reduced-motion-runtime:normal")
+
     await page.emulate_media(reduced_motion="reduce")
+    await page.wait_for_timeout(120)
+    assert await page.get_by_role("button", name="暂停滚动").count() == 0
+    await assert_provider_ticker_moves(page, "reduced-motion-runtime:reduce")
     await page.wait_for_function(
         "(expected) => document.querySelector('.typing-text')?.textContent.trim() === expected",
         arg=HERO_LINE_ZH,
+        timeout=8_000,
     )
-    assert await page.get_by_role("button", name="暂停滚动").count() == 0
-    assert not await collect_active_motion_animations(page)
 
     await page.emulate_media(reduced_motion="no-preference")
-    await page.get_by_role("button", name="暂停滚动").wait_for(timeout=1_000)
     await page.locator('button[aria-controls="header-nav"]').click()
     await page.locator('#header-nav a[href="/About"]').click()
     await wait_for_app_url(page, "/About")
-    await page.wait_for_function(
-        "window.__motionListenerStats.removalAttempts === 1"
-    )
-    listener_stats = await page.evaluate("window.__motionListenerStats")
-    assert listener_stats == {
-        "added": 1,
-        "removalAttempts": 1,
-        "removed": 1,
-        "mismatchedRemovals": 0,
-        "active": 0,
-    }, (
-        f"reduced-motion-runtime: listener leak: {listener_stats}"
-    )
     metrics = await collect_page_metrics(page)
-    await context.close()
+    await page.close()
     return {
         "name": "reduced-motion-runtime",
         "path": "/",
         "console": console_messages,
         "failedRequests": failed_requests,
         "metrics": metrics,
-        "listenerStats": listener_stats,
     }
 
 

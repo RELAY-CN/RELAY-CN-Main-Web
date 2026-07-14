@@ -302,11 +302,11 @@ a {
 
 .typing-caret {
   display: inline-block;
-  width: 0.08em;
-  height: 1em;
-  margin-left: 2px;
+  width: 0.12em;
+  height: 1.05em;
+  margin-left: 3px;
   background: var(--portal-blue);
-  vertical-align: -0.1em;
+  vertical-align: -0.12em;
   animation: caretBlink 0.72s step-end infinite;
 }
 
@@ -924,13 +924,11 @@ button:focus-visible,
   animation: providerMarquee 36s linear infinite;
 }
 
-.provider-ticker--paused .provider-track {
-  animation-play-state: paused;
-}
-
+/* 悬停/聚焦时暂时停住；!important 避免 reduced-motion 里 animation 简写锁死 play-state */
 .provider-ticker:hover .provider-track,
-.provider-ticker:focus-within .provider-track {
-  animation-play-state: paused;
+.provider-ticker:focus-within .provider-track,
+.provider-ticker--paused .provider-track {
+  animation-play-state: paused !important;
 }
 
 .provider-logo {
@@ -947,8 +945,9 @@ button:focus-visible,
   height: 82px;
   object-fit: contain;
   padding: 8px 18px;
-  filter: grayscale(1) contrast(1.05);
-  opacity: 0.54;
+  /* 企业风：灰度标识保持可读，避免过淡像“消失” */
+  filter: grayscale(1) contrast(1.12);
+  opacity: 0.72;
   transition: filter 0.3s ease, opacity 0.3s ease;
 }
 
@@ -958,51 +957,6 @@ button:focus-visible,
   font-size: clamp(24px, 3vw, 36px);
   line-height: 1.15;
   font-weight: 900;
-}
-
-.provider-motion-toggle {
-  display: inline-flex;
-  min-height: 44px;
-  align-items: center;
-  justify-content: center;
-  margin-top: 20px;
-  border: 1px solid var(--portal-line);
-  border-radius: var(--portal-radius);
-  padding: 0 16px;
-  background: transparent;
-  color: var(--portal-ink-soft);
-  font: inherit;
-  font-size: 13px;
-  font-weight: 800;
-  cursor: pointer;
-}
-
-.provider-motion-toggle:focus-visible {
-  outline: 3px solid rgba(24, 105, 220, 0.28);
-  outline-offset: 3px;
-}
-
-.provider-motion-toggle[aria-pressed="true"] {
-  border-color: var(--portal-blue);
-  background: rgba(0, 115, 176, 0.08);
-  color: var(--portal-blue);
-}
-
-.provider-ticker--static .provider-track {
-  display: grid;
-  width: min(1180px, calc(100% - 32px));
-  margin-inline: auto;
-  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-  animation: none;
-}
-
-.provider-ticker--static .provider-logo {
-  width: 100%;
-  min-width: 0;
-}
-
-.provider-ticker--static .provider-logo--duplicate {
-  display: none;
 }
 
 .faq-list {
@@ -1562,5 +1516,21 @@ p:last-child {
     width: 100%;
     transform: none;
     animation: none !important;
+  }
+
+  /* 企业品牌动效：打字光标与合作伙伴轮播保留，其余装饰动效仍关闭。 */
+  .typing-caret {
+    animation: caretBlink 0.72s step-end infinite !important;
+  }
+
+  /* 用 longhand，避免 animation 简写把 play-state 锁成 running !important，导致 hover 无法暂停 */
+  .provider-track {
+    animation-name: providerMarquee !important;
+    animation-duration: 36s !important;
+    animation-timing-function: linear !important;
+    animation-iteration-count: infinite !important;
+    animation-delay: 0s !important;
+    animation-direction: normal !important;
+    animation-fill-mode: none !important;
   }
 }

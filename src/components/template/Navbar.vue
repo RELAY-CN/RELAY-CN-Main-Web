@@ -49,9 +49,9 @@
           <li v-for="value in navbarData" :key="value.label">
             <router-link
               :to="value.url"
-              class="block w-full min-h-11 rounded-lg px-3 py-2 text-[13px] font-semibold leading-5 text-[var(--portal-ink-soft)] transition hover:text-[var(--portal-blue)] lg:w-auto lg:min-h-0 lg:px-[11px]"
-              active-class="!bg-[rgba(0,115,176,0.08)] !text-[var(--portal-blue)] shadow-[inset_0_-2px_0_var(--portal-blue)]"
-              exact-active-class="!bg-[rgba(0,115,176,0.08)] !text-[var(--portal-blue)] shadow-[inset_0_-2px_0_var(--portal-blue)]"
+              class="block w-full min-h-11 rounded-lg px-3 py-2 text-[13px] font-semibold leading-5 text-[var(--portal-ink-soft)] transition hover:text-[var(--portal-blue)] lg:w-auto lg:min-h-0 lg:rounded-none lg:px-[11px] lg:py-1"
+              active-class="!text-[var(--portal-blue)]"
+              exact-active-class="!text-[var(--portal-blue)]"
               @click="handleInternalNavigation(value.url)"
             >
               {{ t(value.label) }}
@@ -60,7 +60,7 @@
           <li v-for="value in externalLinks" :key="value.label">
             <a
               :href="value.url"
-              class="block w-full min-h-11 rounded-lg px-3 py-2 text-[13px] font-semibold leading-5 text-[var(--portal-ink-soft)] transition hover:text-[var(--portal-blue)] lg:w-auto lg:min-h-0 lg:px-[11px]"
+              class="block w-full min-h-11 rounded-lg px-3 py-2 text-[13px] font-semibold leading-5 text-[var(--portal-ink-soft)] transition hover:text-[var(--portal-blue)] lg:w-auto lg:min-h-0 lg:rounded-none lg:px-[11px] lg:py-1"
               target="_blank"
               rel="noopener noreferrer"
               :aria-label="externalLinkLabel(value.label)"
@@ -73,8 +73,8 @@
             <button
               :ref="(element) => { if (element) dropdownButtons[index] = element; }"
               :class="[
-                'flex w-full min-h-11 appearance-none cursor-pointer items-center justify-between rounded-lg border-0 bg-transparent px-3 py-2 text-left text-[13px] font-semibold leading-5 text-[var(--portal-ink-soft)] transition hover:text-[var(--portal-blue)] lg:w-auto lg:min-h-0 lg:px-[11px]',
-                isDropdownRouteActive(value) ? '!bg-[rgba(0,115,176,0.08)] !text-[var(--portal-blue)] shadow-[inset_0_-2px_0_var(--portal-blue)]' : ''
+                'flex w-full min-h-11 appearance-none cursor-pointer items-center justify-between rounded-lg border-0 bg-transparent px-3 py-2 text-left text-[13px] font-semibold leading-5 text-[var(--portal-ink-soft)] transition hover:text-[var(--portal-blue)] lg:w-auto lg:min-h-0 lg:rounded-none lg:px-[11px] lg:py-1',
+                isDropdownRouteActive(value) ? '!text-[var(--portal-blue)]' : ''
               ]"
               type="button"
               :aria-controls="`header-nav-dropdown-${index}`"
@@ -95,8 +95,8 @@
                 <router-link
                   :to="valueC.url"
                   class="block min-h-11 rounded-md px-3 py-2 text-[13px] font-medium leading-5 text-[var(--portal-ink-soft)] transition hover:bg-[rgba(31,111,235,0.08)] hover:text-[var(--portal-blue)] lg:min-h-0"
-                  active-class="!bg-[rgba(0,115,176,0.08)] !text-[var(--portal-blue)] shadow-[inset_0_-2px_0_var(--portal-blue)]"
-                  exact-active-class="!bg-[rgba(0,115,176,0.08)] !text-[var(--portal-blue)] shadow-[inset_0_-2px_0_var(--portal-blue)]"
+                  active-class="!text-[var(--portal-blue)]"
+                  exact-active-class="!text-[var(--portal-blue)]"
                   @click="handleInternalNavigation(valueC.url)"
                 >
                   {{ t(valueC.label) }}
@@ -118,7 +118,7 @@
           </li>
           <li class="nav-item nav-language-item">
             <button
-              class="block w-full min-h-11 appearance-none cursor-pointer rounded-lg border-0 bg-transparent px-3 py-2 text-left text-[13px] font-semibold leading-5 text-[var(--portal-muted)] transition hover:text-[var(--portal-blue)] lg:w-auto lg:min-h-0 lg:px-[11px] lg:text-center"
+              class="block w-full min-h-11 appearance-none cursor-pointer rounded-lg border-0 bg-transparent px-3 py-2 text-left text-[13px] font-semibold leading-5 text-[var(--portal-muted)] transition hover:text-[var(--portal-blue)] lg:w-auto lg:min-h-0 lg:rounded-none lg:px-[11px] lg:py-1 lg:text-center"
               type="button"
               :aria-label="t('nav.language')"
               @click="handleLanguageToggle"
@@ -128,7 +128,7 @@
           </li>
           <li class="nav-item nav-console-item">
             <a
-              class="inline-flex w-full min-h-11 items-center justify-between rounded-lg px-3 py-2 text-[13px] font-extrabold leading-5 text-[var(--portal-blue)] transition hover:text-[var(--portal-blue)] lg:w-auto lg:min-h-0 lg:px-[11px]"
+              class="inline-flex w-full min-h-11 items-center justify-between rounded-lg px-3 py-2 text-[13px] font-extrabold leading-5 text-[var(--portal-blue)] transition hover:text-[var(--portal-blue)] lg:w-auto lg:min-h-0 lg:rounded-none lg:px-[11px] lg:py-1"
               :href="serviceLinks.console"
               target="_blank"
               rel="noopener noreferrer"
