@@ -55,10 +55,11 @@ const router = createRouter({
         }
 
         if (to.hash) {
+            const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
             return {
                 el: to.hash,
                 top: 68,
-                behavior: 'smooth',
+                behavior: reduceMotion ? 'auto' : 'smooth',
             };
         }
 
