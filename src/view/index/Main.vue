@@ -6,10 +6,8 @@ import { serviceLinks } from '../../data/serviceLinks';
 import { useI18n } from '../../i18n';
 
 const typedLine = ref('');
-const prefersReducedMotion = ref(false);
-const isProviderPaused = ref(false);
+const isProviderHovered = ref(false);
 let typingTimer = null;
-let reducedMotionQuery = null;
 const { locale, t } = useI18n();
 
 const heroTypingText = computed(() => t('home.heroLine'));
@@ -132,6 +130,7 @@ const clearHeroTypingTimer = () => {
   }
 };
 
+// 企业门户品牌动效：打字机始终逐字呈现，不因系统减少动态偏好跳过。
 const startHeroTyping = () => {
   clearHeroTypingTimer();
 
@@ -148,40 +147,16 @@ const startHeroTyping = () => {
   }, 48);
 };
 
-// 运行时偏好变化复用唯一计时器，避免切换后并行打字。
-const applyMotionPreference = (matches) => {
-  prefersReducedMotion.value = matches;
-  clearHeroTypingTimer();
-  if (matches) {
-    typedLine.value = heroTypingText.value;
-    return;
-  }
-  startHeroTyping();
-};
-
-const handleMotionPreferenceChange = ({ matches }) => applyMotionPreference(matches);
-
 onMounted(() => {
-  if (typeof window.matchMedia !== 'function') {
-    startHeroTyping();
-    return;
-  }
-  reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
-  applyMotionPreference(reducedMotionQuery.matches);
-  reducedMotionQuery.addEventListener('change', handleMotionPreferenceChange);
+  startHeroTyping();
 });
 
 watch(locale, () => {
-  if (prefersReducedMotion.value) {
-    typedLine.value = heroTypingText.value;
-    return;
-  }
   startHeroTyping();
 });
 
 onBeforeUnmount(() => {
   clearHeroTypingTimer();
-  reducedMotionQuery?.removeEventListener('change', handleMotionPreferenceChange);
 });
 </script>
 
@@ -276,23 +251,13 @@ onBeforeUnmount(() => {
         <p class="mx-auto mb-0 mt-[7px] max-w-[740px] text-xs leading-[1.62] text-[var(--portal-muted)]">
           {{ t('home.partnersDesc') }}
         </p>
-        <button
-          v-if="!prefersReducedMotion"
-          class="provider-motion-toggle"
-          type="button"
-          :aria-pressed="isProviderPaused.toString()"
-          @click="isProviderPaused = !isProviderPaused"
-        >
-          {{ t('home.pausePartners') }}
-        </button>
       </div>
       <div
         class="provider-ticker"
-        :class="{
-          'provider-ticker--paused': isProviderPaused,
-          'provider-ticker--static': prefersReducedMotion,
-        }"
+        :class="{ 'provider-ticker--paused': isProviderHovered }"
         :aria-label="t('home.partnersLabel')"
+        @pointerenter="isProviderHovered = true"
+        @pointerleave="isProviderHovered = false"
       >
         <div class="provider-track">
           <span
