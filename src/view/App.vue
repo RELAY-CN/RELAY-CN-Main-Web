@@ -2,6 +2,20 @@
   <div>
     <a class="skip-link" href="#main-content">{{ t('common.skipToContent') }}</a>
     <Navbar v-if="showNavbar"></Navbar>
+    <div
+      v-if="isRouteLoading"
+      class="route-progress"
+      role="progressbar"
+      :aria-label="t('common.routeLoading')"
+    >
+      <span></span>
+    </div>
+    <div v-if="routeLoadError" class="route-error" role="alert">
+      <p>{{ t('common.routeLoadError') }}</p>
+      <button type="button" @click="reloadPage">
+        {{ t('common.reloadPage') }}
+      </button>
+    </div>
     <router-view></router-view>
   </div>
 </template>
@@ -11,9 +25,11 @@ import { computed, watchEffect } from 'vue';
 import { useRoute } from 'vue-router';
 import Navbar from "../components/template/Navbar.vue";
 import { useI18n } from '../i18n';
+import { isRouteLoading, routeLoadError } from '../routes/guard/progress';
 
 const route = useRoute();
 const { t } = useI18n();
+const reloadPage = () => window.location.reload();
 
 const showNavbar = computed(() => (
   route.name !== undefined && String(route.name).startsWith('Index')

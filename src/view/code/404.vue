@@ -19,7 +19,7 @@ const { t } = useI18n();
 <style scoped>
 .not-found {
   display: grid;
-  min-height: calc(100vh - 68px);
+  min-height: 100dvh;
   place-items: center;
   padding: clamp(48px, 11vw, 112px) 16px;
   background: var(--portal-paper);
