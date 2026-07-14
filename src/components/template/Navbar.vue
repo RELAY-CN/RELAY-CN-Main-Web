@@ -2,8 +2,8 @@
   <nav
     ref="navbarElement"
     :class="[
-      isCompact ? 'h-[54px]' : 'h-[68px]',
-      'fixed inset-x-0 top-0 z-[1030] border-b border-slate-900/10 bg-[rgba(244,248,251,0.9)] shadow-[0_10px_28px_rgba(17,19,25,0.05)] backdrop-blur-[22px] backdrop-saturate-125 transition-[height,background,box-shadow] duration-200'
+      isCompact ? 'navbar-shell--compact h-[54px]' : 'h-[68px]',
+      'navbar-shell fixed inset-x-0 top-0 z-[1030] border-b border-slate-900/10 bg-[rgba(244,248,251,0.9)] shadow-[0_10px_28px_rgba(17,19,25,0.05)] backdrop-blur-[22px] backdrop-saturate-125 transition-[height,background,box-shadow] duration-200'
     ]"
     @keydown.esc.stop="handleEscape"
   >

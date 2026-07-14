@@ -546,6 +546,13 @@ async def audit_route_loading(browser, reduced_motion=False):
 
     await page.route("**/assets/js/*.js", delayed_about_handler)
     await goto_app_page(page, "/")
+    await page.evaluate(
+        "document.documentElement.style.scrollBehavior = 'auto'; window.scrollTo(0, 240)"
+    )
+    navbar = page.locator("nav").first
+    await page.wait_for_function(
+        "() => document.querySelector('nav')?.getBoundingClientRect().height === 54"
+    )
     click_task = asyncio.create_task(page.locator('a[href="/About"]').first.click())
     await asyncio.wait_for(about_requested.wait(), timeout=2)
 
@@ -559,6 +566,14 @@ async def audit_route_loading(browser, reduced_motion=False):
     )
     await page.wait_for_timeout(150)
     assert await progress.is_visible(), "route-loading: progressbar was not visible after CSS delay"
+    navbar_box = await navbar.bounding_box()
+    progress_box = await progress.bounding_box()
+    assert navbar_box and progress_box and abs(
+        progress_box["y"] - (navbar_box["y"] + navbar_box["height"])
+    ) <= 0.5, (
+        f"route-loading: progressbar should touch compact navbar: "
+        f"navbar={navbar_box}, progress={progress_box}"
+    )
 
     if reduced_motion:
         progress_style = await progress.locator("span").evaluate(
