@@ -1,15 +1,17 @@
 import asyncio
 import json
+import re
 import socket
 import threading
 import time
+from collections import Counter
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlparse
-from urllib.request import urlopen
+from urllib.request import ProxyHandler, build_opener
 
-from playwright.async_api import async_playwright
+from playwright.async_api import TimeoutError as PlaywrightTimeoutError, async_playwright
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -23,8 +25,6 @@ HERO_LINE_ZH = "面向 Rusted Warfare 社区的联机服务与资源门户"
 HERO_LINE_EN = "A service and resource portal for the Rusted Warfare community."
 HOME_HEADING_ZH = f"RELAY-CN {HERO_LINE_ZH}"
 HOME_HEADING_EN = f"RELAY-CN {HERO_LINE_EN}"
-WORLD_MAP_ALT_ZH = "节点覆盖示意图"
-WORLD_MAP_ALT_EN = "Node coverage map"
 META_DESCRIPTION_ZH = "围绕 Rusted Warfare 联机、服务器和社区资源，提供长期维护的服务入口与基础设施支持。"
 META_DESCRIPTION_EN = "A maintained service and infrastructure portal for Rusted Warfare multiplayer, servers, community resources, and public projects."
 MIN_TEXT_CONTRAST_RATIO = 4.5
@@ -94,14 +94,21 @@ ABOUT_METRIC_VALUES_EN = ["2021", "8+", "200M+"]
 FOOTER_META_ZH = {
     "qq": "腾讯 QQ：1346535085",
     "version": "版本 2026.05",
-    "status": "SYSTEM ONLINE",
 }
 FOOTER_META_EN = {
     "qq": "Tencent QQ: 1346535085",
     "version": "VER. 2026.05",
-    "status": "SYSTEM ONLINE",
+}
+FOOTER_SERVICE_PORTAL_ZH = {
+    "text": "服务入口",
+    "accessible": "服务入口，新窗口打开",
+}
+FOOTER_SERVICE_PORTAL_EN = {
+    "text": "Service Portal",
+    "accessible": "Service Portal, opens in a new window",
 }
 APP_READY_SELECTOR = "#app > div"
+DIRECT_HTTP_OPENER = build_opener(ProxyHandler({}))
 
 
 def assert_port_free():
@@ -116,7 +123,7 @@ def wait_for_preview(timeout_seconds=20):
     last_error = None
     while time.time() < deadline:
         try:
-            with urlopen(BASE_URL, timeout=1) as response:
+            with DIRECT_HTTP_OPENER.open(BASE_URL, timeout=1) as response:
                 if response.status == 200:
                     return
         except Exception as exc:
@@ -160,7 +167,14 @@ def stop_preview(server):
 
 
 def attach_page_observers(page, console_messages, failed_requests):
-    page.on("console", lambda msg: console_messages.append({"type": msg.type, "text": msg.text}))
+    page.on(
+        "console",
+        lambda msg: console_messages.append({
+            "type": msg.type,
+            "text": msg.text,
+            "location": msg.location,
+        }),
+    )
     page.on("pageerror", lambda err: console_messages.append({"type": "pageerror", "text": str(err)}))
     page.on("requestfailed", lambda req: failed_requests.append({"url": req.url, "method": req.method}))
 
@@ -186,7 +200,7 @@ async def audit_page(browser, path, name, viewport):
     await assert_meta_description(page, PAGE_DESCRIPTIONS_ZH[path], name)
     if path == "/":
         await assert_home_heading_name(page, HOME_HEADING_ZH, name)
-        await assert_world_map_alt(page, WORLD_MAP_ALT_ZH, name)
+        await assert_map_semantics(page, HOME_NODE_LABELS_ZH, name)
         await assert_home_ctas(
             page,
             HOME_CTA_LABELS_ZH,
@@ -201,9 +215,10 @@ async def audit_page(browser, path, name, viewport):
         if name == "home-mobile":
             await assert_mobile_map_node_labels(page, HOME_NODE_LABELS_ZH, name)
             await assert_mobile_resource_link_layout(page, name)
+            await assert_min_target_size(page.locator("footer a, footer button"), "footer-touch-targets")
     if path in SUBPAGE_PANEL_LABELS_ZH:
         await assert_subpage_panel_label(page, SUBPAGE_PANEL_LABELS_ZH[path], name)
-    await assert_footer_metadata(page, FOOTER_META_ZH, name)
+    await assert_footer_metadata(page, FOOTER_META_ZH, FOOTER_SERVICE_PORTAL_ZH, name)
     initial_metrics = await collect_page_metrics(page)
     await page.screenshot(path=str(OUT_DIR / f"{name}.png"), full_page=True)
     final_metrics = await collect_page_metrics(page)
@@ -465,6 +480,28 @@ async def audit_reduced_motion_route_scroll(browser):
     assert scroll_call["behavior"] == "auto", (
         f"reduced-motion-scroll: current-route scroll should be immediate: {scroll_call}"
     )
+
+    previous_scroll_call_count = await page.evaluate("window.__scrollCalls.length")
+    await page.evaluate(
+        "document.querySelector('#app').__vue_app__.config.globalProperties.$router.push('/#main-content')"
+    )
+    await page.wait_for_function(
+        """(previousCount) => window.__scrollCalls
+          .slice(previousCount)
+          .some((args) => args[0] && typeof args[0] === 'object' && 'behavior' in args[0])""",
+        arg=previous_scroll_call_count,
+    )
+    hash_scroll_call = await page.evaluate(
+        """(previousCount) => window.__scrollCalls
+          .slice(previousCount)
+          .map((args) => args[0])
+          .filter((value) => value && typeof value === 'object' && 'behavior' in value)
+          .at(-1)""",
+        previous_scroll_call_count,
+    )
+    assert hash_scroll_call["behavior"] == "auto", (
+        f"reduced-motion-scroll: hash scroll should be immediate: {hash_scroll_call}"
+    )
     metrics = await collect_page_metrics(page)
     await context.close()
     return {
@@ -474,6 +511,248 @@ async def audit_reduced_motion_route_scroll(browser):
         "failedRequests": failed_requests,
         "metrics": metrics,
         "scrollCall": scroll_call,
+        "hashScrollCall": hash_scroll_call,
+    }
+
+
+def is_route_chunk(resource_url, chunk_name):
+    basename = Path(urlparse(resource_url).path).name
+    return re.fullmatch(
+        rf"{re.escape(chunk_name)}-[A-Za-z0-9_-]+\.js",
+        basename,
+    ) is not None
+
+
+async def audit_route_loading(browser, reduced_motion=False):
+    context = await browser.new_context(
+        viewport={"width": 1440, "height": 900},
+        service_workers="block",
+    )
+    page = await context.new_page()
+    if reduced_motion:
+        await page.emulate_media(reduced_motion="reduce")
+    console_messages = []
+    failed_requests = []
+    attach_page_observers(page, console_messages, failed_requests)
+
+    about_requested = asyncio.Event()
+    release_about = asyncio.Event()
+
+    async def delayed_about_handler(route):
+        if is_route_chunk(route.request.url, "About"):
+            about_requested.set()
+            await release_about.wait()
+        await route.continue_()
+
+    await page.route("**/assets/js/*.js", delayed_about_handler)
+    await goto_app_page(page, "/")
+    click_task = asyncio.create_task(page.locator('a[href="/About"]').first.click())
+    await asyncio.wait_for(about_requested.wait(), timeout=2)
+
+    progress = page.get_by_role("progressbar")
+    try:
+        await progress.wait_for(state="attached", timeout=1_000)
+    except PlaywrightTimeoutError as exc:
+        raise AssertionError("route-loading: progressbar was not attached") from exc
+    assert await progress.get_attribute("aria-valuenow") is None, (
+        "route-loading: indeterminate progress must not expose aria-valuenow"
+    )
+    await page.wait_for_timeout(150)
+    assert await progress.is_visible(), "route-loading: progressbar was not visible after CSS delay"
+
+    if reduced_motion:
+        progress_style = await progress.locator("span").evaluate(
+            "(node) => ({ animationName: getComputedStyle(node).animationName, transform: getComputedStyle(node).transform })"
+        )
+        assert progress_style == {"animationName": "none", "transform": "none"}, (
+            f"route-loading-reduced-motion: progress should remain static: {progress_style}"
+        )
+    else:
+        await page.screenshot(path=str(OUT_DIR / "route-loading.png"), full_page=True)
+
+    release_about.set()
+    await click_task
+    await wait_for_app_url(page, "/About")
+    await progress.wait_for(state="detached", timeout=1_000)
+    main = page.locator("#main-content")
+    await page.wait_for_function(
+        "() => document.activeElement === document.querySelector('#main-content')"
+    )
+    assert await main.evaluate("(node) => document.activeElement === node"), (
+        "route-focus: main-content did not receive focus"
+    )
+
+    focused_link = page.locator('a[href="/About"]').first
+    await focused_link.focus()
+    await page.evaluate(
+        "document.querySelector('#app').__vue_app__.config.globalProperties.$router.push('/About#main-content')"
+    )
+    await page.wait_for_timeout(50)
+    assert await focused_link.evaluate("(node) => document.activeElement === node"), (
+        "route-focus: hash navigation should preserve the current focused element"
+    )
+
+    metrics = await collect_page_metrics(page)
+    await context.close()
+    return {
+        "name": "route-loading-reduced-motion" if reduced_motion else "route-loading",
+        "path": "/About",
+        "console": console_messages,
+        "failedRequests": failed_requests,
+        "metrics": metrics,
+    }
+
+
+async def audit_concurrent_route_loading(browser):
+    context = await browser.new_context(
+        viewport={"width": 1440, "height": 900},
+        service_workers="block",
+    )
+    page = await context.new_page()
+    console_messages = []
+    failed_requests = []
+    attach_page_observers(page, console_messages, failed_requests)
+
+    requested = {"About": asyncio.Event(), "FriendlyLinks": asyncio.Event()}
+    releases = {"About": asyncio.Event(), "FriendlyLinks": asyncio.Event()}
+
+    async def delayed_route_handler(route):
+        for chunk_name in requested:
+            if is_route_chunk(route.request.url, chunk_name):
+                requested[chunk_name].set()
+                await releases[chunk_name].wait()
+                break
+        await route.continue_()
+
+    await page.route("**/assets/js/*.js", delayed_route_handler)
+    await goto_app_page(page, "/")
+    await page.evaluate(
+        """() => {
+          const router = document.querySelector('#app').__vue_app__.config.globalProperties.$router;
+          window.__routeNavigationState = {
+            aboutDone: false,
+            aboutFailureType: null,
+            friendlyDone: false,
+            friendlyFailureType: null,
+          };
+          router.push('/About').then((failure) => {
+            window.__routeNavigationState.aboutDone = true;
+            window.__routeNavigationState.aboutFailureType = failure?.type ?? null;
+          });
+        }"""
+    )
+    await asyncio.wait_for(requested["About"].wait(), timeout=2)
+    await page.evaluate(
+        """() => {
+          const router = document.querySelector('#app').__vue_app__.config.globalProperties.$router;
+          router.push('/FriendlyLinks').then((failure) => {
+            window.__routeNavigationState.friendlyDone = true;
+            window.__routeNavigationState.friendlyFailureType = failure?.type ?? null;
+          });
+        }"""
+    )
+    await asyncio.wait_for(requested["FriendlyLinks"].wait(), timeout=2)
+
+    progress = page.get_by_role("progressbar")
+    try:
+        await progress.wait_for(state="attached", timeout=1_000)
+    except PlaywrightTimeoutError as exc:
+        raise AssertionError("route-concurrency: progressbar was not attached") from exc
+    releases["About"].set()
+    await page.wait_for_function("window.__routeNavigationState.aboutDone")
+    about_failure_type = await page.evaluate("window.__routeNavigationState.aboutFailureType")
+    assert about_failure_type is not None, (
+        "route-concurrency: older About navigation was not cancelled"
+    )
+    assert await progress.count() == 1, (
+        "route-concurrency: older navigation cleared current progress"
+    )
+    releases["FriendlyLinks"].set()
+    await wait_for_app_url(page, "/FriendlyLinks")
+    await page.wait_for_function("window.__routeNavigationState.friendlyDone")
+    friendly_failure_type = await page.evaluate("window.__routeNavigationState.friendlyFailureType")
+    assert friendly_failure_type is None, (
+        f"route-concurrency: latest navigation failed: {friendly_failure_type}"
+    )
+    await progress.wait_for(state="detached", timeout=1_000)
+
+    metrics = await collect_page_metrics(page)
+    await context.close()
+    return {
+        "name": "route-concurrency",
+        "path": "/FriendlyLinks",
+        "console": console_messages,
+        "failedRequests": failed_requests,
+        "metrics": metrics,
+    }
+
+
+async def audit_route_chunk_failure(browser):
+    context = await browser.new_context(
+        viewport={"width": 1440, "height": 900},
+        service_workers="block",
+    )
+    page = await context.new_page()
+    console_messages = []
+    failed_requests = []
+    expected_failure_urls = []
+    attach_page_observers(page, console_messages, failed_requests)
+
+    async def chunk_failure_handler(route):
+        if is_route_chunk(route.request.url, "About"):
+            expected_failure_urls.append(route.request.url)
+            await route.abort("failed")
+            return
+        await route.continue_()
+
+    await page.route("**/assets/js/*.js", chunk_failure_handler)
+    await goto_app_page(page, "/")
+    await page.locator('a[href="/About"]').first.click(no_wait_after=True)
+    alert = page.get_by_role("alert")
+    try:
+        await alert.wait_for(timeout=1_000)
+    except PlaywrightTimeoutError as exc:
+        raise AssertionError("route-chunk-failure: localized recovery alert was not shown") from exc
+    assert len(expected_failure_urls) == 1, (
+        f"route-chunk-failure: expected one intercepted About chunk: {expected_failure_urls}"
+    )
+    assert page.url == f"{BASE_URL}/", (
+        f"route-chunk-failure: failed navigation should preserve the last successful URL: {page.url}"
+    )
+    assert await page.get_by_role("progressbar").count() == 0, (
+        "route-chunk-failure: progressbar remained after failure"
+    )
+    retry_button = page.get_by_role("button", name="刷新重试")
+    retry_box = await retry_button.bounding_box()
+    assert retry_box and retry_box["height"] >= 44, (
+        f"route-chunk-failure: retry target too small: {retry_box}"
+    )
+    await page.screenshot(path=str(OUT_DIR / "route-error.png"), full_page=True)
+    metrics = await collect_page_metrics(page)
+
+    await page.unroute("**/assets/js/*.js", chunk_failure_handler)
+    async with page.expect_event("framenavigated") as navigation_info:
+        await retry_button.click()
+    assert (await navigation_info.value) == page.main_frame
+    await page.wait_for_load_state("load")
+    await page.locator(APP_READY_SELECTOR).wait_for(timeout=5_000)
+    await page.wait_for_url(f"{BASE_URL}/")
+    assert await alert.count() == 0, "route-chunk-failure: recovery alert remained after reload"
+    assert await page.get_by_role("progressbar").count() == 0, (
+        "route-chunk-failure: progressbar remained after reload"
+    )
+    await assert_home_heading_name(page, HOME_HEADING_ZH, "route-chunk-failure-recovery")
+    recovered_url = page.url
+
+    await context.close()
+    return {
+        "name": "route-chunk-failure",
+        "path": "/",
+        "console": console_messages,
+        "failedRequests": failed_requests,
+        "expectedFailedRequestUrls": expected_failure_urls,
+        "metrics": metrics,
+        "recoveredUrl": recovered_url,
     }
 
 
@@ -712,7 +991,7 @@ async def audit_english_accessibility_labels(browser):
     assert html_lang == "en", f"english-a11y: document language did not switch: {html_lang}"
     await assert_meta_description(page, PAGE_DESCRIPTIONS_EN["/"], "english-a11y")
     await assert_home_heading_name(page, HOME_HEADING_EN, "english-a11y")
-    await assert_world_map_alt(page, WORLD_MAP_ALT_EN, "english-a11y")
+    await assert_map_semantics(page, HOME_NODE_LABELS_EN, "english-a11y")
     await assert_home_ctas(
         page,
         HOME_CTA_LABELS_EN,
@@ -722,7 +1001,6 @@ async def audit_english_accessibility_labels(browser):
     )
     await assert_home_metric_values(page, HOME_METRIC_VALUES_EN, "english-a11y")
     await assert_home_metric_notes(page, HOME_METRIC_NOTES_EN, "english-a11y")
-    await assert_home_node_labels(page, HOME_NODE_LABELS_EN, "english-a11y")
     footer_english_button = page.locator('footer button:has-text("EN")').first
     footer_chinese_button = page.locator('footer button:has-text("中文")').first
     assert await footer_english_button.get_attribute("aria-pressed") == "true", "footer-locale: EN should be pressed"
@@ -743,7 +1021,7 @@ async def audit_english_accessibility_labels(browser):
         if "，" in label
     ]
     assert not labels_with_cjk_separator, f"english-a11y: new-window labels should use English punctuation: {labels_with_cjk_separator}"
-    await assert_footer_metadata(page, FOOTER_META_EN, "english-a11y")
+    await assert_footer_metadata(page, FOOTER_META_EN, FOOTER_SERVICE_PORTAL_EN, "english-a11y")
 
     await page.locator('a[href="/About"]').first.click()
     await wait_for_app_url(page, "/About")
@@ -781,6 +1059,7 @@ async def audit_not_found_route(browser):
     navbar_count = await page.locator("nav").count()
     navbar_visible = await page.locator("nav").is_visible()
     not_found_box = await page.locator(".not-found").bounding_box()
+    viewport_height = await page.evaluate("window.innerHeight")
     metrics = await collect_page_metrics(page)
     await page.screenshot(path=str(OUT_DIR / "not-found-mobile.png"), full_page=True)
     await page.close()
@@ -790,7 +1069,12 @@ async def audit_not_found_route(browser):
     assert home_link_count == 1, "not-found: home link was not accessible"
     assert navbar_count == 0, f"not-found: navbar should not be mounted: {navbar_count}"
     assert not navbar_visible, "not-found: navbar should be hidden"
-    assert not_found_box and round(not_found_box["y"]) == 0, f"not-found: no-nav page should not keep navbar offset: {not_found_box}"
+    assert not_found_box and abs(not_found_box["y"]) <= 0.01, (
+        f"not-found: no-nav page should start at viewport top: {not_found_box}"
+    )
+    assert not_found_box and not_found_box["height"] >= viewport_height - 1, (
+        f"not-found: no-nav page should fill dynamic viewport: {not_found_box}"
+    )
     return {
         "name": "not-found-mobile",
         "path": "/missing-route",
@@ -802,8 +1086,24 @@ async def audit_not_found_route(browser):
 
 def assert_page_result(result):
     name = result["name"]
-    assert not result["failedRequests"], f"{name}: failed requests: {result['failedRequests']}"
-    assert not result["console"], f"{name}: console messages: {result['console']}"
+    expected_failure_counts = Counter(result.get("expectedFailedRequestUrls", []))
+    observed_failure_counts = Counter(request["url"] for request in result["failedRequests"])
+    expected_failure_urls = set(expected_failure_counts)
+    unexpected_failed_requests = [
+        request for request in result["failedRequests"]
+        if request["url"] not in expected_failure_urls
+    ]
+    unexpected_console = [
+        message for message in result["console"]
+        if message["type"] == "pageerror"
+        or message.get("location", {}).get("url") not in expected_failure_urls
+    ]
+
+    assert not unexpected_failed_requests, f"{name}: failed requests: {unexpected_failed_requests}"
+    assert observed_failure_counts == expected_failure_counts, (
+        f"{name}: request failure counts mismatch: expected={expected_failure_counts}, observed={observed_failure_counts}"
+    )
+    assert not unexpected_console, f"{name}: console messages: {unexpected_console}"
 
     snapshots = result.get("metricSnapshots", {"default": result["metrics"]})
 
@@ -862,7 +1162,7 @@ def assert_metric_snapshot(name, snapshot_name, metrics):
     ]
     undersized_footer_locale_buttons = [
         button for button in metrics.get("footerLocaleButtons", [])
-        if button["width"] < 24 or button["height"] < 24
+        if button["width"] < 44 or button["height"] < 44
     ]
     exposed_duplicated_provider_logos = [
         logo for logo in metrics.get("providerLogoImages", [])
@@ -1024,9 +1324,19 @@ async def assert_meta_description(page, expected_description, name):
     assert actual_description == expected_description, f"{name}: meta description mismatch: {actual_description}"
 
 
-async def assert_world_map_alt(page, expected_name, name):
-    image_count = await page.get_by_role("img", name=expected_name).count()
-    assert image_count == 1, f"{name}: world map image accessible name mismatch"
+async def assert_map_semantics(page, expected_cities, name):
+    topology_map = page.locator(".topology-map")
+    assert await topology_map.get_attribute("aria-hidden") == "true", (
+        f"{name}: topology map should be hidden from assistive technology"
+    )
+    accessible_city_text = await page.locator(".node-list li").all_inner_texts()
+    assert [value.strip() for value in accessible_city_text] == expected_cities, (
+        f"{name}: accessible city list mismatch"
+    )
+    map_image = topology_map.locator("img")
+    assert (await map_image.get_attribute("alt") or "") == "", (
+        f"{name}: decorative map image should have empty alt"
+    )
 
 
 async def assert_subpage_panel_label(page, expected_text, name):
@@ -1189,13 +1499,6 @@ async def assert_about_metric_values(page, expected_values, name):
     assert actual_values == expected_values, f"{name}: about metric values mismatch: {actual_values}"
 
 
-async def assert_home_node_labels(page, expected_values, name):
-    actual_values = await page.locator(".node-list li").evaluate_all(
-        """(nodes) => nodes.map((node) => node.textContent.trim())"""
-    )
-    assert actual_values == expected_values, f"{name}: home node labels mismatch: {actual_values}"
-
-
 async def assert_desktop_map_node_labels(page, expected_values, name):
     actual_values = await page.locator(".topology-map .map-node-label").evaluate_all(
         """(nodes) => nodes
@@ -1275,10 +1578,28 @@ async def assert_mobile_resource_link_layout(page, name):
     assert not invalid_links, f"{name}: mobile resource link icons should stay aligned: {invalid_links}"
 
 
-async def assert_footer_metadata(page, expected_meta, name):
-    footer_text = await page.locator("footer").inner_text(timeout=1_000)
+async def assert_footer_metadata(page, expected_meta, expected_service_portal, name):
+    footer = page.locator("footer")
+    footer_text = await footer.inner_text(timeout=1_000)
     for key, expected_text in expected_meta.items():
         assert expected_text in footer_text, f"{name}: footer {key} mismatch: {footer_text}"
+
+    assert "SYSTEM ONLINE" not in footer_text, f"{name}: footer exposes an unsupported health claim"
+    service_portal = footer.locator(
+        f'a[href="{CONSOLE_URL}"]',
+        has_text=expected_service_portal["text"],
+    )
+    assert await service_portal.count() == 1, f"{name}: expected one localized Service Portal link"
+    assert (await service_portal.inner_text(timeout=1_000)).strip() == expected_service_portal["text"], (
+        f"{name}: Service Portal text mismatch"
+    )
+    assert await service_portal.get_attribute("aria-label") == expected_service_portal["accessible"], (
+        f"{name}: Service Portal accessible label mismatch"
+    )
+    assert await service_portal.get_attribute("target") == "_blank", f"{name}: Service Portal target mismatch"
+    rel_tokens = (await service_portal.get_attribute("rel") or "").split()
+    assert {"noopener", "noreferrer"}.issubset(rel_tokens), f"{name}: Service Portal rel mismatch"
+    await assert_min_target_size(service_portal, f"{name}: footer-service-portal", min_width=44)
 
 
 async def get_provider_track_x(page):
@@ -1365,6 +1686,18 @@ async def run_browser_smoke():
             assert_page_result(result)
             results.append(result)
             result = await audit_desktop_dropdown_current(browser)
+            assert_page_result(result)
+            results.append(result)
+            result = await audit_route_loading(browser)
+            assert_page_result(result)
+            results.append(result)
+            result = await audit_route_loading(browser, reduced_motion=True)
+            assert_page_result(result)
+            results.append(result)
+            result = await audit_concurrent_route_loading(browser)
+            assert_page_result(result)
+            results.append(result)
+            result = await audit_route_chunk_failure(browser)
             assert_page_result(result)
             results.append(result)
             result = await audit_provider_controls(browser)
