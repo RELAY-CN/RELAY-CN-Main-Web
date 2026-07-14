@@ -280,6 +280,15 @@ async def audit_navigation_dismissal(browser):
     assert await resources_button.get_attribute("aria-expanded") == "false", "nav-dismissal: outside click should collapse resources menu"
     assert await resources_menu.is_hidden(), "nav-dismissal: resources menu should hide after outside click"
 
+    await resources_button.click()
+    desktop_child = page.locator('#header-nav a[href="/Tos"]')
+    await desktop_child.focus()
+    await page.keyboard.press("Escape")
+    assert await resources_button.get_attribute("aria-expanded") == "false"
+    assert await resources_button.evaluate("(node) => document.activeElement === node"), (
+        "nav-dismissal: Escape should restore dropdown focus"
+    )
+
     mobile_page = await browser.new_page(viewport={"width": 390, "height": 900})
     attach_page_observers(mobile_page, console_messages, failed_requests)
     await goto_app_page(mobile_page, "/")
@@ -291,6 +300,26 @@ async def audit_navigation_dismissal(browser):
     await mobile_page.mouse.click(12, 860)
     assert await menu_button.get_attribute("aria-expanded") == "false", "nav-dismissal: outside click should collapse mobile menu"
     assert await header_nav.is_hidden(), "nav-dismissal: mobile menu should hide after outside click"
+
+    await menu_button.click()
+    mobile_link = mobile_page.locator('#header-nav a[href="/About"]')
+    await mobile_link.focus()
+    await mobile_page.keyboard.press("Escape")
+    assert await menu_button.get_attribute("aria-expanded") == "false"
+    assert await menu_button.evaluate("(node) => document.activeElement === node"), (
+        "nav-dismissal: Escape should restore menu focus"
+    )
+
+    await menu_button.click()
+    mobile_resources_button = mobile_page.get_by_role("button", name="资源")
+    await mobile_resources_button.click()
+    mobile_child = mobile_page.locator('#header-nav a[href="/Tos"]')
+    await mobile_child.focus()
+    await mobile_page.keyboard.press("Escape")
+    assert await menu_button.get_attribute("aria-expanded") == "false"
+    assert await menu_button.evaluate("(node) => document.activeElement === node"), (
+        "nav-dismissal: Escape from an open mobile submenu should restore menu-button focus"
+    )
 
     metrics = await collect_page_metrics(page)
     await page.screenshot(path=str(OUT_DIR / "navigation-dismissal-desktop.png"), full_page=True)
@@ -341,6 +370,110 @@ async def audit_desktop_dropdown_current(browser):
         "console": console_messages,
         "failedRequests": failed_requests,
         "metrics": metrics,
+    }
+
+
+async def audit_navigation_breakpoints(browser):
+    cases = ((390, True), (768, True), (1023, True), (1024, False), (1440, False))
+    console_messages = []
+    failed_requests = []
+    snapshots = []
+    metrics = None
+    for width, expects_mobile in cases:
+        page = await browser.new_page(viewport={"width": width, "height": 900})
+        attach_page_observers(page, console_messages, failed_requests)
+        await goto_app_page(page, "/")
+        menu_button = page.locator('button[aria-controls="header-nav"]')
+        header_nav = page.locator("#header-nav")
+        if expects_mobile:
+            assert await menu_button.is_visible(), f"navigation-breakpoints: {width}px should expose mobile navigation"
+            assert await header_nav.is_hidden(), f"navigation-breakpoints: {width}px menu should start hidden"
+            await assert_min_target_size(
+                menu_button,
+                f"navigation-breakpoints-{width}-trigger",
+                min_width=44,
+            )
+            await menu_button.click()
+            await assert_min_target_size(
+                header_nav.locator("a, button"),
+                f"navigation-breakpoints-{width}-controls",
+            )
+        else:
+            assert await menu_button.is_hidden(), f"navigation-breakpoints: {width}px should hide mobile trigger"
+            assert await header_nav.is_visible(), f"navigation-breakpoints: {width}px desktop nav should be visible"
+
+        home_link = header_nav.locator('a[href="/"]').first
+        active_state = await home_link.evaluate(
+            """(node) => {
+              const style = getComputedStyle(node);
+              return {
+                ariaCurrent: node.getAttribute("aria-current"),
+                backgroundColor: style.backgroundColor,
+                boxShadow: style.boxShadow,
+              };
+            }"""
+        )
+        assert active_state["ariaCurrent"] == "page", (
+            f"navigation-breakpoints: {width}px home link should expose aria-current: {active_state}"
+        )
+        assert active_state["backgroundColor"] not in ("rgba(0, 0, 0, 0)", "transparent"), (
+            f"navigation-breakpoints: {width}px active link needs a non-color background: {active_state}"
+        )
+        assert active_state["boxShadow"] != "none", (
+            f"navigation-breakpoints: {width}px active link needs a non-color underline: {active_state}"
+        )
+        if width in (768, 1023, 1024):
+            await page.screenshot(path=str(OUT_DIR / f"navigation-{width}.png"), full_page=True)
+        snapshots.append({"width": width, "mobile": expects_mobile})
+        metrics = await collect_page_metrics(page)
+        await page.close()
+    return {
+        "name": "navigation-breakpoints",
+        "path": "/",
+        "console": console_messages,
+        "failedRequests": failed_requests,
+        "metrics": metrics,
+        "breakpoints": snapshots,
+    }
+
+
+async def audit_reduced_motion_route_scroll(browser):
+    context = await browser.new_context(viewport={"width": 1440, "height": 900})
+    await context.add_init_script(
+        """(() => {
+          const originalScrollTo = window.scrollTo.bind(window);
+          window.__scrollCalls = [];
+          window.scrollTo = (...args) => {
+            window.__scrollCalls.push(args);
+            return originalScrollTo(...args);
+          };
+        })();"""
+    )
+    page = await context.new_page()
+    await page.emulate_media(reduced_motion="reduce")
+    console_messages = []
+    failed_requests = []
+    attach_page_observers(page, console_messages, failed_requests)
+    await goto_app_page(page, "/")
+    await page.locator('#header-nav a[href="/"]').first.click()
+    await page.wait_for_function(
+        "window.__scrollCalls.some((args) => args[0] && typeof args[0] === 'object' && 'behavior' in args[0])"
+    )
+    scroll_call = await page.evaluate(
+        "window.__scrollCalls.map((args) => args[0]).filter((value) => value && typeof value === 'object' && 'behavior' in value).at(-1)"
+    )
+    assert scroll_call["behavior"] == "auto", (
+        f"reduced-motion-scroll: current-route scroll should be immediate: {scroll_call}"
+    )
+    metrics = await collect_page_metrics(page)
+    await context.close()
+    return {
+        "name": "reduced-motion-scroll",
+        "path": "/",
+        "console": console_messages,
+        "failedRequests": failed_requests,
+        "metrics": metrics,
+        "scrollCall": scroll_call,
     }
 
 
@@ -676,6 +809,28 @@ def assert_page_result(result):
 
     for snapshot_name, metrics in snapshots.items():
         assert_metric_snapshot(name, snapshot_name, metrics)
+
+
+async def assert_min_target_size(locator, name, min_width=None, min_height=44):
+    boxes = await locator.evaluate_all(
+        """(nodes) => nodes.map((node) => {
+          const box = node.getBoundingClientRect();
+          const style = getComputedStyle(node);
+          return {
+            text: node.textContent.trim(),
+            width: box.width,
+            height: box.height,
+            visible: box.width > 0 && box.height > 0 && style.display !== "none" && style.visibility !== "hidden",
+          };
+        }).filter((item) => item.visible)"""
+    )
+    assert boxes, f"{name}: no visible targets were found"
+    invalid = [
+        box for box in boxes
+        if box["height"] + TOUCH_TARGET_EPSILON_PX < min_height
+        or (min_width is not None and box["width"] + TOUCH_TARGET_EPSILON_PX < min_width)
+    ]
+    assert not invalid, f"{name}: targets below minimum size: {invalid}"
 
 
 def assert_metric_snapshot(name, snapshot_name, metrics):
@@ -1197,10 +1352,16 @@ async def run_browser_smoke():
                 result = await audit_page(browser, path, name, viewport)
                 assert_page_result(result)
                 results.append(result)
+            result = await audit_navigation_breakpoints(browser)
+            assert_page_result(result)
+            results.append(result)
             result = await audit_mobile_navigation(browser)
             assert_page_result(result)
             results.append(result)
             result = await audit_navigation_dismissal(browser)
+            assert_page_result(result)
+            results.append(result)
+            result = await audit_reduced_motion_route_scroll(browser)
             assert_page_result(result)
             results.append(result)
             result = await audit_desktop_dropdown_current(browser)
