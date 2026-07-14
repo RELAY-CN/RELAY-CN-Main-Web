@@ -12,6 +12,9 @@ const messages = {
       metaDescription: '围绕 Rusted Warfare 联机、服务器和社区资源，提供长期维护的服务入口与基础设施支持。',
       labelSeparator: '，',
       newWindowLabel: '新窗口打开',
+      routeLoading: '页面加载中',
+      routeLoadError: '页面加载失败，请刷新后重试。',
+      reloadPage: '刷新重试',
     },
     nav: {
       home: '首页',
@@ -40,7 +43,7 @@ const messages = {
       contact: '联系我们',
       qq: '腾讯 QQ：1346535085',
       version: '版本 2026.05',
-      statusOnline: 'SYSTEM ONLINE',
+      servicePortal: '服务入口',
       copyright: '© 2026 NebulaPause.Group / RELAY-CN.Team All rights reserved.',
     },
     home: {
@@ -193,6 +196,9 @@ const messages = {
       metaDescription: 'A maintained service and infrastructure portal for Rusted Warfare multiplayer, servers, community resources, and public projects.',
       labelSeparator: ', ',
       newWindowLabel: 'opens in a new window',
+      routeLoading: 'Loading page',
+      routeLoadError: 'The page could not be loaded. Refresh to try again.',
+      reloadPage: 'Refresh and retry',
     },
     nav: {
       home: 'Home',
@@ -221,7 +227,7 @@ const messages = {
       contact: 'Contact',
       qq: 'Tencent QQ: 1346535085',
       version: 'VER. 2026.05',
-      statusOnline: 'SYSTEM ONLINE',
+      servicePortal: 'Service Portal',
       copyright: '© 2026 NebulaPause.Group / RELAY-CN.Team All rights reserved.',
     },
     home: {
