@@ -85,11 +85,11 @@ const externalLinkLabel = (name, desc) => {
         </div>
       </div>
 
-      <div class="page-container link-card-grid mt-[20px] grid gap-[12px] !border-0 !bg-transparent md:mt-10 md:grid-cols-2 md:gap-px md:!border md:!border-slate-900/10 md:!bg-slate-900/10 xl:grid-cols-3">
+      <div class="page-container link-card-grid mt-[20px] grid gap-[12px] !border-0 !bg-transparent md:mt-10 md:grid-cols-2 md:gap-4 xl:grid-cols-3">
         <a
           v-for="link in links"
           :key="link.name"
-          class="grid min-h-[92px] grid-cols-[38px_minmax(0,1fr)_18px] items-center gap-[12px] rounded-[8px] !border !border-slate-900/10 bg-[rgba(251,253,255,0.72)] p-[16px] text-inherit shadow-[0_10px_28px_rgba(17,19,25,0.04)] transition duration-200 hover:-translate-y-0.5 hover:bg-[rgba(251,253,255,0.92)] hover:shadow-[0_14px_34px_rgba(17,19,25,0.08)] md:min-h-[136px] md:grid-cols-[40px_minmax(0,1fr)_auto] md:gap-4 md:rounded-none md:!border-0 md:bg-[rgba(244,248,251,0.58)] md:p-5 md:shadow-none"
+          class="grid min-h-[92px] grid-cols-[38px_minmax(0,1fr)_18px] items-center gap-[12px] rounded-[8px] !border !border-slate-900/10 bg-[rgba(251,253,255,0.72)] p-[16px] text-inherit shadow-[0_10px_28px_rgba(17,19,25,0.04)] transition duration-200 hover:-translate-y-0.5 hover:bg-[rgba(251,253,255,0.92)] hover:shadow-[0_14px_34px_rgba(17,19,25,0.08)] md:min-h-[124px] md:grid-cols-[40px_minmax(0,1fr)_auto] md:gap-4 md:p-5"
           :href="link.url"
           target="_blank"
           rel="noopener noreferrer"
