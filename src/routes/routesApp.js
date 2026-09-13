@@ -20,5 +20,10 @@ export default [
         path: '/Tos',
         name: 'Index-Tos',
         component: () => import('../view/index/Tos.vue')
+    },
+    {
+        path: '/Sponsorship',
+        name: 'Index-Sponsorship',
+        component: () => import('../view/index/Sponsorship.vue')
     }
 ]
