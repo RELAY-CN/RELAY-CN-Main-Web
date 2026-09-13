@@ -164,6 +164,7 @@ const navbarData = [
   { url: '/', label: 'nav.home' },
   { url: '/About', label: 'nav.about' },
   { url: '/FriendlyLinks', label: 'nav.links' },
+  { url: '/Sponsorship', label: 'nav.sponsorship' },
 ];
 
 const externalLinks = [

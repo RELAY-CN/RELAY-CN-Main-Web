@@ -39,6 +39,7 @@ const titleKeysByRouteName = {
   'Index-About': 'nav.about',
   'Index-FriendlyLinks': 'nav.links',
   'Index-Tos': 'nav.tos',
+  'Index-Sponsorship': 'nav.sponsorship',
   '404': 'notFound.title',
 };
 
@@ -46,6 +47,7 @@ const descriptionKeysByRouteName = {
   'Index-About': 'about.metaDescription',
   'Index-FriendlyLinks': 'links.metaDescription',
   'Index-Tos': 'tos.metaDescription',
+  'Index-Sponsorship': 'sponsorship.metaDescription',
   '404': 'notFound.metaDescription',
 };
 

@@ -44,6 +44,9 @@ const externalLinkLabel = (labelKey) => `${t(labelKey)}${t('common.labelSeparato
           <router-link class="flex min-h-11 items-center text-sm font-semibold leading-6 text-[var(--portal-ink-soft)] transition hover:text-[var(--portal-blue)]" to="/Tos">
             {{ t('footer.tos') }}
           </router-link>
+          <router-link class="flex min-h-11 items-center text-sm font-semibold leading-6 text-[var(--portal-ink-soft)] transition hover:text-[var(--portal-blue)]" to="/Sponsorship">
+            {{ t('footer.sponsorship') }}
+          </router-link>
         </div>
 
         <div class="col-span-2 border-t border-slate-900/10 pt-3 sm:col-span-1">
