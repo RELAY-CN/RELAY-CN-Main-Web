@@ -785,6 +785,72 @@ button:focus-visible,
   color: var(--portal-muted);
 }
 
+/* 友链字母徽标：尺寸对齐原 h-7 / md:h-10，色值承接原 135° 浅底深字渐变。 */
+.link-mark__badge {
+  --link-mark-from: var(--portal-surface);
+  --link-mark-to: var(--portal-paper);
+  --link-mark-ink: var(--portal-ink);
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--portal-radius);
+  background: linear-gradient(135deg, var(--link-mark-from), var(--link-mark-to));
+  box-shadow: inset 0 0 0 1px rgba(16, 24, 40, 0.08);
+  color: var(--link-mark-ink);
+  font-size: 11px;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: 0;
+}
+
+.link-mark__badge--sky {
+  --link-mark-from: #e0f2fe;
+  --link-mark-to: #bfdbfe;
+  --link-mark-ink: #075985;
+}
+
+.link-mark__badge--green {
+  --link-mark-from: #dcfce7;
+  --link-mark-to: #bbf7d0;
+  --link-mark-ink: #166534;
+}
+
+.link-mark__badge--amber {
+  --link-mark-from: #fef3c7;
+  --link-mark-to: #fde68a;
+  --link-mark-ink: #92400e;
+}
+
+.link-mark__badge--slate {
+  --link-mark-from: #e5e7eb;
+  --link-mark-to: #cbd5e1;
+  --link-mark-ink: #111827;
+}
+
+.link-mark__badge--teal {
+  --link-mark-from: #ccfbf1;
+  --link-mark-to: #99f6e4;
+  --link-mark-ink: #115e59;
+}
+
+.link-mark__badge--violet {
+  --link-mark-from: #ede9fe;
+  --link-mark-to: #ddd6fe;
+  --link-mark-ink: #5b21b6;
+}
+
+@media (max-width: 767.98px) {
+  .link-mark__badge {
+    width: 28px;
+    height: 28px;
+    border-radius: 7px;
+    font-size: 10px;
+  }
+}
+
 .resource-link strong,
 .resource-link small {
   display: block;
