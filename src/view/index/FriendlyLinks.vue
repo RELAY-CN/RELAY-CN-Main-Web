@@ -9,46 +9,46 @@ const { t } = useI18n();
 
 const links = computed(() => [
   {
-    name: 'Fancy-CN',
+    name: t('links.fancyName'),
     url: 'https://fancy.someo.top/',
-    desc: 'RELAY-幻想天域 (CN)',
+    desc: t('links.fancyDesc'),
     mark: 'FC',
-    markStyle: { background: 'linear-gradient(135deg, #e0f2fe, #bfdbfe)', color: '#075985' },
+    markTone: 'sky',
   },
   {
-    name: 'Rank-CN',
+    name: t('links.rankName'),
     url: 'https://xmrank.someo.top/',
-    desc: '小明排位 (CN)',
+    desc: t('links.rankDesc'),
     mark: 'RC',
-    markStyle: { background: 'linear-gradient(135deg, #dcfce7, #bbf7d0)', color: '#166534' },
+    markTone: 'green',
   },
   {
-    name: 'SimpCloud',
+    name: t('links.simpCloudName'),
     url: 'https://v2.simpcloud.cn/',
-    desc: '简幻云',
+    desc: t('links.simpCloudDesc'),
     mark: 'SC',
-    markStyle: { background: 'linear-gradient(135deg, #fef3c7, #fde68a)', color: '#92400e' },
+    markTone: 'amber',
   },
   {
-    name: 'RELAY-CN GitHub',
+    name: t('links.githubName'),
     url: serviceLinks.github,
     desc: t('links.githubDesc'),
     mark: 'GH',
-    markStyle: { background: 'linear-gradient(135deg, #e5e7eb, #cbd5e1)', color: '#111827' },
+    markTone: 'slate',
   },
   {
-    name: 'Rusted Warfare Maps',
+    name: t('links.mapsName'),
     url: serviceLinks.maps,
     desc: t('links.mapsDesc'),
     mark: 'MP',
-    markStyle: { background: 'linear-gradient(135deg, #ccfbf1, #99f6e4)', color: '#115e59' },
+    markTone: 'teal',
   },
   {
     name: t('links.docsName'),
     url: serviceLinks.docs,
     desc: t('links.docsDesc'),
     mark: 'DOC',
-    markStyle: { background: 'linear-gradient(135deg, #ede9fe, #ddd6fe)', color: '#5b21b6' },
+    markTone: 'violet',
   },
 ]);
 
@@ -96,11 +96,7 @@ const externalLinkLabel = (name, desc) => {
           :aria-label="externalLinkLabel(link.name, link.desc)"
         >
           <span class="flex h-[38px] w-[38px] items-center justify-center rounded-[8px] bg-white/70 ring-1 ring-slate-900/10 md:h-10 md:w-10 md:bg-transparent md:ring-0">
-            <span
-              class="flex h-7 w-7 items-center justify-center rounded-[7px] text-[10px] font-black leading-none tracking-normal shadow-[inset_0_0_0_1px_rgba(16,24,40,0.08)] md:h-10 md:w-10 md:rounded-[8px] md:text-[11px]"
-              :style="link.markStyle"
-              aria-hidden="true"
-            >
+            <span :class="['link-mark__badge', `link-mark__badge--${link.markTone}`]" aria-hidden="true">
               {{ link.mark }}
             </span>
           </span>

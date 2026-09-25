@@ -18,30 +18,18 @@ const { t } = useI18n();
         </div>
         <div class="subpage-panel" :aria-label="t('sponsorship.panelLabel')">
           <span>{{ t('sponsorship.panelLabel') }}</span>
-          <strong>Community Support</strong>
+          <strong>{{ t('sponsorship.panelValue') }}</strong>
           <p>{{ t('sponsorship.panelText') }}</p>
         </div>
       </div>
     </section>
 
     <section class="portal-section">
-      <div class="page-container split-heading">
-        <div>
-          <p class="section-eyebrow">{{ t('sponsorship.commitment') }}</p>
-          <h2>{{ t('sponsorship.commitmentTitle') }}</h2>
-        </div>
-        <p>
-          {{ t('sponsorship.commitmentDesc') }}
-        </p>
-      </div>
-    </section>
-
-    <section class="portal-section portal-section-muted">
       <div class="page-container terms-layout">
         <aside class="terms-summary">
-          <p class="section-eyebrow">{{ t('sponsorship.principles') }}</p>
-          <h2>{{ t('sponsorship.principlesTitle') }}</h2>
-          <p>{{ t('sponsorship.principlesDesc') }}</p>
+          <p class="section-eyebrow">{{ t('sponsorship.commitment') }}</p>
+          <h2>{{ t('sponsorship.commitmentTitle') }}</h2>
+          <p>{{ t('sponsorship.commitmentDesc') }}</p>
         </aside>
 
         <div class="terms-card">
@@ -64,7 +52,7 @@ const { t } = useI18n();
 
           <article>
             <h3>{{ t('sponsorship.disclaimerTitle') }}</h3>
-            <p class="text-[13px] leading-[1.8] text-[var(--portal-muted)]">{{ t('sponsorship.disclaimerText') }}</p>
+            <p>{{ t('sponsorship.disclaimerText') }}</p>
           </article>
         </div>
       </div>
