@@ -116,7 +116,7 @@
               </li>
             </ul>
           </li>
-          <li class="nav-item nav-language-item">
+          <li>
             <button
               class="block w-full min-h-11 appearance-none cursor-pointer rounded-lg border-0 bg-transparent px-3 py-2 text-left text-[13px] font-semibold leading-5 text-[var(--portal-muted)] transition hover:text-[var(--portal-blue)] lg:w-auto lg:min-h-0 lg:rounded-none lg:px-[11px] lg:py-1 lg:text-center"
               type="button"
@@ -126,7 +126,7 @@
               {{ locale === 'zh' ? 'EN' : '中文' }}
             </button>
           </li>
-          <li class="nav-item nav-console-item">
+          <li>
             <a
               class="inline-flex w-full min-h-11 items-center justify-between rounded-lg px-3 py-2 text-[13px] font-extrabold leading-5 text-[var(--portal-blue)] transition hover:text-[var(--portal-blue)] lg:w-auto lg:min-h-0 lg:rounded-none lg:px-[11px] lg:py-1"
               :href="serviceLinks.console"
@@ -146,7 +146,7 @@
 </template>
 
 <script setup>
-import { nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
+import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import { serviceLinks } from '../../data/serviceLinks';
 import { useI18n } from '../../i18n';
@@ -223,14 +223,17 @@ const closeMenu = ({ restoreFocus = false } = {}) => {
 const handleEscape = () => closeMenu({ restoreFocus: true });
 
 const scrollToPageTop = () => {
-  const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+  const reduceMotion = typeof window.matchMedia === 'function'
+    && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   window.scrollTo({ top: 0, left: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
 };
 
 const handleInternalNavigation = (targetPath) => {
-  closeMenu();
+  const isCurrentPage = route.path === targetPath;
+  // 重复导航不会触发成功跳转的焦点转移，需在菜单隐藏后返回可见的触发按钮。
+  closeMenu({ restoreFocus: isCurrentPage });
 
-  if (route.path === targetPath) {
+  if (isCurrentPage) {
     scrollToPageTop();
   }
 };
@@ -253,8 +256,11 @@ const handleDocumentPointerDown = (event) => {
 
 const handleLanguageToggle = () => {
   toggleLocale();
-  closeMenu();
+  closeMenu({ restoreFocus: isMenuOpen.value });
 };
+
+// 浏览器前进/后退等非点击导航不会经过链接处理器，路由变化时直接收起菜单。
+watch(() => route.path, () => closeMenu());
 
 onMounted(() => {
   updateNavbarCompact();

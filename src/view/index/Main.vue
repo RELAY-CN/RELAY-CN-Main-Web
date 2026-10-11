@@ -164,7 +164,6 @@ onBeforeUnmount(() => {
   <main id="main-content" class="enterprise-page" tabindex="-1">
     <section class="portal-hero" aria-labelledby="hero-title">
       <div class="hero-backdrop"></div>
-      <div class="hero-grid-layer" aria-hidden="true"></div>
       <div class="hero-signal-layer" aria-hidden="true">
         <span></span>
         <span></span>
@@ -264,7 +263,6 @@ onBeforeUnmount(() => {
             class="provider-logo"
             v-for="(provider, index) in providerTickerLogos"
             :key="`${provider.alt}-${index}`"
-            :class="{ 'provider-logo--duplicate': provider.isDuplicate }"
             :aria-hidden="provider.isDuplicate ? 'true' : undefined"
           >
             <img
