@@ -1,10 +1,7 @@
 import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
-import pkg from './package.json' assert { type: 'json' };
 
 import obfuscatorPlugin from 'rollup-plugin-javascript-obfuscator'
-
-const timestamp = new Date().getTime();//随机时间戳
 
 // https://vitejs.dev/config/
 export default defineConfig({
@@ -59,23 +56,14 @@ export default defineConfig({
     rollupOptions: {
       output: {
         manualChunks: {
-          vendor: Object.keys(pkg.dependencies),
+          // 框架与路由单独成块，利用浏览器长期缓存。
+          vendor: ['vue', 'vue-router'],
         },
-        chunkFileNames: ({ name }) => {
-          if (name === 'vendor') {
-            return `assets/js/[name]-[hash].js`; // 第三方库不添加时间戳
-          } else {
-            return `assets/js/[name]-[hash]-${timestamp}.js`; // 自定义文件名，使用时间戳保证唯一性
-          }
-        },
-        entryFileNames: ({ name }) => {
-          if (name === 'vendor') {
-            return `assets/js/[name]-[hash].js`; // 第三方库不添加时间戳
-          } else {
-            return `assets/js/[name]-[hash]-${timestamp}.js`; // 自定义文件名，使用时间戳保证唯一性
-          }
-        },
-        assetFileNames: `assets/[ext]/[name]-[hash].[ext]` // 资源文件添加时间戳
+        // 文件名中的 content hash 已随内容变化而变化，无需再拼接构建时间戳；
+        // 时间戳只会让每次构建的文件名都不同，导致 CDN 与浏览器缓存全部失效。
+        chunkFileNames: 'assets/js/[name]-[hash].js',
+        entryFileNames: 'assets/js/[name]-[hash].js',
+        assetFileNames: 'assets/[ext]/[name]-[hash].[ext]',
       },
     }
   }

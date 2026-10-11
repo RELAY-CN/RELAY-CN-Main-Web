@@ -28,3 +28,7 @@ dist-ssr
 .codex-run/
 test-results/
 AutoGitPush.dr
+
+# Python 缓存
+__pycache__/
+*.py[cod]

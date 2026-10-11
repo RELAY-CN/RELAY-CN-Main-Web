@@ -7,13 +7,8 @@
   --portal-paper: #f7fbff;
   --portal-surface: #fbfdff;
   --portal-line: rgba(16, 24, 40, 0.1);
-  --portal-line-dark: rgba(255, 255, 255, 0.16);
   --portal-blue: #0073b0;
   --portal-cyan: #0084cc;
-  --portal-gold: #b7791f;
-  --portal-dark: #101828;
-  --portal-glass: rgba(244, 248, 251, 0.64);
-  --portal-glass-strong: rgba(251, 253, 255, 0.82);
   --portal-radius: 8px;
   --portal-shadow: 0 22px 60px rgba(17, 19, 25, 0.12);
 }
@@ -43,6 +38,13 @@ a {
 
 a:hover {
   color: inherit;
+}
+
+/* 当前页面增加底线标记，避免只靠文字颜色辨识选中状态。 */
+#header-nav a[aria-current="page"],
+#header-nav button[aria-current="true"] {
+  background-color: rgba(0, 115, 176, 0.04);
+  box-shadow: inset 0 -2px 0 var(--portal-blue);
 }
 
 .skip-link {
@@ -166,13 +168,6 @@ a {
   opacity: 0.2;
 }
 
-.hero-grid-layer {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  opacity: 0;
-}
-
 .hero-signal-layer {
   position: absolute;
   inset: 0;
@@ -247,8 +242,7 @@ a {
 }
 
 .hero-copy h1,
-.portal-section h2,
-.final-cta h2 {
+.portal-section h2 {
   margin: 0;
   letter-spacing: 0;
   font-weight: 700;
@@ -677,33 +671,23 @@ button:focus-visible,
 
 .split-heading,
 .resource-layout,
-.network-layout,
-.partner-layout,
-.final-cta-layout {
+.network-layout {
   display: grid;
   grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
   gap: 48px;
 }
 
-.portal-section h2,
-.final-cta h2,
-.portal-contact h2 {
+.portal-section h2 {
   max-width: 680px;
   font-size: 38px;
   line-height: 1.12;
 }
 
-.portal-section p,
-.final-cta p,
-.portal-contact p {
+.portal-section p {
   margin: 0;
   color: var(--portal-muted);
   font-size: 16px;
   line-height: 1.85;
-}
-
-.portal-contact p {
-  color: var(--portal-muted);
 }
 
 .capability-grid {
@@ -742,16 +726,14 @@ button:focus-visible,
   transform: translateY(-3px);
 }
 
-.capability-card h3,
-.faq-item h3 {
+.capability-card h3 {
   margin: 22px 0 0;
   color: var(--portal-ink);
   font-size: 20px;
   font-weight: 800;
 }
 
-.capability-card p,
-.faq-item p {
+.capability-card p {
   margin-top: 16px;
 }
 
@@ -950,10 +932,6 @@ button:focus-visible,
   transform: translate(var(--map-node-label-x, 0), var(--map-node-label-y, 0));
 }
 
-.partner-layout {
-  align-items: start;
-}
-
 .provider-ticker {
   position: relative;
   overflow: hidden;
@@ -1025,45 +1003,6 @@ button:focus-visible,
   font-weight: 900;
 }
 
-.faq-list {
-  border-top: 1px solid var(--portal-line);
-}
-
-.faq-item {
-  padding: 24px 0;
-  border-bottom: 1px solid var(--portal-line);
-}
-
-.faq-item h3 {
-  margin-top: 0;
-  font-size: 20px;
-}
-
-.final-cta {
-  padding: 78px 0;
-  background: var(--portal-ink);
-  color: #fff;
-}
-
-.final-cta-layout {
-  align-items: center;
-}
-
-.network-info {
-  padding: 20px;
-  border: 1px solid var(--portal-line);
-  border-radius: var(--portal-radius);
-  background: rgba(244, 248, 251, 0.58);
-  backdrop-filter: blur(12px);
-}
-
-.about-stat-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 16px;
-  margin-top: 44px;
-}
-
 .about-principles {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   margin-top: 0;
@@ -1101,16 +1040,6 @@ button:focus-visible,
   background: transparent;
   box-shadow: none;
   backdrop-filter: none;
-}
-
-@keyframes gridShift {
-  from {
-    background-position: 0 0;
-  }
-
-  to {
-    background-position: 144px 72px;
-  }
 }
 
 @keyframes signalSweep {
@@ -1168,16 +1097,6 @@ button:focus-visible,
 
   to {
     translate: 0 -5px;
-  }
-}
-
-@keyframes beamPulse {
-  from {
-    opacity: 0.28;
-  }
-
-  to {
-    opacity: 0.9;
   }
 }
 
@@ -1255,9 +1174,7 @@ p:last-child {
   .split-heading,
   .subpage-hero-grid,
   .resource-layout,
-  .network-layout,
-  .partner-layout,
-  .final-cta-layout {
+  .network-layout {
     grid-template-columns: 1fr;
     gap: 34px;
   }
@@ -1326,8 +1243,7 @@ p:last-child {
     font-size: 44px;
   }
 
-  .subpage-metric-grid,
-  .about-stat-grid {
+  .subpage-metric-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
@@ -1376,11 +1292,6 @@ p:last-child {
 @media (max-width: 640px) {
   .page-container {
     width: min(100% - 28px, 1180px);
-  }
-
-  .hero-grid-layer {
-    opacity: 0.16;
-    background-size: 44px 44px;
   }
 
   .hero-signal-layer span {
@@ -1438,8 +1349,7 @@ p:last-child {
     font-size: 19px;
   }
 
-  .portal-section,
-  .portal-contact {
+  .portal-section {
     padding: 58px 0;
   }
 
@@ -1447,9 +1357,7 @@ p:last-child {
     padding: 54px 0 42px;
   }
 
-  .portal-section h2,
-  .final-cta h2,
-  .portal-contact h2 {
+  .portal-section h2 {
     font-size: 30px;
   }
 
@@ -1472,8 +1380,7 @@ p:last-child {
   }
 
   .capability-grid,
-  .subpage-metric-grid,
-  .about-stat-grid {
+  .subpage-metric-grid {
     grid-template-columns: 1fr;
   }
 
@@ -1518,13 +1425,6 @@ p:last-child {
 
   .map-node-label {
     display: none;
-  }
-
-  .contact-line {
-    grid-template-columns: 92px 1fr;
-    gap: 18px;
-    min-height: 50px;
-    padding-left: 14px;
   }
 
 }
