@@ -73,7 +73,7 @@ const externalLinkLabel = (name, desc) => {
     </section>
 
     <section class="border-b border-slate-900/10 bg-[var(--portal-paper)] pb-[40px] pt-0 md:pb-24">
-      <div class="page-container link-directory-heading border-t border-slate-900/10 pt-6 md:pt-9">
+      <div class="page-container border-t border-slate-900/10 pt-6 md:pt-9">
         <div class="grid gap-[16px] lg:grid-cols-[minmax(0,0.88fr)_minmax(0,1.12fr)] lg:items-end">
           <div>
             <p class="section-eyebrow">{{ t('links.directory') }}</p>
@@ -85,7 +85,7 @@ const externalLinkLabel = (name, desc) => {
         </div>
       </div>
 
-      <div class="page-container link-card-grid mt-[20px] grid gap-[12px] !border-0 !bg-transparent md:mt-10 md:grid-cols-2 md:gap-4 xl:grid-cols-3">
+      <div class="page-container mt-[20px] grid gap-[12px] !border-0 !bg-transparent md:mt-10 md:grid-cols-2 md:gap-4 xl:grid-cols-3">
         <a
           v-for="link in links"
           :key="link.name"

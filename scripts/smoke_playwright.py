@@ -218,6 +218,29 @@ async def audit_page(browser, path, name, viewport):
             await assert_min_target_size(page.locator("footer a, footer button"), "footer-touch-targets")
     if path in SUBPAGE_PANEL_LABELS_ZH:
         await assert_subpage_panel_label(page, SUBPAGE_PANEL_LABELS_ZH[path], name)
+    if path == "/About":
+        layout = await page.locator(".about-principles").evaluate(
+            """(node) => ({
+              grid: node.getBoundingClientRect().toJSON(),
+              cards: [...node.children].map((card) => card.getBoundingClientRect().toJSON()),
+            })"""
+        )
+        cards = layout["cards"]
+        assert len(cards) == 3, f"{name}: expected three principles: {layout}"
+        if viewport["width"] >= 992:
+            assert max(card["top"] for card in cards) - min(card["top"] for card in cards) < 1, (
+                f"{name}: desktop principles should share one row: {layout}"
+            )
+            assert max(card["width"] for card in cards) - min(card["width"] for card in cards) < 1, (
+                f"{name}: desktop principles should have equal widths: {layout}"
+            )
+            assert abs(cards[-1]["right"] - layout["grid"]["right"]) < 1, (
+                f"{name}: principles should fill the row without an empty column: {layout}"
+            )
+        else:
+            assert all(abs(card["width"] - layout["grid"]["width"]) < 1 for card in cards), (
+                f"{name}: mobile principles should use full-width rows: {layout}"
+            )
     await assert_footer_metadata(page, FOOTER_META_ZH, FOOTER_SERVICE_PORTAL_ZH, name)
     initial_metrics = await collect_page_metrics(page)
     await page.screenshot(path=str(OUT_DIR / f"{name}.png"), full_page=True)
@@ -277,6 +300,41 @@ async def audit_mobile_navigation(browser):
     }
 
 
+async def audit_navigation_in_place(browser, action):
+    page = await browser.new_page(viewport={"width": 390, "height": 900})
+    console_messages = []
+    failed_requests = []
+    attach_page_observers(page, console_messages, failed_requests)
+    path = "/Tos" if action == "current-submenu" else "/About"
+    await goto_app_page(page, path)
+    menu_button = page.locator('button[aria-controls="header-nav"]')
+    await menu_button.click()
+    if action == "language":
+        target = page.get_by_role("button", name="语言", exact=True)
+    else:
+        if action == "current-submenu":
+            await page.get_by_role("button", name="资源", exact=True).click()
+        target = page.locator(f'#header-nav a[href="{path}"]')
+    await target.focus()
+    await page.keyboard.press("Enter")
+    await page.locator("#header-nav").wait_for(state="hidden")
+    assert await menu_button.get_attribute("aria-expanded") == "false"
+    assert await menu_button.evaluate("(node) => document.activeElement === node"), (
+        f"nav-in-place-{action}: closing the menu should restore focus to its visible trigger"
+    )
+    if action == "language":
+        assert await page.locator("html").get_attribute("lang") == "en"
+    metrics = await collect_page_metrics(page)
+    await page.close()
+    return {
+        "name": f"nav-in-place-{action}",
+        "path": path,
+        "console": console_messages,
+        "failedRequests": failed_requests,
+        "metrics": metrics,
+    }
+
+
 async def audit_navigation_dismissal(browser):
     page = await browser.new_page(viewport={"width": 1440, "height": 1000})
     console_messages = []
@@ -326,7 +384,7 @@ async def audit_navigation_dismissal(browser):
     )
 
     await menu_button.click()
-    mobile_resources_button = mobile_page.get_by_role("button", name="资源")
+    mobile_resources_button = mobile_page.locator('button[aria-controls="header-nav-dropdown-0"]')
     await mobile_resources_button.click()
     mobile_child = mobile_page.locator('#header-nav a[href="/Tos"]')
     await mobile_child.focus()
@@ -335,6 +393,18 @@ async def audit_navigation_dismissal(browser):
     assert await menu_button.evaluate("(node) => document.activeElement === node"), (
         "nav-dismissal: Escape from an open mobile submenu should restore menu-button focus"
     )
+
+    # 历史导航不经过链接点击处理器，也必须收起主菜单和子菜单。
+    await menu_button.click()
+    await mobile_page.locator('#header-nav a[href="/About"]').click()
+    await wait_for_app_url(mobile_page, "/About")
+    await menu_button.click()
+    await mobile_resources_button.click()
+    await mobile_page.go_back()
+    await wait_for_app_url(mobile_page, "/")
+    assert await header_nav.is_hidden(), "nav-dismissal: browser back should hide the mobile menu"
+    assert await menu_button.get_attribute("aria-expanded") == "false"
+    assert await mobile_resources_button.get_attribute("aria-expanded") == "false"
 
     metrics = await collect_page_metrics(page)
     await page.screenshot(path=str(OUT_DIR / "navigation-dismissal-desktop.png"), full_page=True)
@@ -378,6 +448,13 @@ async def audit_desktop_dropdown_current(browser):
         item["ariaCurrent"] == "true" and "资源" in item["text"]
         for item in visible_current_items
     ), f"dropdown-current: active dropdown parent should be visible: {visible_current_items}"
+    await resources_button.click()
+    await page.locator('#header-nav a[href="/Tos"]').focus()
+    await page.keyboard.press("Enter")
+    assert await resources_button.get_attribute("aria-expanded") == "false"
+    assert await resources_button.evaluate("(node) => document.activeElement === node"), (
+        "dropdown-current: duplicate navigation should restore focus to the visible dropdown trigger"
+    )
     await page.close()
     return {
         "name": "desktop-dropdown-current",
@@ -990,9 +1067,8 @@ async def audit_english_accessibility_labels(browser):
     await page.locator('[aria-label="RELAY-CN basic information"]').wait_for(timeout=1_000)
     await page.locator('[aria-label="Operational capability summary"]').wait_for(timeout=1_000)
     await page.locator('[aria-label="Partners"]').wait_for(timeout=1_000)
-    english_motion_toggle = page.get_by_role("button", name="Pause scrolling", exact=True)
-    assert await english_motion_toggle.count() == 1, "english-a11y: expected one motion toggle"
-    assert await english_motion_toggle.get_attribute("aria-pressed") == "false"
+    # 切换语言后也应保留默认轮播行为。
+    await assert_provider_ticker_moves(page, "english-a11y")
     english_new_window_labels = await page.locator('a[target="_blank"]').evaluate_all(
         """(nodes) => nodes
           .map((node) => node.getAttribute("aria-label") || "")
@@ -1646,6 +1722,7 @@ async def run_browser_smoke():
                 ("/", "home-cta-639", {"width": 639, "height": 900}),
                 ("/", "home-cta-640", {"width": 640, "height": 900}),
                 ("/About", "about-desktop", {"width": 1440, "height": 1000}),
+                ("/About", "about-mobile", {"width": 390, "height": 900}),
                 ("/FriendlyLinks", "links-desktop", {"width": 1440, "height": 1000}),
                 ("/FriendlyLinks", "links-mobile", {"width": 390, "height": 900}),
                 ("/Tos", "tos-mobile", {"width": 390, "height": 900}),
@@ -1664,6 +1741,10 @@ async def run_browser_smoke():
             result = await audit_navigation_dismissal(browser)
             assert_page_result(result)
             results.append(result)
+            for action in ("language", "current-page", "current-submenu"):
+                result = await audit_navigation_in_place(browser, action)
+                assert_page_result(result)
+                results.append(result)
             result = await audit_reduced_motion_route_scroll(browser)
             assert_page_result(result)
             results.append(result)
