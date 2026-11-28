@@ -28,6 +28,16 @@ dist-ssr
 .codex-run/
 test-results/
 AutoGitPush.dr
+vite.config.*.timestamp-*.mjs
+
+# 本地工具与任务记录
+.codex/
+.codex-tasks/
+.grok/
+.claude/
+.superpowers/
+docs/superpowers/
+/TODO.csv
 
 # Python 缓存
 __pycache__/

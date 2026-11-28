@@ -1,5 +1,21 @@
-# Vue 3 + Vite
+# RELAY-CN
 
-This template should help get you started developing with Vue 3 in Vite. The template uses Vue 3 `<script setup>` SFCs, check out the [script setup docs](https://v3.vuejs.org/api/sfc-script-setup.html#sfc-script-setup) to learn more.
+RELAY-CN 官网，提供铁锈战争联机服务入口、合作资源和社区资助信息。使用 Vue 3、Vue Router、Tailwind CSS 和 Vite 开发，支持中英文切换。
 
-Learn more about IDE Support for Vue in the [Vue Docs Scaling up Guide](https://vuejs.org/guide/scaling-up/tooling.html#ide-support).
+## 本地开发
+
+```sh
+npm ci
+npm run dev
+```
+
+## 构建与预览
+
+```sh
+npm run build
+npm run preview
+```
+
+构建结果在 `dist/`，部署时将前端路由回退到 `index.html`。
+
+页面代码在 `src/view/`，中英文文案在 `src/i18n.js`，服务链接在 `src/data/serviceLinks.js`。
