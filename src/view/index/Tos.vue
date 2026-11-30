@@ -9,14 +9,14 @@ const { t } = useI18n();
   <main id="main-content" class="subpage" tabindex="-1">
     <section class="subpage-hero">
       <div class="page-container subpage-hero-grid">
-        <div>
+        <div v-reveal>
           <p class="section-eyebrow">{{ t('tos.eyebrow') }}</p>
           <h1>{{ t('tos.title') }}</h1>
           <p>
             {{ t('tos.desc') }}
           </p>
         </div>
-        <div class="subpage-panel" :aria-label="t('tos.panelLabel')">
+        <div class="subpage-panel" :aria-label="t('tos.panelLabel')" v-reveal="{ delay: 90 }">
           <span>{{ t('tos.panelLabel') }}</span>
           <strong>{{ t('tos.panelValue') }}</strong>
           <p>{{ t('tos.panelText') }}</p>
@@ -26,13 +26,13 @@ const { t } = useI18n();
 
     <section class="portal-section">
       <div class="page-container terms-layout">
-        <aside class="terms-summary">
+        <aside class="terms-summary" v-reveal>
           <p class="section-eyebrow">{{ t('tos.responsibility') }}</p>
           <h2>{{ t('tos.responsibilityTitle') }}</h2>
           <p>{{ t('tos.responsibilityDesc') }}</p>
         </aside>
 
-        <div class="terms-card">
+        <div class="terms-card" v-reveal="{ delay: 80 }">
           <article>
             <h3>{{ t('tos.userResponsibility') }}</h3>
             <h4>{{ t('tos.accountSecurity') }}</h4>
