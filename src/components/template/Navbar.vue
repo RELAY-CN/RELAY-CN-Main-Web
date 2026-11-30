@@ -9,14 +9,9 @@
   >
     <div class="page-container relative flex h-full items-center justify-between gap-3">
       <router-link class="inline-flex items-center text-[var(--portal-ink)]" to="/" @click="handleInternalNavigation('/')">
-        <span>
-          <strong :class="isCompact ? 'text-[14px]' : 'text-[16px]'">RELAY-CN</strong>
-          <small
-            :class="[
-              'mt-0.5 block text-[11px] leading-none text-[var(--portal-muted)]',
-              isCompact ? 'hidden' : 'block'
-            ]"
-          >
+        <span class="brand-lockup">
+          <strong class="brand-name" :class="{ 'brand-name--compact': isCompact }">RELAY-CN</strong>
+          <small class="brand-subtitle" :class="{ 'brand-subtitle--compact': isCompact }">
             {{ t('nav.brandSubtitle') }}
           </small>
         </span>
@@ -32,24 +27,24 @@
         @click="toggleMenu"
       >
         <span class="flex flex-col gap-1.5" aria-hidden="true">
-          <span class="block h-0.5 w-5 rounded-full bg-current"></span>
-          <span class="block h-0.5 w-5 rounded-full bg-current"></span>
-          <span class="block h-0.5 w-5 rounded-full bg-current"></span>
+          <span class="menu-bar block h-0.5 w-5 rounded-full bg-current"></span>
+          <span class="menu-bar block h-0.5 w-5 rounded-full bg-current"></span>
+          <span class="menu-bar block h-0.5 w-5 rounded-full bg-current"></span>
         </span>
       </button>
 
       <div
         id="header-nav"
         :class="[
-          isMenuOpen ? 'flex translate-y-0 opacity-100' : 'hidden lg:flex lg:translate-y-0 lg:opacity-100',
-          'absolute left-0 right-0 top-full !mt-3 flex-col gap-1 rounded-lg border !border-slate-900/10 bg-[rgba(244,248,251,0.96)] !p-3 shadow-[0_18px_44px_rgba(17,19,25,0.14)] backdrop-blur-[22px] backdrop-saturate-125 transition duration-200 lg:static lg:!mt-0 lg:flex-1 lg:flex-row lg:items-center lg:justify-end lg:!border-0 lg:bg-transparent lg:!p-0 lg:shadow-none lg:backdrop-blur-0'
+          isMenuOpen ? 'nav-panel nav-panel--open' : 'nav-panel',
+          'absolute left-0 right-0 top-full !mt-3 flex flex-col gap-1 rounded-lg border !border-slate-900/10 bg-[rgba(244,248,251,0.96)] !p-3 shadow-[0_18px_44px_rgba(17,19,25,0.14)] backdrop-blur-[22px] backdrop-saturate-125 lg:static lg:!mt-0 lg:flex-1 lg:flex-row lg:items-center lg:justify-end lg:!border-0 lg:bg-transparent lg:!p-0 lg:shadow-none lg:backdrop-blur-0'
         ]"
       >
         <ul class="m-0 flex list-none w-full flex-col gap-1 p-0 lg:w-auto lg:flex-row lg:items-center lg:justify-end lg:gap-1">
           <li v-for="value in navbarData" :key="value.label">
             <router-link
               :to="value.url"
-              class="block w-full min-h-11 rounded-lg px-3 py-2 text-[13px] font-semibold leading-5 text-[var(--portal-ink-soft)] transition hover:text-[var(--portal-blue)] lg:w-auto lg:min-h-0 lg:rounded-none lg:px-[11px] lg:py-1"
+              class="nav-link block w-full min-h-11 rounded-lg px-3 py-2 text-[13px] font-semibold leading-5 text-[var(--portal-ink-soft)] transition hover:text-[var(--portal-blue)] lg:w-auto lg:min-h-0 lg:rounded-none lg:px-[11px] lg:py-1"
               active-class="!text-[var(--portal-blue)]"
               exact-active-class="!text-[var(--portal-blue)]"
               @click="handleInternalNavigation(value.url)"
@@ -60,7 +55,7 @@
           <li v-for="value in externalLinks" :key="value.label">
             <a
               :href="value.url"
-              class="block w-full min-h-11 rounded-lg px-3 py-2 text-[13px] font-semibold leading-5 text-[var(--portal-ink-soft)] transition hover:text-[var(--portal-blue)] lg:w-auto lg:min-h-0 lg:rounded-none lg:px-[11px] lg:py-1"
+              class="nav-link block w-full min-h-11 rounded-lg px-3 py-2 text-[13px] font-semibold leading-5 text-[var(--portal-ink-soft)] transition hover:text-[var(--portal-blue)] lg:w-auto lg:min-h-0 lg:rounded-none lg:px-[11px] lg:py-1"
               target="_blank"
               rel="noopener noreferrer"
               :aria-label="externalLinkLabel(value.label)"
@@ -84,12 +79,12 @@
               @click="toggleDropdown(index)"
             >
               <span>{{ t(value.label) }}</span>
-              <span class="ml-2 text-[10px] leading-none transition-transform" :class="openDropdown === index ? 'rotate-180' : ''" aria-hidden="true">▾</span>
+              <span class="nav-caret ml-2 text-[10px] leading-none" aria-hidden="true">▾</span>
             </button>
             <ul
               :id="`header-nav-dropdown-${index}`"
               v-show="openDropdown === index"
-              class="m-0 mt-1 flex list-none flex-col gap-1 rounded-lg border border-slate-900/10 bg-white/95 p-1 shadow-[0_18px_44px_rgba(17,19,25,0.14)] lg:absolute lg:left-0 lg:top-full lg:mt-2 lg:min-w-44"
+              class="nav-dropdown m-0 mt-1 flex list-none flex-col gap-1 rounded-lg border border-slate-900/10 bg-white/95 p-1 shadow-[0_18px_44px_rgba(17,19,25,0.14)] lg:absolute lg:left-0 lg:top-full lg:mt-2 lg:min-w-44"
             >
               <li v-for="valueC in value.children" :key="valueC.label">
                 <router-link

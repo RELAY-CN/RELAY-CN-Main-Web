@@ -33,6 +33,7 @@ const messages = {
       language: '语言',
     },
     footer: {
+      language: '切换语言',
       desc: '围绕 Rusted Warfare 联机、服务器和社区资源，提供长期维护的服务入口与基础设施支持。',
       products: '运营产品',
       relayCn: 'RELAY-CN',
@@ -45,7 +46,6 @@ const messages = {
       contact: '联系我们',
       qq: '腾讯 QQ：1346535085',
       version: '版本 2026.05',
-      servicePortal: '服务入口',
       copyright: '© 2026 NebulaPause.Group / RELAY-CN.Team All rights reserved.',
     },
     home: {
@@ -111,6 +111,7 @@ const messages = {
       nodeShaoxing: '绍兴',
       nodeGuangzhou: '广州',
       nodeHongKong: 'Hong Kong',
+      globeFallback: '当前浏览器无法渲染画布，已显示静态地图',
     },
     about: {
       metaDescription: '了解 RELAY-CN 的维护团队、节点部署、服务范围与面向 Rusted Warfare 社区的长期运营目标。',
@@ -249,6 +250,7 @@ const messages = {
       language: 'Language',
     },
     footer: {
+      language: 'Change language',
       desc: 'A maintained service and infrastructure portal for Rusted Warfare multiplayer, servers, community resources, and public projects.',
       products: 'Products',
       relayCn: 'RELAY-CN',
@@ -261,7 +263,6 @@ const messages = {
       contact: 'Contact',
       qq: 'Tencent QQ: 1346535085',
       version: 'VER. 2026.05',
-      servicePortal: 'Service Portal',
       copyright: '© 2026 NebulaPause.Group / RELAY-CN.Team All rights reserved.',
     },
     home: {
@@ -327,6 +328,7 @@ const messages = {
       nodeShaoxing: 'Shaoxing',
       nodeGuangzhou: 'Guangzhou',
       nodeHongKong: 'Hong Kong',
+      globeFallback: 'This browser cannot render the canvas, showing a static map',
     },
     about: {
       metaDescription: 'Learn about RELAY-CN maintainers, node coverage, service scope, and long-term operations for the Rusted Warfare community.',
