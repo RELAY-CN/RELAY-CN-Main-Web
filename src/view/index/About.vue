@@ -31,14 +31,14 @@ const principles = computed(() => [
   <main id="main-content" class="subpage" tabindex="-1">
     <section class="subpage-hero">
       <div class="page-container subpage-hero-grid">
-        <div>
+        <div v-reveal>
           <p class="section-eyebrow">{{ t('about.eyebrow') }}</p>
           <h1>{{ t('about.title') }}</h1>
           <p>
             {{ t('about.desc') }}
           </p>
         </div>
-        <div class="subpage-panel" :aria-label="t('about.panelLabel')">
+        <div class="subpage-panel" :aria-label="t('about.panelLabel')" v-reveal="{ delay: 90 }">
           <span>{{ t('about.panelLabel') }}</span>
           <strong>{{ t('about.panelValue') }}</strong>
           <p>{{ t('about.panelText') }}</p>
@@ -48,7 +48,7 @@ const principles = computed(() => [
 
     <section class="subpage-metrics" :aria-label="t('about.metricsSummary')">
       <div class="page-container subpage-metric-grid">
-        <div v-for="stat in stats" :key="stat.label">
+        <div v-for="(stat, index) in stats" :key="stat.label" v-reveal="{ delay: index * 80 }">
           <span>{{ stat.value }}</span>
           <p>{{ stat.label }}</p>
         </div>
@@ -56,7 +56,7 @@ const principles = computed(() => [
     </section>
 
     <section class="portal-section">
-      <div class="page-container split-heading">
+      <div class="page-container split-heading" v-reveal>
         <div>
           <p class="section-eyebrow">{{ t('about.mission') }}</p>
           <h2>{{ t('about.missionTitle') }}</h2>
@@ -69,7 +69,12 @@ const principles = computed(() => [
 
     <section class="portal-section portal-section-muted">
       <div class="page-container capability-grid about-principles">
-        <article class="capability-card" v-for="item in principles" :key="item.title">
+        <article
+          class="capability-card"
+          v-for="(item, index) in principles"
+          :key="item.title"
+          v-reveal="{ delay: index * 80 }"
+        >
           <h3>{{ item.title }}</h3>
           <p>{{ item.text }}</p>
         </article>
