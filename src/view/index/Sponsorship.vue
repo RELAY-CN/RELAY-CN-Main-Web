@@ -9,14 +9,14 @@ const { t } = useI18n();
   <main id="main-content" class="subpage" tabindex="-1">
     <section class="subpage-hero">
       <div class="page-container subpage-hero-grid">
-        <div>
+        <div v-reveal>
           <p class="section-eyebrow">{{ t('sponsorship.eyebrow') }}</p>
           <h1>{{ t('sponsorship.title') }}</h1>
           <p>
             {{ t('sponsorship.desc') }}
           </p>
         </div>
-        <div class="subpage-panel" :aria-label="t('sponsorship.panelLabel')">
+        <div class="subpage-panel" :aria-label="t('sponsorship.panelLabel')" v-reveal="{ delay: 90 }">
           <span>{{ t('sponsorship.panelLabel') }}</span>
           <strong>{{ t('sponsorship.panelValue') }}</strong>
           <p>{{ t('sponsorship.panelText') }}</p>
@@ -26,13 +26,13 @@ const { t } = useI18n();
 
     <section class="portal-section">
       <div class="page-container terms-layout">
-        <aside class="terms-summary">
+        <aside class="terms-summary" v-reveal>
           <p class="section-eyebrow">{{ t('sponsorship.commitment') }}</p>
           <h2>{{ t('sponsorship.commitmentTitle') }}</h2>
           <p>{{ t('sponsorship.commitmentDesc') }}</p>
         </aside>
 
-        <div class="terms-card">
+        <div class="terms-card" v-reveal="{ delay: 80 }">
           <article>
             <h3>{{ t('sponsorship.coverageTitle') }}</h3>
             <p>{{ t('sponsorship.coverageText1') }}</p>
