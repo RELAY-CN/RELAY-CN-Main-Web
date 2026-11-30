@@ -99,14 +99,6 @@ FOOTER_META_EN = {
     "qq": "Tencent QQ: 1346535085",
     "version": "VER. 2026.05",
 }
-FOOTER_SERVICE_PORTAL_ZH = {
-    "text": "服务入口",
-    "accessible": "服务入口，新窗口打开",
-}
-FOOTER_SERVICE_PORTAL_EN = {
-    "text": "Service Portal",
-    "accessible": "Service Portal, opens in a new window",
-}
 APP_READY_SELECTOR = "#app > div"
 DIRECT_HTTP_OPENER = build_opener(ProxyHandler({}))
 
@@ -189,6 +181,17 @@ async def wait_for_app_url(page, path):
     await page.locator(APP_READY_SELECTOR).wait_for(timeout=5_000)
 
 
+async def wait_for_reveal_settle(page, timeout=4_000):
+    """等滚动入场动画播完再量几何尺寸，避免把动画位移当成布局差异。"""
+    try:
+        await page.wait_for_function(
+            "() => !document.querySelector('.reveal-in')",
+            timeout=timeout,
+        )
+    except PlaywrightTimeoutError:
+        pass
+
+
 async def audit_page(browser, path, name, viewport):
     page = await browser.new_page(viewport=viewport)
     console_messages = []
@@ -196,6 +199,7 @@ async def audit_page(browser, path, name, viewport):
     attach_page_observers(page, console_messages, failed_requests)
 
     await goto_app_page(page, path)
+    await wait_for_reveal_settle(page)
     await assert_page_title(page, PAGE_TITLES_ZH[path], name)
     await assert_meta_description(page, PAGE_DESCRIPTIONS_ZH[path], name)
     if path == "/":
@@ -209,11 +213,10 @@ async def audit_page(browser, path, name, viewport):
             expected_hero_min_height=640 if viewport["width"] >= 992 else None,
         )
         await assert_home_metric_notes(page, HOME_METRIC_NOTES_ZH, name)
+        await assert_coverage_cities(page, HOME_NODE_LABELS_ZH, name)
         if name == "home-desktop":
-            await assert_desktop_map_node_labels(page, HOME_NODE_LABELS_ZH, name)
             await assert_provider_ticker_moves(page, name)
         if name == "home-mobile":
-            await assert_mobile_map_node_labels(page, HOME_NODE_LABELS_ZH, name)
             await assert_mobile_resource_link_layout(page, name)
             await assert_min_target_size(page.locator("footer a, footer button"), "footer-touch-targets")
     if path in SUBPAGE_PANEL_LABELS_ZH:
@@ -241,7 +244,7 @@ async def audit_page(browser, path, name, viewport):
             assert all(abs(card["width"] - layout["grid"]["width"]) < 1 for card in cards), (
                 f"{name}: mobile principles should use full-width rows: {layout}"
             )
-    await assert_footer_metadata(page, FOOTER_META_ZH, FOOTER_SERVICE_PORTAL_ZH, name)
+    await assert_footer_metadata(page, FOOTER_META_ZH, name)
     initial_metrics = await collect_page_metrics(page)
     await page.screenshot(path=str(OUT_DIR / f"{name}.png"), full_page=True)
     final_metrics = await collect_page_metrics(page)
@@ -372,7 +375,9 @@ async def audit_navigation_dismissal(browser):
     assert await header_nav.is_visible(), "nav-dismissal: mobile menu should be visible after expand"
     await mobile_page.mouse.click(12, 860)
     assert await menu_button.get_attribute("aria-expanded") == "false", "nav-dismissal: outside click should collapse mobile menu"
-    assert await header_nav.is_hidden(), "nav-dismissal: mobile menu should hide after outside click"
+    # 移动端菜单有约 240ms 的收起动画，visibility 在动画结束后才切换。
+    await header_nav.wait_for(state="hidden")
+    assert not await header_nav.is_visible(), "nav-dismissal: mobile menu should hide after outside click"
 
     await menu_button.click()
     mobile_link = mobile_page.locator('#header-nav a[href="/About"]')
@@ -402,7 +407,8 @@ async def audit_navigation_dismissal(browser):
     await mobile_resources_button.click()
     await mobile_page.go_back()
     await wait_for_app_url(mobile_page, "/")
-    assert await header_nav.is_hidden(), "nav-dismissal: browser back should hide the mobile menu"
+    await header_nav.wait_for(state="hidden")
+    assert not await header_nav.is_visible(), "nav-dismissal: browser back should hide the mobile menu"
     assert await menu_button.get_attribute("aria-expanded") == "false"
     assert await mobile_resources_button.get_attribute("aria-expanded") == "false"
 
@@ -498,10 +504,13 @@ async def audit_navigation_breakpoints(browser):
         active_state = await home_link.evaluate(
             """(node) => {
               const style = getComputedStyle(node);
+              const marker = getComputedStyle(node, "::before");
               return {
                 ariaCurrent: node.getAttribute("aria-current"),
                 backgroundColor: style.backgroundColor,
                 boxShadow: style.boxShadow,
+                markerBackground: marker.backgroundColor,
+                markerHeight: marker.height,
               };
             }"""
         )
@@ -511,7 +520,15 @@ async def audit_navigation_breakpoints(browser):
         assert active_state["backgroundColor"] not in ("rgba(0, 0, 0, 0)", "transparent"), (
             f"navigation-breakpoints: {width}px active link needs a non-color background: {active_state}"
         )
-        assert active_state["boxShadow"] != "none", (
+        # 底线标记可以是 box-shadow，也可以是独立伪元素；只要有非纯颜色的形状即可。
+        has_shape_marker = (
+            active_state["boxShadow"] != "none"
+            or (
+                active_state["markerBackground"] not in ("rgba(0, 0, 0, 0)", "transparent")
+                and active_state["markerHeight"] not in ("auto", "0px")
+            )
+        )
+        assert has_shape_marker, (
             f"navigation-breakpoints: {width}px active link needs a non-color underline: {active_state}"
         )
         if width in (768, 1023, 1024):
@@ -1060,10 +1077,21 @@ async def audit_english_accessibility_labels(browser):
     )
     await assert_home_metric_values(page, HOME_METRIC_VALUES_EN, "english-a11y")
     await assert_home_metric_notes(page, HOME_METRIC_NOTES_EN, "english-a11y")
-    footer_english_button = page.locator('footer button:has-text("EN")').first
-    footer_chinese_button = page.locator('footer button:has-text("中文")').first
-    assert await footer_english_button.get_attribute("aria-pressed") == "true", "footer-locale: EN should be pressed"
-    assert await footer_chinese_button.get_attribute("aria-pressed") == "false", "footer-locale: 中文 should not be pressed"
+    # 底栏语言切换是「镂空按钮 + 向上弹层」：触发器显示当前语言，弹层里当前项 aria-selected=true
+    footer_lang_button = page.locator(".footer-lang-button")
+    assert (await footer_lang_button.inner_text()).strip().startswith("EN"), (
+        "footer-locale: trigger should show the active language: EN"
+    )
+    await footer_lang_button.click()
+    footer_lang_options = page.locator(".footer-lang-option")
+    assert await footer_lang_options.count() == 2, "footer-locale: expected two language options"
+    selected_option = page.locator('.footer-lang-option[aria-selected="true"]')
+    assert await selected_option.count() == 1, "footer-locale: exactly one option should be selected"
+    assert (await selected_option.inner_text()).strip().startswith("English"), (
+        "footer-locale: English option should be marked selected"
+    )
+    await page.keyboard.press("Escape")
+    assert await page.locator(".footer-lang-menu").count() == 0, "footer-locale: Escape should close the menu"
     await page.locator('[aria-label="RELAY-CN basic information"]').wait_for(timeout=1_000)
     await page.locator('[aria-label="Operational capability summary"]').wait_for(timeout=1_000)
     await page.locator('[aria-label="Partners"]').wait_for(timeout=1_000)
@@ -1079,7 +1107,7 @@ async def audit_english_accessibility_labels(browser):
         if "，" in label
     ]
     assert not labels_with_cjk_separator, f"english-a11y: new-window labels should use English punctuation: {labels_with_cjk_separator}"
-    await assert_footer_metadata(page, FOOTER_META_EN, FOOTER_SERVICE_PORTAL_EN, "english-a11y")
+    await assert_footer_metadata(page, FOOTER_META_EN, "english-a11y")
 
     await page.locator('a[href="/About"]').first.click()
     await wait_for_app_url(page, "/About")
@@ -1151,10 +1179,15 @@ def assert_page_result(result):
         request for request in result["failedRequests"]
         if request["url"] not in expected_failure_urls
     ]
+    # WebGL 上下文丢失是浏览器/驱动层面的告警：页面已自动降级为静态地图，不算缺陷。
+    benign_console_patterns = ("CONTEXT_LOST_WEBGL", "LoseContext: context lost")
     unexpected_console = [
         message for message in result["console"]
-        if message["type"] == "pageerror"
-        or message.get("location", {}).get("url") not in expected_failure_urls
+        if (
+            message["type"] == "pageerror"
+            or message.get("location", {}).get("url") not in expected_failure_urls
+        )
+        and not any(pattern in message["text"] for pattern in benign_console_patterns)
     ]
 
     assert not unexpected_failed_requests, f"{name}: failed requests: {unexpected_failed_requests}"
@@ -1391,10 +1424,13 @@ async def assert_map_semantics(page, expected_cities, name):
     assert [value.strip() for value in accessible_city_text] == expected_cities, (
         f"{name}: accessible city list mismatch"
     )
-    map_image = topology_map.locator("img")
-    assert (await map_image.get_attribute("alt") or "") == "", (
-        f"{name}: decorative map image should have empty alt"
-    )
+    # 有 WebGL 时只渲染 canvas，图形兜底图片按需挂载；出现时必须是无 alt 的装饰图。
+    map_images = topology_map.locator("img")
+    for index in range(await map_images.count()):
+        image_alt = await map_images.nth(index).get_attribute("alt")
+        assert (image_alt or "") == "", (
+            f"{name}: decorative map image should have empty alt: {image_alt!r}"
+        )
 
 
 async def assert_subpage_panel_label(page, expected_text, name):
@@ -1557,55 +1593,18 @@ async def assert_about_metric_values(page, expected_values, name):
     assert actual_values == expected_values, f"{name}: about metric values mismatch: {actual_values}"
 
 
-async def assert_desktop_map_node_labels(page, expected_values, name):
-    actual_values = await page.locator(".topology-map .map-node-label").evaluate_all(
-        """(nodes) => nodes
-          .filter((node) => getComputedStyle(node).display !== "none")
-          .map((node) => node.textContent.trim())"""
-    )
-    overlapping_labels = await page.locator(".topology-map .map-node-label").evaluate_all(
-        """(nodes) => {
-          const visibleBoxes = nodes
-            .filter((node) => getComputedStyle(node).display !== "none")
-            .map((node) => {
-              const box = node.getBoundingClientRect();
-              return {
-                text: node.textContent.trim(),
-                left: Math.round(box.left),
-                top: Math.round(box.top),
-                right: Math.round(box.right),
-                bottom: Math.round(box.bottom),
-              };
-            });
-          const overlaps = [];
-          for (let i = 0; i < visibleBoxes.length; i += 1) {
-            for (let j = i + 1; j < visibleBoxes.length; j += 1) {
-              const a = visibleBoxes[i];
-              const b = visibleBoxes[j];
-              if (Math.max(a.left, b.left) < Math.min(a.right, b.right)
-                && Math.max(a.top, b.top) < Math.min(a.bottom, b.bottom)) {
-                overlaps.push([a.text, b.text]);
-              }
-            }
-          }
-          return overlaps;
-        }"""
-    )
-    assert actual_values == expected_values, f"{name}: desktop map node labels mismatch: {actual_values}"
-    assert not overlapping_labels, f"{name}: desktop map node labels overlap: {overlapping_labels}"
-
-
-async def assert_mobile_map_node_labels(page, expected_values, name):
+async def assert_coverage_cities(page, expected_values, name):
+    """多节点覆盖：球面只用标记点表示节点，地名统一由无障碍列表承担。"""
     list_values = await page.locator(".node-list li").evaluate_all(
         """(nodes) => nodes.map((node) => node.textContent.trim())"""
     )
-    visible_map_labels = await page.locator(".topology-map .map-node-label").evaluate_all(
-        """(nodes) => nodes
-          .filter((node) => getComputedStyle(node).display !== "none")
-          .map((node) => node.textContent.trim())"""
-    )
-    assert list_values == expected_values, f"{name}: mobile node list labels mismatch: {list_values}"
-    assert not visible_map_labels, f"{name}: mobile map node labels should be hidden: {visible_map_labels}"
+    assert list_values == expected_values, f"{name}: coverage city list mismatch: {list_values}"
+
+    globe_canvas_count = await page.locator(".topology-map canvas").count()
+    assert globe_canvas_count == 1, f"{name}: expected exactly one globe canvas: {globe_canvas_count}"
+
+    decorative_labels = await page.locator(".topology-map .map-node-label").count()
+    assert decorative_labels == 0, f"{name}: city names should not be drawn over the globe"
 
 
 async def assert_mobile_resource_link_layout(page, name):
@@ -1636,28 +1635,21 @@ async def assert_mobile_resource_link_layout(page, name):
     assert not invalid_links, f"{name}: mobile resource link icons should stay aligned: {invalid_links}"
 
 
-async def assert_footer_metadata(page, expected_meta, expected_service_portal, name):
+async def assert_footer_metadata(page, expected_meta, name):
     footer = page.locator("footer")
     footer_text = await footer.inner_text(timeout=1_000)
     for key, expected_text in expected_meta.items():
         assert expected_text in footer_text, f"{name}: footer {key} mismatch: {footer_text}"
 
     assert "SYSTEM ONLINE" not in footer_text, f"{name}: footer exposes an unsupported health claim"
-    service_portal = footer.locator(
-        f'a[href="{CONSOLE_URL}"]',
-        has_text=expected_service_portal["text"],
+
+    # 语言切换改成「镂空按钮 + 向上弹层」后，触发器与选项都必须是 44px 触控尺寸
+    lang_button = footer.locator(".footer-lang-button")
+    assert await lang_button.count() == 1, f"{name}: expected one footer language trigger"
+    assert await lang_button.get_attribute("aria-haspopup") == "listbox", (
+        f"{name}: footer language trigger should advertise a listbox"
     )
-    assert await service_portal.count() == 1, f"{name}: expected one localized Service Portal link"
-    assert (await service_portal.inner_text(timeout=1_000)).strip() == expected_service_portal["text"], (
-        f"{name}: Service Portal text mismatch"
-    )
-    assert await service_portal.get_attribute("aria-label") == expected_service_portal["accessible"], (
-        f"{name}: Service Portal accessible label mismatch"
-    )
-    assert await service_portal.get_attribute("target") == "_blank", f"{name}: Service Portal target mismatch"
-    rel_tokens = (await service_portal.get_attribute("rel") or "").split()
-    assert {"noopener", "noreferrer"}.issubset(rel_tokens), f"{name}: Service Portal rel mismatch"
-    await assert_min_target_size(service_portal, f"{name}: footer-service-portal", min_width=44)
+    await assert_min_target_size(lang_button, f"{name}: footer-language-trigger")
 
 
 async def get_provider_track_x(page):

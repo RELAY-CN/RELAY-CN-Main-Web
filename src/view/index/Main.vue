@@ -1,6 +1,7 @@
 <script setup>
 import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import Footer from "../../components/template/Footer.vue";
+import GlobeCoverage from "../../components/GlobeCoverage.vue";
 import IconSymbol from "../../components/IconSymbol.vue";
 import { serviceLinks } from '../../data/serviceLinks';
 import { useI18n } from '../../i18n';
@@ -75,23 +76,14 @@ const externalLinkLabel = (title, desc) => {
   return `${title}${separator}${desc.replace(/[。.!！?？]+$/, '')}${separator}${t('common.newWindowLabel')}`;
 };
 
+// 球面标记只需要经纬度；地名交给节点列表展示，避免在球面上挤成一团。
 const nodePositions = [
-  { key: 'chengdu', cityKey: 'home.nodeChengdu', style: { left: '74%', top: '52%' } },
-  { key: 'beijing', cityKey: 'home.nodeBeijing', style: { left: '76%', top: '44%' } },
-  { key: 'zhenjiang', cityKey: 'home.nodeZhenjiang', style: { left: '78%', top: '50%' } },
-  {
-    key: 'shaoxing',
-    cityKey: 'home.nodeShaoxing',
-    style: { left: '79%', top: '53%' },
-    labelStyle: { '--map-node-label-x': '28px' },
-  },
-  { key: 'guangzhou', cityKey: 'home.nodeGuangzhou', style: { left: '76%', top: '58%' } },
-  {
-    key: 'hong-kong',
-    cityKey: 'home.nodeHongKong',
-    style: { left: '77%', top: '61%' },
-    labelStyle: { '--map-node-label-x': '28px' },
-  },
+  { key: 'chengdu', cityKey: 'home.nodeChengdu', lat: 30.5728, lng: 104.0668 },
+  { key: 'beijing', cityKey: 'home.nodeBeijing', lat: 39.9042, lng: 116.4074 },
+  { key: 'zhenjiang', cityKey: 'home.nodeZhenjiang', lat: 32.1878, lng: 119.4250 },
+  { key: 'shaoxing', cityKey: 'home.nodeShaoxing', lat: 30.0023, lng: 120.5810 },
+  { key: 'guangzhou', cityKey: 'home.nodeGuangzhou', lat: 23.1291, lng: 113.2644 },
+  { key: 'hong-kong', cityKey: 'home.nodeHongKong', lat: 22.3193, lng: 114.1694 },
 ];
 
 const nodes = computed(() => nodePositions.map((node) => ({
@@ -222,13 +214,18 @@ onBeforeUnmount(() => {
 
     <section class="metrics-section" :aria-label="t('home.performanceSummary')">
       <div class="page-container metrics-layout">
-        <div class="metrics-intro">
+        <div class="metrics-intro" v-reveal>
           <p class="section-eyebrow">— 02 / {{ t('home.performance') }}</p>
           <h2>{{ t('home.performanceTitle') }}</h2>
           <p>{{ t('home.performanceDesc') }}</p>
         </div>
         <div class="metrics-grid">
-          <div class="metric-item" v-for="metric in metrics" :key="metric.label">
+          <div
+            class="metric-item"
+            v-for="(metric, index) in metrics"
+            :key="metric.label"
+            v-reveal="{ delay: index * 90 }"
+          >
             <small>{{ metric.label }}</small>
             <div class="metric-value" :aria-label="`${metric.major}${metric.suffix}${metric.unit}`">
               <div class="metric-number">
@@ -244,7 +241,10 @@ onBeforeUnmount(() => {
     </section>
 
     <section class="overflow-hidden bg-[var(--portal-paper)] pt-16 text-[var(--portal-ink)] md:pt-20">
-      <div class="provider-heading page-container mb-16 flex max-w-[860px] flex-col items-center text-center md:mb-20">
+      <div
+        class="provider-heading page-container mb-16 flex max-w-[860px] flex-col items-center text-center md:mb-20"
+        v-reveal
+      >
         <p class="section-eyebrow">— 03 / {{ t('home.partnersEyebrow') }}</p>
         <h2>{{ t('home.partnersTitle') }}</h2>
         <p class="mx-auto mb-0 mt-[7px] max-w-[740px] text-xs leading-[1.62] text-[var(--portal-muted)]">
@@ -280,7 +280,7 @@ onBeforeUnmount(() => {
     </section>
 
     <section class="portal-section">
-      <div class="page-container split-heading">
+      <div class="page-container split-heading" v-reveal>
         <div>
           <p class="section-eyebrow">{{ t('home.serviceEyebrow') }}</p>
           <h2>{{ t('home.serviceTitle') }}</h2>
@@ -288,7 +288,12 @@ onBeforeUnmount(() => {
       </div>
 
       <div class="page-container capability-grid">
-        <article class="capability-card" v-for="item in capabilities" :key="item.title">
+        <article
+          class="capability-card"
+          v-for="(item, index) in capabilities"
+          :key="item.title"
+          v-reveal="{ delay: index * 80 }"
+        >
           <IconSymbol class="capability-icon" :name="item.icon" size="30" />
           <h3>{{ item.title }}</h3>
           <p>{{ item.text }}</p>
@@ -298,7 +303,7 @@ onBeforeUnmount(() => {
 
     <section class="portal-section portal-section-muted">
       <div class="page-container resource-layout">
-        <div class="resource-copy">
+        <div class="resource-copy" v-reveal>
           <p class="section-eyebrow">{{ t('home.serviceEntry') }}</p>
           <h2>{{ t('home.serviceEntryTitle') }}</h2>
           <p>
@@ -306,7 +311,16 @@ onBeforeUnmount(() => {
           </p>
         </div>
         <div class="resource-list">
-          <a class="resource-link" v-for="link in resourceLinks" :key="link.title" :href="link.url" target="_blank" rel="noopener noreferrer" :aria-label="externalLinkLabel(link.title, link.desc)">
+          <a
+            class="resource-link"
+            v-for="(link, index) in resourceLinks"
+            :key="link.title"
+            :href="link.url"
+            target="_blank"
+            rel="noopener noreferrer"
+            :aria-label="externalLinkLabel(link.title, link.desc)"
+            v-reveal="{ delay: index * 70 }"
+          >
             <IconSymbol class="resource-icon" :name="link.icon" size="28" />
             <span>
               <strong>{{ link.title }}</strong>
@@ -320,7 +334,7 @@ onBeforeUnmount(() => {
 
     <section class="portal-section">
       <div class="page-container network-layout">
-        <div>
+        <div v-reveal>
           <p class="section-eyebrow">{{ t('home.network') }}</p>
           <h2>{{ t('home.networkTitle') }}</h2>
           <p>
@@ -330,12 +344,8 @@ onBeforeUnmount(() => {
             <li v-for="node in nodes" :key="node.key">{{ node.city }}</li>
           </ul>
         </div>
-        <div class="topology-map" aria-hidden="true">
-          <img alt="" src="../../assets/image/world-map.svg" loading="lazy" decoding="async" fetchpriority="low">
-          <span class="map-node" v-for="node in nodes" :key="`${node.key}-pin`" :style="node.style">
-            <span class="map-node-dot" aria-hidden="true"></span>
-            <span class="map-node-label" :style="node.labelStyle">{{ node.city }}</span>
-          </span>
+        <div class="topology-map" aria-hidden="true" v-reveal="{ delay: 90 }">
+          <GlobeCoverage :markers="nodes" />
         </div>
       </div>
     </section>
