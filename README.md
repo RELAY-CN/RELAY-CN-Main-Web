@@ -2,6 +2,10 @@
 
 RELAY-CN 官网，介绍维护团队与公开项目，提供铁锈战争联机服务入口和合作资源。使用 Vue 3、Vue Router、Tailwind CSS 和 Vite 开发，支持中英文切换。
 
+![官网公开项目页面的桌面浏览器实拍](docs/images/projects-desktop.png)
+
+[移动端画面](docs/images/projects-mobile.png) · [页面与部署说明](docs/site.md)
+
 ## 本地开发
 
 ```sh
