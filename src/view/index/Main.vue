@@ -67,7 +67,7 @@ const capabilities = computed(() => [
 
 const resourceLinks = computed(() => [
   { title: t('home.docs'), desc: t('home.docsDesc'), url: serviceLinks.docs, icon: 'book' },
-  { title: t('home.projects'), desc: t('home.projectsDesc'), url: serviceLinks.github, icon: 'github' },
+  { title: t('home.projects'), desc: t('home.projectsDesc'), to: '/Projects', icon: 'github' },
   { title: t('home.maps'), desc: t('home.mapsDesc'), url: serviceLinks.maps, icon: 'map' },
 ]);
 
@@ -205,7 +205,13 @@ onBeforeUnmount(() => {
           <div class="hero-foundation" :aria-label="t('home.foundationSummary')">
             <div class="hero-foundation-item" v-for="item in foundationStats" :key="item.label">
               <span>{{ item.label }}</span>
-              <strong :class="{ 'foundation-team-value': item.isTeam }">{{ item.value }}</strong>
+              <strong v-if="item.isTeam" class="foundation-team-value">
+                <router-link class="team-entry" to="/About">
+                  {{ item.value }}
+                  <IconSymbol name="arrowRight" size="16" />
+                </router-link>
+              </strong>
+              <strong v-else>{{ item.value }}</strong>
             </div>
           </div>
         </div>
@@ -311,14 +317,15 @@ onBeforeUnmount(() => {
           </p>
         </div>
         <div class="resource-list">
-          <a
+          <component
+            :is="link.to ? 'router-link' : 'a'"
             class="resource-link"
             v-for="(link, index) in resourceLinks"
             :key="link.title"
-            :href="link.url"
-            target="_blank"
-            rel="noopener noreferrer"
-            :aria-label="externalLinkLabel(link.title, link.desc)"
+            v-bind="link.to ? { to: link.to } : {
+              href: link.url, target: '_blank', rel: 'noopener noreferrer',
+              'aria-label': externalLinkLabel(link.title, link.desc),
+            }"
             v-reveal="{ delay: index * 70 }"
           >
             <IconSymbol class="resource-icon" :name="link.icon" size="28" />
@@ -326,8 +333,8 @@ onBeforeUnmount(() => {
               <strong>{{ link.title }}</strong>
               <small>{{ link.desc }}</small>
             </span>
-            <IconSymbol class="resource-open-icon" name="open" size="22" />
-          </a>
+            <IconSymbol class="resource-open-icon" :name="link.to ? 'arrowRight' : 'open'" size="22" />
+          </component>
         </div>
       </div>
     </section>
@@ -354,3 +361,17 @@ onBeforeUnmount(() => {
 
   <Footer></Footer>
 </template>
+
+<style scoped>
+.team-entry {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 8px;
+}
+
+.team-entry svg,
+.team-entry:hover {
+  color: var(--portal-blue);
+}
+</style>

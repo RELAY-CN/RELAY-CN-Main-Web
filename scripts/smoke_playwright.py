@@ -174,6 +174,11 @@ def attach_page_observers(page, console_messages, failed_requests):
 async def goto_app_page(page, path):
     await page.goto(f"{BASE_URL}{path}", wait_until="load", timeout=30_000)
     await page.locator(APP_READY_SELECTOR).wait_for(timeout=5_000)
+    if path == "/":
+        # 快速切页或关闭上下文会取消尚在传输的标识；先解码，资源损坏仍会报错。
+        await page.locator(".provider-ticker img").evaluate_all(
+            "images => Promise.all(images.map(image => { image.loading = 'eager'; return image.decode(); }))"
+        )
 
 
 async def wait_for_app_url(page, path):
@@ -822,8 +827,9 @@ async def audit_route_chunk_failure(browser):
         await alert.wait_for(timeout=1_000)
     except PlaywrightTimeoutError as exc:
         raise AssertionError("route-chunk-failure: localized recovery alert was not shown") from exc
-    assert len(expected_failure_urls) == 1, (
-        f"route-chunk-failure: expected one intercepted About chunk: {expected_failure_urls}"
+    # modulepreload 与动态 import 可能分别请求同一块，完整请求次数仍由 Counter 校验。
+    assert len(set(expected_failure_urls)) == 1, (
+        f"route-chunk-failure: expected one unique intercepted About chunk: {expected_failure_urls}"
     )
     assert page.url == f"{BASE_URL}/", (
         f"route-chunk-failure: failed navigation should preserve the last successful URL: {page.url}"

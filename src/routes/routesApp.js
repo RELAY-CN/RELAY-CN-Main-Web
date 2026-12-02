@@ -12,6 +12,11 @@ export default [
         component: () => import('../view/index/About.vue')
     },
     {
+        path: '/Projects',
+        name: 'Index-Projects',
+        component: () => import('../view/index/Projects.vue')
+    },
+    {
         path: '/FriendlyLinks',
         name: 'Index-FriendlyLinks',
         component: () => import('../view/index/FriendlyLinks.vue')
@@ -20,10 +25,5 @@ export default [
         path: '/Tos',
         name: 'Index-Tos',
         component: () => import('../view/index/Tos.vue')
-    },
-    {
-        path: '/Sponsorship',
-        name: 'Index-Sponsorship',
-        component: () => import('../view/index/Sponsorship.vue')
     }
 ]

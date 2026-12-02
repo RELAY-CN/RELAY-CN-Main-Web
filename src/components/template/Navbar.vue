@@ -158,13 +158,12 @@ const { locale, t, toggleLocale } = useI18n();
 const navbarData = [
   { url: '/', label: 'nav.home' },
   { url: '/About', label: 'nav.about' },
+  { url: '/Projects', label: 'nav.projects' },
   { url: '/FriendlyLinks', label: 'nav.links' },
-  { url: '/Sponsorship', label: 'nav.sponsorship' },
 ];
 
 const externalLinks = [
   { url: serviceLinks.maps, label: 'nav.maps' },
-  { url: serviceLinks.github, label: 'nav.projects' },
 ];
 
 const navbarDatas = [
@@ -268,3 +267,310 @@ onBeforeUnmount(() => {
   document.removeEventListener('pointerdown', handleDocumentPointerDown);
 });
 </script>
+
+<style>
+/* 当前页面/当前分组增加底线标记，避免只靠文字颜色辨识选中状态。
+   标记用独立的伪元素而不是 inset box-shadow：阴影会贴着圆角向内勾起，
+   在移动端整行和下拉子项上看起来像断掉的描边。 */
+#header-nav a[aria-current="page"],
+#header-nav button[aria-current="true"] {
+  position: relative;
+  background-color: rgba(0, 115, 176, 0.04);
+}
+
+/* 一级项的底线标记；下拉子项已用浅色底 + 蓝色文字区分，不再叠加底线。 */
+#header-nav > ul > li > a[aria-current="page"]::before,
+#header-nav > ul > li > button[aria-current="true"]::before {
+  content: "";
+  position: absolute;
+  right: 12px;
+  bottom: 0;
+  left: 12px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--portal-blue);
+}
+
+@media (min-width: 1024px) {
+  /* 桌面端一级项没有圆角，底线铺满整项宽度，作为导航条的一部分。 */
+  #header-nav > ul > li > a[aria-current="page"]::before,
+  #header-nav > ul > li > button[aria-current="true"]::before {
+    right: 0;
+    left: 0;
+  }
+}
+
+/* 移动端折叠面板：收起时用 visibility 延迟切换，保证动画结束后不进入 Tab 序列。 */
+.nav-panel {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(-8px);
+  transition:
+    opacity 0.2s ease,
+    transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s linear 0.24s;
+}
+
+.nav-panel--open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: none;
+  transition:
+    opacity 0.22s ease,
+    transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s linear 0s;
+}
+
+/* 桌面端导航常驻，不参与折叠动画。 */
+@media (min-width: 1024px) {
+  .nav-panel {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: none;
+    transition: none;
+  }
+}
+
+/* 品牌锁定：滚动到紧凑态时标题缩小、副标题收起，全部走过渡而不是瞬间切换。 */
+.brand-lockup {
+  display: block;
+}
+
+.brand-name {
+  display: block;
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: 0.01em;
+  transition:
+    font-size 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    letter-spacing 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.brand-name--compact {
+  font-size: 14px;
+  letter-spacing: 0.03em;
+}
+
+.brand-subtitle {
+  display: block;
+  max-height: 14px;
+  margin-top: 3px;
+  overflow: hidden;
+  font-size: 11px;
+  line-height: 1;
+  color: var(--portal-muted);
+  opacity: 1;
+  transform: translateY(0);
+  transition:
+    max-height 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    margin-top 0.24s ease,
+    opacity 0.16s ease,
+    transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.brand-subtitle--compact {
+  max-height: 0;
+  margin-top: 0;
+  opacity: 0;
+  transform: translateY(-4px);
+}
+
+/* 汉堡按钮的边框：<button> 的 UA 默认边框是 outset，配上 1px 宽度会渲染成
+   上浅下深的"立体"描边，和页面其它细线不一致；这里显式改成实线。 */
+button[aria-controls="header-nav"] {
+  border-style: solid;
+}
+
+/* 触摸设备没有真正的悬停，点过之后 :hover 会一直挂着，
+   让按钮看起来仍停留在高亮态；这里只保留按压反馈。 */
+@media (hover: none) {
+  button[aria-controls="header-nav"]:hover {
+    border-color: rgba(15, 23, 42, 0.1);
+    color: var(--portal-ink);
+  }
+
+  button[aria-controls="header-nav"]:active {
+    border-color: rgba(0, 115, 176, 0.35);
+    background-color: rgba(0, 115, 176, 0.06);
+    color: var(--portal-blue);
+  }
+}
+
+/* 汉堡按钮：三条横线收起成叉，中间一条淡出缩短。 */
+.menu-bar {
+  transform-origin: center;
+  transition:
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.16s ease;
+}
+
+button[aria-controls="header-nav"][aria-expanded="true"] .menu-bar:nth-child(1) {
+  transform: translateY(8px) rotate(45deg);
+}
+
+button[aria-controls="header-nav"][aria-expanded="true"] .menu-bar:nth-child(2) {
+  opacity: 0;
+  transform: scaleX(0.2);
+}
+
+button[aria-controls="header-nav"][aria-expanded="true"] .menu-bar:nth-child(3) {
+  transform: translateY(-8px) rotate(-45deg);
+}
+
+button[aria-controls="header-nav"][aria-expanded="true"] {
+  border-color: rgba(0, 115, 176, 0.35);
+  background-color: rgba(0, 115, 176, 0.06);
+  color: var(--portal-blue);
+}
+
+@keyframes navItemIn {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* 展开时逐项滑入，形成自上而下的引导；移动端才需要（桌面端导航常驻）。 */
+@media (max-width: 1023.98px) {
+  /* 100% 跟随顶栏实际高度，横屏或展开子菜单时，末尾选项仍可滚动到达。 */
+  .nav-panel {
+    max-height: calc(100dvh - 100% - 1.5rem);
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+  }
+
+  .nav-panel--open > ul > li {
+    animation: navItemIn 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .nav-panel--open > ul > li:nth-child(1) {
+    animation-delay: 0.02s;
+  }
+
+  .nav-panel--open > ul > li:nth-child(2) {
+    animation-delay: 0.05s;
+  }
+
+  .nav-panel--open > ul > li:nth-child(3) {
+    animation-delay: 0.08s;
+  }
+
+  .nav-panel--open > ul > li:nth-child(4) {
+    animation-delay: 0.11s;
+  }
+
+  .nav-panel--open > ul > li:nth-child(5) {
+    animation-delay: 0.14s;
+  }
+
+  .nav-panel--open > ul > li:nth-child(6) {
+    animation-delay: 0.17s;
+  }
+
+  .nav-panel--open > ul > li:nth-child(7) {
+    animation-delay: 0.2s;
+  }
+
+  .nav-panel--open > ul > li:nth-child(n + 8) {
+    animation-delay: 0.22s;
+  }
+}
+
+@keyframes navDropdownIn {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* 下拉面板每次展开重新播放；v-show 由 display 切换触发动画重播。 */
+.nav-dropdown {
+  animation: navDropdownIn 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.nav-dropdown > li {
+  animation: navItemIn 0.22s ease both;
+}
+
+.nav-dropdown > li:nth-child(2) {
+  animation-delay: 0.03s;
+}
+
+.nav-dropdown > li:nth-child(3) {
+  animation-delay: 0.06s;
+}
+
+.nav-dropdown > li:nth-child(n + 4) {
+  animation-delay: 0.08s;
+}
+
+/* 下拉箭头翻转：本项目只引入 Tailwind utilities，缺少 preflight 的 --tw-* 默认值，
+   rotate-180 会被判为无效值，因此这里用独立规则实现翻转。 */
+.nav-caret {
+  display: inline-block;
+  transform-origin: center;
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+button[aria-controls^="header-nav-dropdown"][aria-expanded="true"] .nav-caret {
+  transform: rotate(180deg);
+}
+
+/* 桌面端导航项的悬停底线：从中间展开，与激活态的实线区分开。 */
+@media (min-width: 1024px) {
+  .nav-link {
+    position: relative;
+  }
+
+  .nav-link::after {
+    content: "";
+    position: absolute;
+    left: 11px;
+    right: 11px;
+    bottom: 0;
+    height: 2px;
+    border-radius: 999px;
+    background: var(--portal-cyan);
+    opacity: 0;
+    transform: scaleX(0);
+    transform-origin: center;
+    transition:
+      transform 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.2s ease;
+  }
+
+  .nav-link:hover::after,
+  .nav-link:focus-visible::after {
+    opacity: 0.45;
+    transform: scaleX(1);
+  }
+
+  /* 选中项已有实线标记，悬停线不再叠加。 */
+  .nav-link[aria-current="page"]::after {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* 折叠面板的 visibility 延迟需归零，否则关闭后仍有约 240ms 可被读屏/焦点命中 */
+  .nav-panel,
+  .nav-panel--open,
+  .menu-bar {
+    transition: none !important;
+  }
+}
+</style>
