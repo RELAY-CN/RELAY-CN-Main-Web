@@ -6,6 +6,7 @@
       'navbar-shell fixed inset-x-0 top-0 z-[1030] border-b border-slate-900/10 bg-[rgba(244,248,251,0.9)] shadow-[0_10px_28px_rgba(17,19,25,0.05)] backdrop-blur-[22px] backdrop-saturate-125 transition-[height,background,box-shadow] duration-200'
     ]"
     @keydown.esc.stop="handleEscape"
+    @focusout="handleFocusOut"
   >
     <div class="page-container relative flex h-full items-center justify-between gap-3">
       <router-link class="inline-flex items-center text-[var(--portal-ink)]" to="/" @click="handleInternalNavigation('/')">
@@ -34,7 +35,9 @@
       </button>
 
       <div
+        ref="navPanel"
         id="header-nav"
+        :inert="isMobile && !isMenuOpen"
         :class="[
           isMenuOpen ? 'nav-panel nav-panel--open' : 'nav-panel',
           'absolute left-0 right-0 top-full !mt-3 flex flex-col gap-1 rounded-lg border !border-slate-900/10 bg-[rgba(244,248,251,0.96)] !p-3 shadow-[0_18px_44px_rgba(17,19,25,0.14)] backdrop-blur-[22px] backdrop-saturate-125 lg:static lg:!mt-0 lg:flex-1 lg:flex-row lg:items-center lg:justify-end lg:!border-0 lg:bg-transparent lg:!p-0 lg:shadow-none lg:backdrop-blur-0'
@@ -151,6 +154,9 @@ const isMenuOpen = ref(false);
 const openDropdown = ref(null);
 const navbarElement = ref(null);
 const menuButton = ref(null);
+const navPanel = ref(null);
+const mobileQuery = window.matchMedia('(max-width: 1023.98px)');
+const isMobile = ref(mobileQuery.matches);
 const dropdownButtons = ref([]);
 const route = useRoute();
 const { locale, t, toggleLocale } = useI18n();
@@ -191,6 +197,9 @@ const updateNavbarCompact = () => {
 const toggleMenu = () => {
   isMenuOpen.value = !isMenuOpen.value;
   openDropdown.value = null;
+  if (isMenuOpen.value) {
+    navPanel.value.scrollTop = 0;
+  }
 };
 
 const closeMenu = ({ restoreFocus = false } = {}) => {
@@ -215,6 +224,31 @@ const closeMenu = ({ restoreFocus = false } = {}) => {
 };
 
 const handleEscape = () => closeMenu({ restoreFocus: true });
+
+const handleFocusOut = (event) => {
+  if (!navbarElement.value?.contains(event.relatedTarget)) {
+    closeMenu();
+  }
+};
+
+const handleBreakpointChange = () => {
+  isMobile.value = mobileQuery.matches;
+  const activeElement = document.activeElement;
+  let focusTarget = null;
+  // 断点两侧都会隐藏控件：手机隐藏导航，桌面隐藏汉堡和已展开的子菜单。
+  if (isMobile.value && navPanel.value?.contains(activeElement)) {
+    focusTarget = menuButton.value;
+  } else if (!isMobile.value && activeElement === menuButton.value) {
+    focusTarget = navPanel.value?.querySelector('.nav-link');
+  } else if (!isMobile.value && navPanel.value?.contains(activeElement)
+    && activeElement.closest('.nav-dropdown')) {
+    focusTarget = dropdownButtons.value[openDropdown.value];
+  }
+  closeMenu();
+  if (focusTarget) {
+    nextTick(() => focusTarget.focus());
+  }
+};
 
 const scrollToPageTop = () => {
   const reduceMotion = typeof window.matchMedia === 'function'
@@ -260,11 +294,13 @@ onMounted(() => {
   updateNavbarCompact();
   window.addEventListener('scroll', updateNavbarCompact, { passive: true });
   document.addEventListener('pointerdown', handleDocumentPointerDown);
+  mobileQuery.addEventListener('change', handleBreakpointChange);
 });
 
 onBeforeUnmount(() => {
   window.removeEventListener('scroll', updateNavbarCompact);
   document.removeEventListener('pointerdown', handleDocumentPointerDown);
+  mobileQuery.removeEventListener('change', handleBreakpointChange);
 });
 </script>
 

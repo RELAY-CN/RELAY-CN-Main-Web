@@ -1403,6 +1403,13 @@ p:last-child {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .reveal-pending,
+  .reveal-in {
+    opacity: 1;
+    transform: none;
+    will-change: auto;
+  }
+
   html {
     scroll-behavior: auto;
   }

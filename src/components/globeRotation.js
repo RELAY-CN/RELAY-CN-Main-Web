@@ -38,6 +38,11 @@ const normalizeDelta = (deltaMs) => {
 export const stepRotation = ({ phi, velocity, isDragging, autoRotate, reduceMotion, inView }, deltaMs) => {
   const delta = normalizeDelta(deltaMs);
 
+  // 减少动态和离屏状态同时停止自转与松手惯性，直接拖动仍由 applyDrag 响应。
+  if (reduceMotion || !inView) {
+    return { phi, velocity: 0 };
+  }
+
   if (isDragging) {
     return { phi, velocity };
   }
@@ -49,7 +54,7 @@ export const stepRotation = ({ phi, velocity, isDragging, autoRotate, reduceMoti
     };
   }
 
-  if (autoRotate && inView && !reduceMotion) {
+  if (autoRotate) {
     return { phi: phi + ROTATION_STEP * (delta / 16.7), velocity: 0 };
   }
 

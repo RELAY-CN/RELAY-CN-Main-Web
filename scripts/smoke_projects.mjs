@@ -107,6 +107,12 @@ try {
           await page.waitForFunction(node => getComputedStyle(node).opacity === '1', await item.elementHandle());
         }
         await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+        await page.waitForFunction(() => {
+          const subtitle = document.querySelector('.brand-subtitle');
+          return !subtitle.classList.contains('brand-subtitle--compact')
+            && getComputedStyle(subtitle).opacity === '1'
+            && getComputedStyle(subtitle).maxHeight === '14px';
+        });
         await page.screenshot({ path: resolve(output, `projects-${viewport.width}.png`), fullPage: true });
       }
       await navigate(page, '/');

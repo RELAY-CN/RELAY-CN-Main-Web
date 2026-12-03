@@ -946,8 +946,6 @@ async def audit_reduced_motion(browser):
     await page.goto(BASE_URL, wait_until="domcontentloaded", timeout=30_000)
     await page.locator(".typing-text").wait_for(timeout=5_000)
 
-    early_line = (await page.locator(".typing-text").inner_text(timeout=1_000)).strip()
-    assert early_line != HERO_LINE_ZH or len(early_line) > 0, "reduced-motion: typing-text missing"
     await page.wait_for_function(
         "(expected) => document.querySelector('.typing-text')?.textContent.trim() === expected",
         arg=HERO_LINE_ZH,

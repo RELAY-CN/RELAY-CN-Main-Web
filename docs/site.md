@@ -12,4 +12,4 @@
 
 部署 `npm run build` 生成的 `dist/`。Vue Router 使用浏览器 history，服务器需要将前端路由回退至 `index.html`；静态资源仍按原路径提供。部署后检查直接打开 `/Projects`、刷新子页面和未知路径的 404 页面。
 
-`scripts/smoke_playwright.py` 覆盖全站布局和导航；`scripts/smoke_projects.mjs` 检查七个视口的两种语言、项目链接、菜单可达性与语言持久化。测试在独立本地 Vite 预览上运行，不调用部署接口。
+`scripts/smoke_playwright.py` 覆盖全站布局和导航。`scripts/smoke_projects.mjs` 检查七个视口的两种语言、项目链接、菜单可达性与语言持久化。`scripts/smoke_motion.mjs` 检查打字布局、键盘焦点和地球动画的暂停、拖动与切页清理。测试使用独立本地预览。

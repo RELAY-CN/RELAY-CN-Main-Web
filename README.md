@@ -32,8 +32,9 @@ npm run preview
 npm run build
 python scripts/smoke_playwright.py
 node scripts/smoke_projects.mjs
+node scripts/smoke_motion.mjs
 ```
 
-前者检查全站布局、导航、语言和路由恢复，后者检查公开项目、团队入口、双语切换、七种屏幕尺寸及已移除页面的 404。两者启动独立本地预览，结果写入 `.codex-run/`。
+Python 脚本检查全站布局、导航、语言和路由恢复。项目检查覆盖公开项目、团队入口、双语切换、七种屏幕尺寸及已移除页面的 404，截图前等待顶栏动画结束。动态检查覆盖打字期间的布局、键盘焦点、地球离屏暂停、拖动及切页清理。脚本各自启动独立本地预览；前两项结果写入 `.codex-run/`，动态检查直接输出验证结果。
 
 项目检查默认加载 Node 的 `playwright` 包。也可将 `PLAYWRIGHT_MODULE` 指向现有 Python Playwright 环境的 `playwright/driver/package/index.mjs`，复用其 JS 驱动；浏览器路径可通过 `PLAYWRIGHT_BROWSERS_PATH` 指定。

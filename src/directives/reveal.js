@@ -12,12 +12,16 @@ const ANIMATION_MS = 620;
 const VIEWPORT_RATIO = 0.92;
 
 let observer = null;
+const activeElements = new Map();
+const motionQuery = typeof window !== 'undefined'
+  ? window.matchMedia('(prefers-reduced-motion: reduce)')
+  : null;
 
-const prefersReducedMotion = () => (
-  typeof window !== 'undefined'
-  && typeof window.matchMedia === 'function'
-  && window.matchMedia('(prefers-reduced-motion: reduce)').matches
-);
+const handleMotionChange = () => {
+  if (motionQuery.matches) {
+    [...activeElements.keys()].forEach(finish);
+  }
+};
 
 const normalizeDelay = (value) => {
   const raw = value && typeof value === 'object' ? value.delay : value;
@@ -26,6 +30,17 @@ const normalizeDelay = (value) => {
 };
 
 const finish = (element) => {
+  const state = activeElements.get(element);
+  if (state) {
+    window.clearTimeout(state.timer);
+    element.removeEventListener('focusin', state.onFocus);
+    element.removeEventListener('animationend', state.onEnd);
+    observer?.unobserve(element);
+    activeElements.delete(element);
+    if (!activeElements.size) {
+      motionQuery?.removeEventListener('change', handleMotionChange);
+    }
+  }
   element.classList.remove(PENDING_CLASS, PLAYING_CLASS);
   element.style.removeProperty('--reveal-delay');
   element.removeAttribute('data-reveal-delay');
@@ -43,13 +58,10 @@ const play = (element) => {
   element.classList.remove(PENDING_CLASS);
   element.classList.add(PLAYING_CLASS);
 
-  element.addEventListener('animationend', (event) => {
-    if (event.animationName === 'revealRise') {
-      finish(element);
-    }
-  }, { once: true });
   // 兜底：动画被取消或元素被移出视口时，也要回到静态状态。
-  window.setTimeout(() => finish(element), delay + ANIMATION_MS + 120);
+  activeElements.get(element).timer = window.setTimeout(
+    () => finish(element), delay + ANIMATION_MS + 120,
+  );
 };
 
 const getObserver = () => {
@@ -80,7 +92,7 @@ const isInInitialViewport = (element) => {
 
 export default {
   mounted(element, binding) {
-    if (prefersReducedMotion()) {
+    if (motionQuery?.matches) {
       return;
     }
 
@@ -88,6 +100,23 @@ export default {
     if (!io) {
       return;
     }
+
+    // 键盘滚动到链接时同步显示，焦点轮廓不必等待入场动画。
+    const state = {
+      timer: null,
+      onFocus: () => finish(element),
+      onEnd: (event) => {
+        if (event.target === element && event.animationName === 'revealRise') {
+          finish(element);
+        }
+      },
+    };
+    if (!activeElements.size) {
+      motionQuery?.addEventListener('change', handleMotionChange);
+    }
+    activeElements.set(element, state);
+    element.addEventListener('focusin', state.onFocus);
+    element.addEventListener('animationend', state.onEnd);
 
     const delay = normalizeDelay(binding.value);
     if (delay) {
@@ -106,6 +135,6 @@ export default {
   },
 
   unmounted(element) {
-    observer?.unobserve(element);
+    finish(element);
   },
 };
