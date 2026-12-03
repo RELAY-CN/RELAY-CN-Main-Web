@@ -88,7 +88,7 @@ HOME_METRIC_NOTES_EN = [
     "From community listing and room discovery requests",
     "Across lobbies and room session records",
 ]
-HOME_NODE_LABELS_ZH = ["成都", "北京", "镇江", "绍兴", "广州", "Hong Kong"]
+HOME_NODE_LABELS_ZH = ["成都", "北京", "镇江", "绍兴", "广州", "香港"]
 HOME_NODE_LABELS_EN = ["Chengdu", "Beijing", "Zhenjiang", "Shaoxing", "Guangzhou", "Hong Kong"]
 ABOUT_METRIC_VALUES_EN = ["2021", "8+", "200M+"]
 FOOTER_META_ZH = {
@@ -851,12 +851,12 @@ async def audit_route_chunk_failure(browser):
     assert (await navigation_info.value) == page.main_frame
     await page.wait_for_load_state("load")
     await page.locator(APP_READY_SELECTOR).wait_for(timeout=5_000)
-    await page.wait_for_url(f"{BASE_URL}/")
+    await page.wait_for_url(f"{BASE_URL}/About")
     assert await alert.count() == 0, "route-chunk-failure: recovery alert remained after reload"
     assert await page.get_by_role("progressbar").count() == 0, (
         "route-chunk-failure: progressbar remained after reload"
     )
-    await assert_home_heading_name(page, HOME_HEADING_ZH, "route-chunk-failure-recovery")
+    assert await page.locator("h1").inner_text() == "关于 RELAY-CN 团队", "route-chunk-failure: retry lost its target"
     recovered_url = page.url
 
     await context.close()

@@ -72,7 +72,7 @@ let phi = 1.83; // 约 105°E，正对东亚
 let theta = 0.5; // 约 29°N
 let velocity = 0; // 弧度/毫秒
 let autoRotate = true;
-let isDragging = false;
+let activePointerId = null;
 let lastPointerX = 0;
 let lastPointerY = 0;
 let lastPointerTime = 0;
@@ -209,7 +209,7 @@ const tick = (time) => {
   const next = stepRotation({
     phi,
     velocity,
-    isDragging,
+    isDragging: activePointerId !== null,
     autoRotate,
     reduceMotion: motionQuery.matches,
     inView,
@@ -224,7 +224,7 @@ const tick = (time) => {
 
 // 离屏或静止时停止预约帧；拖动、尺寸和动态偏好变化时只按需重画。
 const updateRendering = () => {
-  const moving = !isDragging && !motionQuery.matches
+  const moving = activePointerId === null && !motionQuery.matches
     && (autoRotate || Math.abs(velocity) > INERTIA_STOP);
   if (!ctx || !projection || !inView || document.hidden || (!redrawNeeded && !moving)) {
     window.cancelAnimationFrame(rafId);
@@ -308,14 +308,14 @@ const scheduleAutoRotate = () => {
 };
 
 const handlePointerDown = (event) => {
-  if (isFallback.value || !canvas.value) {
+  if (isFallback.value || !canvas.value || activePointerId !== null) {
     return;
   }
   if (event.pointerType === 'mouse' && event.button !== 0) {
     return;
   }
 
-  isDragging = true;
+  activePointerId = event.pointerId;
   autoRotate = false;
   velocity = 0;
   window.clearTimeout(resumeTimer);
@@ -328,7 +328,7 @@ const handlePointerDown = (event) => {
 };
 
 const handlePointerMove = (event) => {
-  if (!isDragging) {
+  if (event.pointerId !== activePointerId) {
     return;
   }
 
@@ -348,18 +348,29 @@ const handlePointerMove = (event) => {
   requestRender();
 };
 
-const endDrag = () => {
-  if (!isDragging) {
+const endDrag = (cancelled = false) => {
+  if (activePointerId === null) {
     return;
   }
 
-  isDragging = false;
+  const pointerId = activePointerId;
+  activePointerId = null;
+  if (canvas.value?.hasPointerCapture(pointerId)) {
+    canvas.value.releasePointerCapture(pointerId);
+  }
   canvas.value?.classList.remove('is-dragging');
-  if (motionQuery.matches || performance.now() - lastPointerTime > 120) {
+  if (cancelled || motionQuery.matches || performance.now() - lastPointerTime > 120) {
     velocity = 0;
   }
   scheduleAutoRotate();
   updateRendering();
+};
+
+const handlePointerEnd = (event) => {
+  // 只有发起拖动的指针可以结束手势；系统取消或捕获丢失时不保留甩动惯性。
+  if (event.pointerId === activePointerId) {
+    endDrag(event.type !== 'pointerup');
+  }
 };
 
 const handleResize = () => {
@@ -391,7 +402,7 @@ const handleMotionChange = () => {
 
 const handleVisibilityChange = () => {
   if (document.hidden) {
-    endDrag();
+    endDrag(true);
     velocity = 0;
   }
   updateRendering();
@@ -409,9 +420,10 @@ onMounted(() => {
   watchDensity();
 
   canvas.value?.addEventListener('pointerdown', handlePointerDown);
+  canvas.value?.addEventListener('lostpointercapture', handlePointerEnd);
   window.addEventListener('pointermove', handlePointerMove);
-  window.addEventListener('pointerup', endDrag);
-  window.addEventListener('pointercancel', endDrag);
+  window.addEventListener('pointerup', handlePointerEnd);
+  window.addEventListener('pointercancel', handlePointerEnd);
 
   if (debugVisible.value) {
     debugTimer = window.setInterval(() => {
@@ -441,6 +453,7 @@ onMounted(() => {
 });
 
 onBeforeUnmount(() => {
+  endDrag(true);
   window.cancelAnimationFrame(rafId);
   window.cancelAnimationFrame(startupFrame);
   window.clearInterval(debugTimer);
@@ -453,9 +466,10 @@ onBeforeUnmount(() => {
   densityQuery?.removeEventListener('change', handleDensityChange);
   document.removeEventListener('visibilitychange', handleVisibilityChange);
   canvas.value?.removeEventListener('pointerdown', handlePointerDown);
+  canvas.value?.removeEventListener('lostpointercapture', handlePointerEnd);
   window.removeEventListener('pointermove', handlePointerMove);
-  window.removeEventListener('pointerup', endDrag);
-  window.removeEventListener('pointercancel', endDrag);
+  window.removeEventListener('pointerup', handlePointerEnd);
+  window.removeEventListener('pointercancel', handlePointerEnd);
   ctx = null;
   projection = null;
   path = null;
