@@ -29,7 +29,8 @@ import { isRouteLoading, routeLoadError } from '../routes/guard/progress';
 
 const route = useRoute();
 const { t } = useI18n();
-const reloadPage = () => window.location.reload();
+// 整页重试原目标，同时清除浏览器缓存的失败 import；URL 包含 query、hash 和部署 base。
+const reloadPage = () => window.location.assign(routeLoadError.value);
 
 const showNavbar = computed(() => (
   route.name !== undefined && String(route.name).startsWith('Index')

@@ -145,7 +145,7 @@
 
 <script setup>
 import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
-import { useRoute } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
 import { serviceLinks } from '../../data/serviceLinks';
 import { useI18n } from '../../i18n';
 
@@ -159,6 +159,7 @@ const mobileQuery = window.matchMedia('(max-width: 1023.98px)');
 const isMobile = ref(mobileQuery.matches);
 const dropdownButtons = ref([]);
 const route = useRoute();
+const router = useRouter();
 const { locale, t, toggleLocale } = useI18n();
 
 const navbarData = [
@@ -184,9 +185,9 @@ const navbarDatas = [
   },
 ];
 
-const isDropdownRouteActive = (menu) => (
-  menu.children.some((child) => child.url === route.path)
-);
+// 由 Router 统一识别页面，兼容大小写和尾斜杠等价路径。
+const isCurrentRoute = (targetPath) => router.resolve(targetPath).name === route.name;
+const isDropdownRouteActive = (menu) => menu.children.some((child) => isCurrentRoute(child.url));
 
 const externalLinkLabel = (labelKey) => `${t(labelKey)}${t('common.labelSeparator')}${t('common.newWindowLabel')}`;
 
@@ -257,7 +258,7 @@ const scrollToPageTop = () => {
 };
 
 const handleInternalNavigation = (targetPath) => {
-  const isCurrentPage = route.path === targetPath;
+  const isCurrentPage = isCurrentRoute(targetPath) && !route.hash && !Object.keys(route.query).length;
   // 重复导航不会触发成功跳转的焦点转移，需在菜单隐藏后返回可见的触发按钮。
   closeMenu({ restoreFocus: isCurrentPage });
 

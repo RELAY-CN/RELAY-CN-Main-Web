@@ -256,6 +256,58 @@ try {
   await globePage.close();
   checks++;
 
+  // CDP 发送真实多点触控，观察像素与捕获状态，不用合成 pointer 事件代替浏览器手势。
+  const touchContext = await browser.newContext({ viewport: { width: 1440, height: 1000 }, hasTouch: true });
+  const touchPage = await touchContext.newPage();
+  const touchErrors = [];
+  touchPage.on('pageerror', error => touchErrors.push(error.message));
+  await ready(touchPage);
+  const touchGlobe = touchPage.locator('.globe-canvas');
+  await touchGlobe.scrollIntoViewIfNeeded();
+  await touchGlobe.evaluate(node => {
+    window.touchEvents = [];
+    for (const type of ['pointerdown', 'pointerup', 'pointercancel', 'lostpointercapture']) {
+      node.addEventListener(type, event => window.touchEvents.push([type, event.pointerId]));
+    }
+    node.addEventListener('pointerdown', event => { window.lastTouchPointer = event.pointerId; });
+  });
+  const touchBox = await touchGlobe.boundingBox();
+  const first = { id: 0, x: touchBox.x + touchBox.width / 2 - 40, y: touchBox.y + touchBox.height / 2 };
+  const second = { id: 1, x: first.x + 60, y: first.y };
+  const touchCdp = await touchContext.newCDPSession(touchPage);
+  const touch = (type, touchPoints) => touchCdp.send('Input.dispatchTouchEvent', { type, touchPoints });
+  await touch('touchStart', [first]);
+  await touchPage.waitForTimeout(100);
+  const initialTouchImage = await touchGlobe.evaluate(node => node.toDataURL());
+  await touch('touchStart', [first, second]);
+  await touch('touchMove', [first, { ...second, x: second.x + 32 }]);
+  await touchPage.waitForTimeout(150);
+  assert.equal(await touchGlobe.evaluate(node => node.toDataURL()), initialTouchImage, 'Second finger moved the globe');
+  await touch('touchEnd', [{ ...second, x: second.x + 32 }]);
+  assert(await touchGlobe.evaluate(node => node.classList.contains('is-dragging')),
+    `Second finger release ended the first drag: ${JSON.stringify(await touchPage.evaluate(() => window.touchEvents))}`);
+  await touch('touchMove', [{ ...first, x: first.x + 35 }]);
+  await touchPage.waitForFunction(value => document.querySelector('.globe-canvas').toDataURL() !== value, initialTouchImage);
+  await touch('touchCancel', []);
+  await touchPage.waitForTimeout(120);
+  const cancelledImage = await touchGlobe.evaluate(node => node.toDataURL());
+  await touchPage.waitForTimeout(350);
+  assert.equal(await touchGlobe.evaluate(node => node.toDataURL()), cancelledImage, 'Cancelled touch retained inertia');
+  assert.equal(await touchGlobe.evaluate(node => node.classList.contains('is-dragging')), false);
+  await touch('touchStart', [first]);
+  await touch('touchMove', [{ ...first, x: first.x + 20 }]);
+  await touchGlobe.evaluate(node => node.releasePointerCapture(window.lastTouchPointer));
+  await touch('touchMove', [{ ...first, x: first.x + 40 }]);
+  await touchPage.waitForTimeout(120);
+  assert.equal(await touchGlobe.evaluate(node => node.classList.contains('is-dragging')), false, 'Lost capture retained drag state');
+  const lostCaptureImage = await touchGlobe.evaluate(node => node.toDataURL());
+  await touchPage.waitForTimeout(350);
+  assert.equal(await touchGlobe.evaluate(node => node.toDataURL()), lostCaptureImage, 'Lost capture retained inertia');
+  await touch('touchEnd', []);
+  assert.deepEqual(touchErrors, []);
+  await touchContext.close();
+  checks++;
+
   // 在同一真实浏览器中移除观察 API，验证降级环境滚入后仍能显示和拖动。
   await globeContext.addInitScript(() => { window.IntersectionObserver = undefined; });
   const compatibilityPage = await globeContext.newPage();

@@ -363,6 +363,11 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
+/* 均衡章节标题的换行，避免窄屏末行只剩一个汉字。 */
+h2 {
+  text-wrap: balance;
+}
+
 /* 完整文案预留换行高度，打字过程中按钮和后续内容保持位置稳定。 */
 .typing-line {
   display: grid;

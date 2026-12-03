@@ -154,7 +154,7 @@ onBeforeUnmount(() => {
 
         <section class="footer-col footer-col--contact">
           <h3 class="footer-col-title">{{ t('footer.contact') }}</h3>
-          <a class="footer-link" :href="serviceLinks.email">Email: dr@der.kim</a>
+          <a class="footer-link" :href="serviceLinks.email">{{ t('footer.email') }}: dr@der.kim</a>
           <p class="footer-text">{{ t('footer.qq') }}</p>
         </section>
       </div>
