@@ -4,7 +4,7 @@ import { geoGraticule10, geoOrthographic, geoPath } from 'd3-geo';
 import { feature } from 'topojson-client';
 import landTopology from 'world-atlas/land-110m.json';
 import worldMapUrl from '../assets/image/world-map.svg';
-import { AUTO_RESUME_DELAY, applyDrag, flickVelocity, stepRotation } from './globeRotation';
+import { AUTO_RESUME_DELAY, INERTIA_STOP, applyDrag, flickVelocity, stepRotation } from './globeRotation';
 import { useI18n } from '../i18n';
 
 // 多节点覆盖：用 d3-geo 的正射投影在 2D canvas 上画一颗可拖动的点阵/矢量地球。
@@ -53,6 +53,7 @@ let ctx = null;
 let projection = null;
 let path = null;
 let rafId = 0;
+let startupFrame = 0;
 let frames = 0;
 let lastDrawAt = 0;
 let lastFrameTime = 0;
@@ -62,6 +63,9 @@ let resizeTimer = null;
 let resizeObserver = null;
 let intersectionObserver = null;
 let inView = true;
+let redrawNeeded = true;
+let densityQuery = null;
+const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
 
 // 视角：phi = 经度（弧度），theta = 纬度（弧度）
 let phi = 1.83; // 约 105°E，正对东亚
@@ -72,12 +76,6 @@ let isDragging = false;
 let lastPointerX = 0;
 let lastPointerY = 0;
 let lastPointerTime = 0;
-
-const prefersReducedMotion = () => (
-  typeof window !== 'undefined'
-  && typeof window.matchMedia === 'function'
-  && window.matchMedia('(prefers-reduced-motion: reduce)').matches
-);
 
 const project = (lng, lat) => {
   if (!projection) {
@@ -130,9 +128,6 @@ const drawMarkers = (radius) => {
 const render = (time) => {
   const box = holder.value;
   if (!ctx || !projection || !box) {
-    return;
-  }
-  if (time - lastDrawAt < MIN_FRAME_INTERVAL) {
     return;
   }
   lastDrawAt = time;
@@ -199,6 +194,15 @@ const render = (time) => {
 };
 
 const tick = (time) => {
+  rafId = 0;
+  if (!inView || document.hidden) {
+    lastFrameTime = 0;
+    return;
+  }
+  if (time - lastDrawAt < MIN_FRAME_INTERVAL) {
+    updateRendering();
+    return;
+  }
   const delta = lastFrameTime ? time - lastFrameTime : 16.7;
   lastFrameTime = time;
 
@@ -207,14 +211,35 @@ const tick = (time) => {
     velocity,
     isDragging,
     autoRotate,
-    reduceMotion: prefersReducedMotion(),
+    reduceMotion: motionQuery.matches,
     inView,
   }, delta);
   phi = next.phi;
   velocity = next.velocity;
 
   render(time);
-  rafId = window.requestAnimationFrame(tick);
+  redrawNeeded = false;
+  updateRendering();
+};
+
+// 离屏或静止时停止预约帧；拖动、尺寸和动态偏好变化时只按需重画。
+const updateRendering = () => {
+  const moving = !isDragging && !motionQuery.matches
+    && (autoRotate || Math.abs(velocity) > INERTIA_STOP);
+  if (!ctx || !projection || !inView || document.hidden || (!redrawNeeded && !moving)) {
+    window.cancelAnimationFrame(rafId);
+    rafId = 0;
+    lastFrameTime = 0;
+    return;
+  }
+  if (!rafId) {
+    rafId = window.requestAnimationFrame(tick);
+  }
+};
+
+const requestRender = () => {
+  redrawNeeded = true;
+  updateRendering();
 };
 
 const measure = () => {
@@ -237,6 +262,7 @@ const syncCanvasSize = () => {
     return false;
   }
 
+  dpr.value = Math.min(window.devicePixelRatio || 1, 2);
   canvasSize.value = size;
   el.width = Math.round(size * dpr.value);
   el.height = Math.round(size * dpr.value);
@@ -246,6 +272,7 @@ const syncCanvasSize = () => {
 };
 
 const startRendering = () => {
+  startupFrame = 0;
   ctx = canvas.value?.getContext('2d');
   if (!ctx) {
     isUnsupported.value = true;
@@ -253,18 +280,20 @@ const startRendering = () => {
   }
   if (!syncCanvasSize()) {
     // 布局还没算好，下一帧再试
-    window.requestAnimationFrame(startRendering);
+    startupFrame = window.requestAnimationFrame(startRendering);
     return;
   }
 
   projection = geoOrthographic().clipAngle(90);
   path = geoPath(projection, ctx);
   renderer.value = 'canvas2d';
-  rafId = window.requestAnimationFrame(tick);
+  requestRender();
 };
 
 const restart = () => {
   window.cancelAnimationFrame(rafId);
+  window.cancelAnimationFrame(startupFrame);
+  rafId = 0;
   lastFrameTime = 0;
   lastDrawAt = 0;
   startRendering();
@@ -274,6 +303,7 @@ const scheduleAutoRotate = () => {
   window.clearTimeout(resumeTimer);
   resumeTimer = window.setTimeout(() => {
     autoRotate = true;
+    updateRendering();
   }, AUTO_RESUME_DELAY);
 };
 
@@ -294,6 +324,7 @@ const handlePointerDown = (event) => {
   lastPointerTime = performance.now();
   canvas.value.setPointerCapture?.(event.pointerId);
   canvas.value.classList.add('is-dragging');
+  updateRendering();
 };
 
 const handlePointerMove = (event) => {
@@ -314,6 +345,7 @@ const handlePointerMove = (event) => {
   lastPointerX = event.clientX;
   lastPointerY = event.clientY;
   lastPointerTime = now;
+  requestRender();
 };
 
 const endDrag = () => {
@@ -323,18 +355,58 @@ const endDrag = () => {
 
   isDragging = false;
   canvas.value?.classList.remove('is-dragging');
-  if (performance.now() - lastPointerTime > 120) {
+  if (motionQuery.matches || performance.now() - lastPointerTime > 120) {
     velocity = 0;
   }
   scheduleAutoRotate();
+  updateRendering();
+};
+
+const handleResize = () => {
+  window.clearTimeout(resizeTimer);
+  resizeTimer = window.setTimeout(() => {
+    const size = measure();
+    const nextDpr = Math.min(window.devicePixelRatio || 1, 2);
+    if (size && (size !== canvasSize.value || nextDpr !== dpr.value)) {
+      restart();
+    }
+  }, 160);
+};
+
+const watchDensity = () => {
+  densityQuery?.removeEventListener('change', handleDensityChange);
+  densityQuery = window.matchMedia(`(resolution: ${window.devicePixelRatio}dppx)`);
+  densityQuery.addEventListener('change', handleDensityChange);
+};
+
+const handleDensityChange = () => {
+  watchDensity();
+  handleResize();
+};
+
+const handleMotionChange = () => {
+  velocity = 0;
+  requestRender();
+};
+
+const handleVisibilityChange = () => {
+  if (document.hidden) {
+    endDrag();
+    velocity = 0;
+  }
+  updateRendering();
 };
 
 onMounted(() => {
   const params = new URLSearchParams(window.location.search);
   debugVisible.value = params.has('globe-debug');
-  dpr.value = Math.min(window.devicePixelRatio || 1, 2);
+  const bounds = holder.value.getBoundingClientRect();
+  // 没有可见性观察 API 时保持可绘制，避免首屏下方的地球永久空白。
+  inView = typeof IntersectionObserver !== 'function'
+    || (bounds.bottom > 0 && bounds.top < window.innerHeight);
 
   startRendering();
+  watchDensity();
 
   canvas.value?.addEventListener('pointerdown', handlePointerDown);
   window.addEventListener('pointermove', handlePointerMove);
@@ -350,45 +422,43 @@ onMounted(() => {
   if (typeof IntersectionObserver === 'function' && holder.value) {
     intersectionObserver = new IntersectionObserver(([entry]) => {
       inView = entry.isIntersecting;
+      if (!inView) {
+        velocity = 0;
+      }
+      requestRender();
     }, { threshold: 0.1 });
     intersectionObserver.observe(holder.value);
   }
 
   if (typeof ResizeObserver === 'function' && holder.value) {
-    resizeObserver = new ResizeObserver(() => {
-      window.clearTimeout(resizeTimer);
-      resizeTimer = window.setTimeout(() => {
-        const size = measure();
-        if (size && size !== canvasSize.value) {
-          restart();
-        }
-      }, 160);
-    });
+    resizeObserver = new ResizeObserver(handleResize);
     resizeObserver.observe(holder.value);
   }
 
-  window.addEventListener('resize', () => {
-    window.clearTimeout(resizeTimer);
-    resizeTimer = window.setTimeout(() => {
-      const size = measure();
-      if (size && size !== canvasSize.value) {
-        restart();
-      }
-    }, 200);
-  });
+  window.addEventListener('resize', handleResize);
+  motionQuery.addEventListener('change', handleMotionChange);
+  document.addEventListener('visibilitychange', handleVisibilityChange);
 });
 
 onBeforeUnmount(() => {
   window.cancelAnimationFrame(rafId);
+  window.cancelAnimationFrame(startupFrame);
   window.clearInterval(debugTimer);
   window.clearTimeout(resumeTimer);
   window.clearTimeout(resizeTimer);
   intersectionObserver?.disconnect();
   resizeObserver?.disconnect();
+  window.removeEventListener('resize', handleResize);
+  motionQuery.removeEventListener('change', handleMotionChange);
+  densityQuery?.removeEventListener('change', handleDensityChange);
+  document.removeEventListener('visibilitychange', handleVisibilityChange);
   canvas.value?.removeEventListener('pointerdown', handlePointerDown);
   window.removeEventListener('pointermove', handlePointerMove);
   window.removeEventListener('pointerup', endDrag);
   window.removeEventListener('pointercancel', endDrag);
+  ctx = null;
+  projection = null;
+  path = null;
 });
 </script>
 

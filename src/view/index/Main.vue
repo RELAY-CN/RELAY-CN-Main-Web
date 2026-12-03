@@ -174,9 +174,9 @@ onBeforeUnmount(() => {
               <span>— 01 / {{ t('home.heroKicker') }}</span>
             </span>
             <span class="title-main">RELAY-CN</span>
-            <span class="typing-text">
-              {{ typedLine }}
-              <span class="typing-caret" aria-hidden="true"></span>
+            <span class="typing-line" aria-hidden="true">
+              <span class="typing-reserve">{{ heroTypingText }}<span class="typing-caret"></span></span>
+              <span class="typing-text">{{ typedLine }}<span class="typing-caret"></span></span>
             </span>
           </h1>
           <p class="hero-lead">
@@ -363,6 +363,31 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
+/* 完整文案预留换行高度，打字过程中按钮和后续内容保持位置稳定。 */
+.typing-line {
+  display: grid;
+  max-width: 760px;
+}
+
+.typing-reserve,
+.typing-text {
+  grid-area: 1 / 1;
+}
+
+.typing-reserve {
+  visibility: hidden;
+  color: var(--portal-blue);
+  font-size: 22px;
+  line-height: 1.5;
+  font-weight: 700;
+}
+
+@media (max-width: 640px) {
+  .typing-reserve {
+    font-size: 15px;
+  }
+}
+
 .team-entry {
   display: inline-flex;
   min-height: 44px;

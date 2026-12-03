@@ -1,5 +1,5 @@
 <script setup>
-import { onBeforeUnmount, onMounted, ref } from 'vue';
+import { nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
 import IconSymbol from '../IconSymbol.vue';
 import { serviceLinks } from '../../data/serviceLinks';
 import { useI18n } from '../../i18n';
@@ -15,7 +15,14 @@ const langButton = ref(null);
 
 const toggleLangMenu = () => {
   isLangMenuOpen.value = !isLangMenuOpen.value;
+  if (isLangMenuOpen.value) {
+    focusSelectedOption();
+  }
 };
+
+const focusSelectedOption = () => nextTick(() => {
+  langWrap.value?.querySelector('[aria-selected="true"]')?.focus();
+});
 
 const closeLangMenu = () => {
   isLangMenuOpen.value = false;
@@ -38,20 +45,50 @@ const handleDocumentPointerDown = (event) => {
 };
 
 const handleKeydown = (event) => {
-  if (event.key === 'Escape' && isLangMenuOpen.value) {
+  if (event.key === 'Tab' && isLangMenuOpen.value) {
+    // 选项由方向键切换，Tab 从触发按钮继续前进或后退，不随选中语言改变顺序。
     closeLangMenu();
     langButton.value?.focus();
+    return;
+  }
+  if (event.key === 'Escape' && isLangMenuOpen.value) {
+    event.preventDefault();
+    event.stopPropagation();
+    closeLangMenu();
+    langButton.value?.focus();
+    return;
+  }
+  if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) {
+    return;
+  }
+  event.preventDefault();
+  if (!isLangMenuOpen.value) {
+    isLangMenuOpen.value = true;
+    focusSelectedOption();
+    return;
+  }
+  const options = [...langWrap.value.querySelectorAll('[role="option"]')];
+  const current = options.indexOf(document.activeElement);
+  const destinations = {
+    Home: 0, End: options.length - 1,
+    ArrowDown: (current + 1) % options.length,
+    ArrowUp: (current - 1 + options.length) % options.length,
+  };
+  options[destinations[event.key]].focus();
+};
+
+const handleFocusOut = (event) => {
+  if (!langWrap.value?.contains(event.relatedTarget)) {
+    closeLangMenu();
   }
 };
 
 onMounted(() => {
   document.addEventListener('pointerdown', handleDocumentPointerDown);
-  document.addEventListener('keydown', handleKeydown);
 });
 
 onBeforeUnmount(() => {
   document.removeEventListener('pointerdown', handleDocumentPointerDown);
-  document.removeEventListener('keydown', handleKeydown);
 });
 </script>
 
@@ -126,7 +163,7 @@ onBeforeUnmount(() => {
     <div class="page-container footer-meta" v-reveal="{ delay: 40 }">
       <p class="footer-copyright">{{ t('footer.copyright') }}</p>
       <div class="footer-meta-actions">
-        <div ref="langWrap" class="footer-lang">
+        <div ref="langWrap" class="footer-lang" @keydown="handleKeydown" @focusout="handleFocusOut">
           <button
             ref="langButton"
             type="button"
@@ -145,11 +182,13 @@ onBeforeUnmount(() => {
             class="footer-lang-menu"
             role="listbox"
             :aria-label="t('footer.language')"
+            @pointerdown.self.prevent
           >
             <li role="none">
               <button
                 type="button"
                 role="option"
+                tabindex="-1"
                 class="footer-lang-option"
                 :aria-selected="(locale === 'zh').toString()"
                 @click="selectLocale('zh')"
@@ -162,6 +201,7 @@ onBeforeUnmount(() => {
               <button
                 type="button"
                 role="option"
+                tabindex="-1"
                 class="footer-lang-option"
                 :aria-selected="(locale === 'en').toString()"
                 @click="selectLocale('en')"
