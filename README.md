@@ -26,7 +26,14 @@ npm run preview
 
 ## 浏览器检查
 
-先构建，再在装有 Playwright 和 Chromium 的环境运行：
+`npm ci` 只安装站点依赖，不包含 Playwright。浏览器检查需要 Python 的 `playwright` 包，以及 Node 可加载的 Playwright 驱动和 Chromium。可在独立 Python 环境准备驱动：
+
+```sh
+python -m pip install playwright
+python -m playwright install chromium
+```
+
+三个 Node 脚本都支持 `PLAYWRIGHT_MODULE`：将它设为上述 Python 环境的 `playwright/driver/package/index.mjs` 绝对路径即可复用 JS 驱动；若环境本来就能解析 Node 的 `playwright` 包，可不设置该变量。准备好后运行：
 
 ```sh
 npm run build
@@ -38,4 +45,4 @@ node scripts/smoke_navigation.mjs
 
 Python 脚本检查全站布局、导航、语言和路由恢复。项目检查覆盖公开项目、团队入口、双语切换、七种屏幕尺寸及已移除页面的 404，截图前等待顶栏动画结束。动态检查覆盖打字布局、键盘焦点、地球多指拖动、手势取消及切页清理。导航检查模拟资源加载失败、目标页重试和历史导航竞争。脚本各自启动独立本地预览；前两项结果写入 `.codex-run/`，后两项直接输出验证结果。
 
-项目检查默认加载 Node 的 `playwright` 包。也可将 `PLAYWRIGHT_MODULE` 指向现有 Python Playwright 环境的 `playwright/driver/package/index.mjs`，复用其 JS 驱动；浏览器路径可通过 `PLAYWRIGHT_BROWSERS_PATH` 指定。
+浏览器缓存路径可通过 `PLAYWRIGHT_BROWSERS_PATH` 指定，安装浏览器和运行检查时应使用相同路径。
