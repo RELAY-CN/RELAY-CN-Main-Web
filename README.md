@@ -24,7 +24,17 @@ npm run preview
 
 页面代码在 `src/view/`，通用中英文文案在 `src/i18n.js`，项目条目的仓库名和双语简介在 `src/view/index/Projects.vue`，服务链接在 `src/data/serviceLinks.js`。
 
-## 浏览器检查
+## 自动化检查
+
+先安装站点依赖，再使用 Node 内置测试框架运行单元测试（Node 20 或更新版本）：
+
+```sh
+node --test
+```
+
+单元测试直接调用 Vue Router、语言 API、旋转计算和入场动画指令，覆盖导航竞态、失败重试、焦点归属、非法语言输入、存储异常与资源清理。浏览器检查另行覆盖真实历史状态、布局与交互。
+
+### 浏览器检查
 
 `npm ci` 只安装站点依赖，不包含 Playwright。浏览器检查需要 Python 的 `playwright` 包，以及 Node 可加载的 Playwright 驱动和 Chromium。可在独立 Python 环境准备驱动：
 

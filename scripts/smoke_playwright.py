@@ -136,15 +136,21 @@ class SpaStaticHandler(SimpleHTTPRequestHandler):
         return
 
 
+class PreviewServer(ThreadingHTTPServer):
+    """容纳浏览器并发资源连接，避免默认五个等待连接导致本地随机拒绝请求。"""
+
+    request_queue_size = socket.SOMAXCONN
+
+
 def start_preview_server():
     global PORT, BASE_URL
 
     handler = partial(SpaStaticHandler, directory=str(DIST_DIR))
     try:
-        server = ThreadingHTTPServer((HOST, PREFERRED_PORT), handler)
+        server = PreviewServer((HOST, PREFERRED_PORT), handler)
     except OSError:
         # 本机代理或系统保留端口可能占用默认端口，回退到系统分配的可用端口。
-        server = ThreadingHTTPServer((HOST, 0), handler)
+        server = PreviewServer((HOST, 0), handler)
 
     PORT = server.server_address[1]
     BASE_URL = f"http://{HOST}:{PORT}"
