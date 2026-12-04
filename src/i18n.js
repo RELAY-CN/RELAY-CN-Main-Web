@@ -424,6 +424,10 @@ const messages = {
   },
 };
 
+function isSupportedLocale(value) {
+  return value === 'en' || value === 'zh';
+}
+
 function loadLocale() {
   const storage = getLocaleStorage();
   if (!storage) {
@@ -432,7 +436,7 @@ function loadLocale() {
 
   try {
     const stored = storage.getItem(STORAGE_KEY);
-    return stored === 'en' || stored === 'zh' ? stored : fallbackLocale;
+    return isSupportedLocale(stored) ? stored : fallbackLocale;
   } catch {
     return fallbackLocale;
   }
@@ -474,8 +478,13 @@ function syncDocumentLocale(nextLocale) {
 }
 
 function resolveMessage(path) {
-  return path.split('.').reduce((value, key) => value?.[key], messages[locale.value])
-    ?? path.split('.').reduce((value, key) => value?.[key], messages[fallbackLocale])
+  // 翻译键只访问词典自身的内容，避免继承属性被当作文案返回。
+  const lookup = (dictionary) => path.split('.').reduce(
+    (value, key) => value != null && Object.hasOwn(value, key) ? value[key] : undefined,
+    dictionary,
+  );
+  return lookup(messages[locale.value])
+    ?? lookup(messages[fallbackLocale])
     ?? path;
 }
 
@@ -485,7 +494,7 @@ export function useI18n() {
   const isEnglish = computed(() => locale.value === 'en');
 
   const setLocale = (nextLocale) => {
-    if (!messages[nextLocale]) {
+    if (!isSupportedLocale(nextLocale)) {
       return;
     }
     locale.value = nextLocale;

@@ -114,6 +114,50 @@ try {
     checks++;
   }
 
+  // 使用生产 Router 与真实 Web History，断言失败恢复保留成功页的自定义 state。
+  {
+    const context = await browser.newContext();
+    const page = await context.newPage();
+    await page.goto(base);
+    await page.locator('#main-content h1').waitFor();
+    const failedPosition = await page.evaluate(async () => {
+      const router = document.querySelector('#app').__vue_app__.config.globalProperties.$router;
+      await router.push({ path: '/About', state: { marker: 'failed-entry', failedOnly: true } });
+      const position = history.state.position;
+      await router.push({
+        path: '/', query: { q: 'kept' }, hash: '#main-content',
+        state: { marker: 'last-success', successOnly: true },
+      });
+      // 模拟返回时组件资源失效，保留生产路由的全部守卫。
+      router.getRoutes().find(route => route.path === '/About').components.default =
+        () => Promise.reject(new Error('History fixture chunk unavailable'));
+      history.back();
+      return position;
+    });
+    await page.locator('[role="alert"]').waitFor();
+    await page.waitForURL(`${base}/?q=kept#main-content`);
+    assert.equal(await page.evaluate(() => history.state.marker), 'last-success');
+    assert.deepEqual(await page.evaluate(() => ({
+      back: history.state.back, current: history.state.current, forward: history.state.forward,
+      position: history.state.position, successOnly: history.state.successOnly,
+      hasFailedState: Object.hasOwn(history.state, 'failedOnly'),
+    })), {
+      back: '/', current: '/?q=kept#main-content', forward: '/?q=kept#main-content',
+      position: failedPosition, successOnly: true, hasFailedState: false,
+    });
+    assert.equal(await page.locator('[role="progressbar"]').count(), 0);
+    await page.evaluate(async () => {
+      const router = document.querySelector('#app').__vue_app__.config.globalProperties.$router;
+      await router.push('/Projects');
+      router.back();
+    });
+    await assertPage(page, '/?q=kept#main-content', 'RELAY-CN');
+    assert.equal(await page.evaluate(() => history.state.marker), 'last-success');
+    assert.equal(await page.evaluate(() => Object.hasOwn(history.state, 'failedOnly')), false);
+    await context.close();
+    checks++;
+  }
+
   const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
   const page = await context.newPage();
   await page.goto(`${base}/about/`);
