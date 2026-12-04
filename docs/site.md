@@ -8,7 +8,7 @@
 
 公开项目页从联机服务、地图与客户端、引擎与开发工具三个方面介绍仓库。项目描述和入口在 `src/view/index/Projects.vue` 维护；站点公共文案在 `src/i18n.js`，服务地址在 `src/data/serviceLinks.js`。
 
-[375 像素宽移动端完整截图](images/projects-mobile.png)采用相同内容顺序，导航折叠后仍可访问语言和服务入口。这里的图片来自构建产物在 Chromium 中的实际页面，使用 `scripts/smoke_projects.mjs` 生成。
+[375 像素宽移动端完整截图](images/projects-mobile.png)采用相同内容顺序，导航折叠后仍可访问语言和服务入口。两张 PNG 是页面截图，不是架构图。`scripts/smoke_projects.mjs` 从构建产物生成截图到 `.codex-run/projects-smoke/`；文档中的图片是从该输出目录选取并复制到 `docs/images/` 的版本，重新运行脚本不会自动更新文档图片。
 
 部署 `npm run build` 生成的 `dist/`。Vue Router 使用浏览器 history，服务器需要将前端路由回退至 `index.html`；静态资源仍按原路径提供。部署后检查直接打开 `/Projects`、刷新子页面和未知路径的 404 页面。
 
