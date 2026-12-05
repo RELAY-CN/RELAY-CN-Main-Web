@@ -3,7 +3,7 @@
     ref="navbarElement"
     :class="[
       isCompact ? 'navbar-shell--compact h-[54px]' : 'h-[68px]',
-      'navbar-shell fixed inset-x-0 top-0 z-[1030] border-b border-slate-900/10 bg-[rgba(244,248,251,0.9)] shadow-[0_10px_28px_rgba(17,19,25,0.05)] backdrop-blur-[22px] backdrop-saturate-125 transition-[height,background,box-shadow] duration-200'
+      'navbar-shell fixed inset-x-0 top-0 z-[1030] border-b border-slate-900/10 bg-[rgba(244,248,251,0.9)] shadow-[0_10px_28px_rgba(17,19,25,0.05)] backdrop-blur-[22px] backdrop-saturate-[1.25] transition-[height,background,box-shadow] duration-200'
     ]"
     @keydown.esc.stop="handleEscape"
     @focusout="handleFocusOut"
@@ -34,13 +34,14 @@
         </span>
       </button>
 
+      <!-- 顶栏滤镜限制子菜单的背景采样；菜单使用同色实底，避免正文透出。 -->
       <div
         ref="navPanel"
         id="header-nav"
         :inert="isMobile && !isMenuOpen"
         :class="[
           isMenuOpen ? 'nav-panel nav-panel--open' : 'nav-panel',
-          'absolute left-0 right-0 top-full !mt-3 flex flex-col gap-1 rounded-lg border !border-slate-900/10 bg-[rgba(244,248,251,0.96)] !p-3 shadow-[0_18px_44px_rgba(17,19,25,0.14)] backdrop-blur-[22px] backdrop-saturate-125 lg:static lg:!mt-0 lg:flex-1 lg:flex-row lg:items-center lg:justify-end lg:!border-0 lg:bg-transparent lg:!p-0 lg:shadow-none lg:backdrop-blur-0'
+          'absolute left-0 right-0 top-full !mt-3 flex flex-col gap-1 rounded-lg border !border-slate-900/10 bg-[rgb(244,248,251)] !p-3 shadow-[0_18px_44px_rgba(17,19,25,0.14)] lg:static lg:!mt-0 lg:flex-1 lg:flex-row lg:items-center lg:justify-end lg:!border-0 lg:bg-transparent lg:!p-0 lg:shadow-none'
         ]"
       >
         <ul class="m-0 flex list-none w-full flex-col gap-1 p-0 lg:w-auto lg:flex-row lg:items-center lg:justify-end lg:gap-1">
@@ -555,8 +556,7 @@ button[aria-controls="header-nav"][aria-expanded="true"] {
   animation-delay: 0.08s;
 }
 
-/* 下拉箭头翻转：本项目只引入 Tailwind utilities，缺少 preflight 的 --tw-* 默认值，
-   rotate-180 会被判为无效值，因此这里用独立规则实现翻转。 */
+/* 下拉箭头跟随展开状态翻转。 */
 .nav-caret {
   display: inline-block;
   transform-origin: center;

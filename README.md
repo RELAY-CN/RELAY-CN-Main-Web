@@ -4,7 +4,7 @@ RELAY-CN 官网，介绍维护团队与公开项目，提供铁锈战争联机�
 
 ![官网首页实拍：站点导航、RELAY-CN 介绍、控制台与接入文档入口](docs/images/home-desktop.png)
 
-[项目页与移动端画面](docs/site.md#页面实拍) · [页面与部署说明](docs/site.md)
+[项目页与移动端画面](docs/site.md#页面实拍) · [分享预览](docs/site.md#分享预览) · [样式与可访问性](docs/site.md#样式与可访问性) · [页面与部署说明](docs/site.md)
 
 ## 本地开发
 

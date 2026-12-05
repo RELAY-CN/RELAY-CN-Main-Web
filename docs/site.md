@@ -17,6 +17,14 @@
 
 语言状态由 [`src/i18n.js`](../src/i18n.js) 管理。`localStorage` 可用时保存用户选择，刷新后继续使用；存储被禁用或读写失败时，本次访问仍能切换语言，但不能保证刷新后保持选择。
 
+## 样式与可访问性
+
+[`main.css`](../src/assets/css/main.css) 引入 Tailwind 的 `base` 和 `utilities`，[`tailwind.config.js`](../tailwind.config.js) 保持 `preflight: false`。这样保留站点现有排版与浏览器默认样式，同时让 Tailwind 生成毛玻璃、位移和 ring 工具类依赖的默认变量；不要仅为关闭样式重置而删除 `@tailwind base`。
+
+顶栏保留半透明毛玻璃，移动菜单使用同色实底，避免嵌套 `backdrop-filter` 的背景采样限制让正文透出；桌面导航不叠加第二层滤镜。浏览器检查会对比底层正文显示与隐藏时的菜单截图，确认遮挡效果。
+
+首页基础信息、指标、合作伙伴，以及关于页和条款页摘要使用具名 `group`，使区域名称能被辅助技术识别。底栏语言列表以方向键移动焦点，按回车或空格确认语言，Escape 取消并恢复按钮焦点；焦点与当前选中的语言允许不同。
+
 ## 页面实拍
 
 README 的[首页首屏](images/home-desktop.png)来自当前构建产物在 Chromium 中的真实画面，保留导航、完整副标题、控制台与接入文档按钮。复现时运行 `scripts/smoke_playwright.py`，从 `.codex-run/smoke-playwright/home-desktop.png` 裁取顶部 `1440 × 768` 像素；脚本不会自动覆盖文档图片。
@@ -27,10 +35,20 @@ README 的[首页首屏](images/home-desktop.png)来自当前构建产物在 Chr
 
 [375 像素宽移动端完整截图](images/projects-mobile.png)采用相同内容顺序，导航折叠后仍可访问语言和服务入口。两张 PNG 是页面截图，不是架构图。`scripts/smoke_projects.mjs` 从构建产物生成截图到 `.codex-run/projects-smoke/`；文档中的图片是从该输出目录选取并复制到 `docs/images/` 的版本，重新运行脚本不会自动更新文档图片。
 
+## 分享预览
+
+![RELAY-CN 联机服务与社区资源分享卡片，配有浅蓝色网络连接概念插画](../public/social-preview.jpg)
+
+[`public/social-preview.jpg`](../public/social-preview.jpg) 是站点通用分享图，尺寸为 `1200 × 630`，JPEG 约 117 KiB。背景使用 `gpt-image-2.6` 生成品牌概念插画，字标与说明在本地排版；画面不表示实际节点拓扑或游戏运行效果。
+
+[`index.html`](../index.html) 的 Open Graph 与 Twitter Card 元数据引用 `https://www.rw.der.kim/social-preview.jpg`，同时声明尺寸和替代文本。该文件由 Vite 原样复制到 `dist/`，只用于链接分享，页面首屏不请求它。各路由共用这张站点级卡片。
+
+部署后确认图片地址无需登录即可返回 HTTP 200、`Content-Type: image/jpeg` 和实际 JPEG 内容；分享爬虫直接读取 HTML 元数据。迁移站点域名时，同步修改元数据中的绝对地址与图上的域名。更换图片后，分享平台可能需要刷新已有缓存才能显示新版。
+
 ## 部署与检查
 
 部署 `npm run build` 生成的 `dist/`。Vue Router 使用浏览器 history，服务器需要将前端路由回退至 `index.html`；JS、CSS、图片等静态资源按原路径提供，缺失时保留服务器的 HTTP 404，不能返回 HTML 冒充资源。
 
 部署后直接打开并刷新 `/Projects`、`/Tos`，再访问一个未知页面路径。SPA 回退后显示的 404 是 Vue Router 渲染的页面，HTTP 状态可能仍为 200；需要真正的页面 HTTP 404 时，由部署服务器另行决定状态。预览脚本中的 [`SpaStaticHandler`](../scripts/smoke_playwright.py) 演示了页面回退与静态文件请求的区分。
 
-`node --test` 覆盖路由竞态、语言输入与存储异常、旋转边界和入场动画资源清理。`scripts/smoke_playwright.py` 覆盖全站布局和导航。`scripts/smoke_projects.mjs` 检查七个视口的两种语言、项目链接、菜单可达性与语言持久化。`scripts/smoke_motion.mjs` 检查打字布局、键盘焦点和地球多指拖动、手势取消与切页清理。`scripts/smoke_navigation.mjs` 检查加载失败后的目标页重试、历史导航竞争、成功页的自定义历史状态恢复和等价路径的菜单状态。浏览器测试使用独立本地预览。
+`node --test` 覆盖路由竞态、语言输入与存储异常、旋转边界和入场动画资源清理。`scripts/smoke_playwright.py` 覆盖全站布局、导航毛玻璃的实际计算样式、具名分组和语言交互，移动导航截图等待展开动画结束。`scripts/smoke_projects.mjs` 检查七个视口的两种语言、项目链接、菜单可达性与语言持久化。`scripts/smoke_motion.mjs` 检查打字布局、键盘焦点和地球多指拖动、手势取消与切页清理。`scripts/smoke_navigation.mjs` 检查加载失败后的目标页重试、历史导航竞争、成功页的自定义历史状态恢复和等价路径的菜单状态。浏览器测试使用独立本地预览。

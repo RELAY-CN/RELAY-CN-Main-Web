@@ -1,3 +1,5 @@
+/* 保留现有浏览器默认样式，只由 Tailwind 生成工具类依赖的变量。 */
+@tailwind base;
 @tailwind utilities;
 
 :root {

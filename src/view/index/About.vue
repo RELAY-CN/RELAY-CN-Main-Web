@@ -43,7 +43,7 @@ const workAreas = computed(() => [
             {{ t('about.desc') }}
           </p>
         </div>
-        <div class="subpage-panel" :aria-label="t('about.panelLabel')" v-reveal="{ delay: 90 }">
+        <div class="subpage-panel" role="group" :aria-label="t('about.panelLabel')" v-reveal="{ delay: 90 }">
           <span>{{ t('about.panelLabel') }}</span>
           <strong>{{ t('about.panelValue') }}</strong>
           <p>{{ t('about.panelText') }}</p>
