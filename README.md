@@ -2,9 +2,9 @@
 
 RELAY-CN 官网，介绍维护团队与公开项目，提供铁锈战争联机服务入口和合作资源。使用 Vue 3、Vue Router、Tailwind CSS 和 Vite 开发，支持中英文切换。
 
-![官网公开项目页面的桌面浏览器实拍](docs/images/projects-desktop.png)
+![官网首页实拍：站点导航、RELAY-CN 介绍、控制台与接入文档入口](docs/images/home-desktop.png)
 
-[移动端画面](docs/images/projects-mobile.png) · [页面与部署说明](docs/site.md)
+[项目页与移动端画面](docs/site.md#页面实拍) · [页面与部署说明](docs/site.md)
 
 ## 本地开发
 
@@ -32,7 +32,7 @@ npm run preview
 node --test
 ```
 
-单元测试直接调用 Vue Router、语言 API、旋转计算和入场动画指令，覆盖导航竞态、失败重试、焦点归属、非法语言输入、存储异常与资源清理。浏览器检查另行覆盖真实历史状态、布局与交互。
+单元测试直接调用 Vue Router、语言 API、旋转计算和入场动画指令，覆盖导航竞态、失败后保留重试地址、焦点归属、非法语言输入、存储异常与资源清理。浏览器检查另行覆盖点击重试、真实历史状态、布局与交互。
 
 ### 浏览器检查
 
