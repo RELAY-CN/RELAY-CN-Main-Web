@@ -202,7 +202,7 @@ onBeforeUnmount(() => {
               {{ t('home.docsCta') }}
             </a>
           </div>
-          <div class="hero-foundation" :aria-label="t('home.foundationSummary')">
+          <div class="hero-foundation" role="group" :aria-label="t('home.foundationSummary')">
             <div class="hero-foundation-item" v-for="item in foundationStats" :key="item.label">
               <span>{{ item.label }}</span>
               <strong v-if="item.isTeam" class="foundation-team-value">
@@ -233,7 +233,7 @@ onBeforeUnmount(() => {
             v-reveal="{ delay: index * 90 }"
           >
             <small>{{ metric.label }}</small>
-            <div class="metric-value" :aria-label="`${metric.major}${metric.suffix}${metric.unit}`">
+            <div class="metric-value" role="group" :aria-label="`${metric.major}${metric.suffix}${metric.unit}`">
               <div class="metric-number">
                 <strong>{{ metric.major }}</strong>
                 <sup>{{ metric.suffix }}</sup>
@@ -259,6 +259,7 @@ onBeforeUnmount(() => {
       </div>
       <div
         class="provider-ticker"
+        role="group"
         :class="{ 'provider-ticker--paused': isProviderHovered }"
         :aria-label="t('home.partnersLabel')"
         @pointerenter="isProviderHovered = true"

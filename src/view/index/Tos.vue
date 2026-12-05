@@ -16,7 +16,7 @@ const { t } = useI18n();
             {{ t('tos.desc') }}
           </p>
         </div>
-        <div class="subpage-panel" :aria-label="t('tos.panelLabel')" v-reveal="{ delay: 90 }">
+        <div class="subpage-panel" role="group" :aria-label="t('tos.panelLabel')" v-reveal="{ delay: 90 }">
           <span>{{ t('tos.panelLabel') }}</span>
           <strong>{{ t('tos.panelValue') }}</strong>
           <p>{{ t('tos.panelText') }}</p>

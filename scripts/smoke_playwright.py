@@ -213,6 +213,20 @@ async def audit_page(browser, path, name, viewport):
     await wait_for_reveal_settle(page)
     await assert_page_title(page, PAGE_TITLES_ZH[path], name)
     await assert_meta_description(page, PAGE_DESCRIPTIONS_ZH[path], name)
+    if path == "/FriendlyLinks":
+        resource_card = page.locator('main a[target="_blank"]').first
+        await resource_card.hover()
+        await wait_for_reveal_settle(page)
+        await resource_card.evaluate(
+            "node => Promise.all(node.getAnimations().map(animation => animation.finished))"
+        )
+        assert await resource_card.evaluate(
+            "node => new DOMMatrixReadOnly(getComputedStyle(node).transform).m42 < 0"
+        ), f"{name}: resource card hover must move upward"
+        await page.mouse.move(0, 0)
+        await resource_card.evaluate(
+            "node => Promise.all(node.getAnimations().map(animation => animation.finished))"
+        )
     if path == "/":
         await assert_home_heading_name(page, HOME_HEADING_ZH, name)
         await assert_map_semantics(page, HOME_NODE_LABELS_ZH, name)
@@ -284,6 +298,10 @@ async def audit_mobile_navigation(browser):
     assert await menu_button.get_attribute("aria-label") == "展开导航", "mobile-nav: closed menu label mismatch"
     await menu_button.click()
     assert await menu_button.get_attribute("aria-label") == "收起导航", "mobile-nav: open menu label mismatch"
+    header_filter = await page.locator(".navbar-shell").evaluate("node => getComputedStyle(node).backdropFilter")
+    assert "blur(" in header_filter and "saturate(1.25)" in header_filter, (
+        f"mobile-nav: header blur must resolve to valid CSS: {header_filter}"
+    )
     await page.locator('#header-nav a[href="/About"]').click()
     await wait_for_app_url(page, "/About")
 
@@ -302,12 +320,46 @@ async def audit_mobile_navigation(browser):
     await page.locator('#header-nav a[href="/Tos"]').click()
     await wait_for_app_url(page, "/Tos")
 
+    # 保存展开后的稳定画面，避免把切页时的关闭过渡帧误认为菜单透字。
+    await menu_button.click()
+    await page.wait_for_function(
+        "getComputedStyle(document.querySelector('#header-nav')).opacity === '1'"
+    )
+    await page.locator("#header-nav").evaluate(
+        "node => Promise.all(node.getAnimations({ subtree: true }).map(animation => animation.finished))"
+    )
+    await wait_for_reveal_settle(page)
+    # 真实像素对比：只隐藏下方正文，菜单画面应完全不变，避免计算样式通过但正文仍透出。
+    panel = page.locator("#header-nav")
+    bounds = await panel.bounding_box()
+    # 排除圆角之外本应透明的边缘，只比较承载文字的面板内部。
+    clip = {"x": bounds["x"] + 12, "y": bounds["y"] + 12,
+            "width": bounds["width"] - 24, "height": bounds["height"] - 24}
+    panel_image = await page.screenshot(clip=clip)
+    main = page.locator("#main-content")
+    original_visibility = await main.evaluate("node => node.style.visibility")
+    try:
+        await main.evaluate("node => { node.style.visibility = 'hidden'; }")
+        assert await page.screenshot(clip=clip) == panel_image, "mobile-nav: page text shows through the menu surface"
+    finally:
+        await main.evaluate("(node, value) => { node.style.visibility = value; }", original_visibility)
+    await page.set_viewport_size({"width": 1440, "height": 900})
+    await page.wait_for_function(
+        "document.querySelector('button[aria-controls=header-nav]').getAttribute('aria-expanded') === 'false'"
+    )
+    assert await panel.evaluate("node => getComputedStyle(node).backdropFilter") == "none", (
+        "desktop-nav: navigation must not add a second backdrop filter over the header"
+    )
+    await page.set_viewport_size({"width": 390, "height": 900})
+    await menu_button.click()
+    await page.wait_for_function("getComputedStyle(document.querySelector('#header-nav')).opacity === '1'")
+    await panel.evaluate("node => Promise.all(node.getAnimations({ subtree: true }).map(animation => animation.finished))")
     metrics = await collect_page_metrics(page)
     await page.screenshot(path=str(OUT_DIR / "mobile-navigation.png"), full_page=True)
     await page.close()
     return {
         "name": "mobile-navigation",
-        "path": "/",
+        "path": "/Tos",
         "console": console_messages,
         "failedRequests": failed_requests,
         "metrics": metrics,
@@ -1102,9 +1154,9 @@ async def audit_english_accessibility_labels(browser):
     )
     await page.keyboard.press("Escape")
     assert await page.locator(".footer-lang-menu").count() == 0, "footer-locale: Escape should close the menu"
-    await page.locator('[aria-label="RELAY-CN basic information"]').wait_for(timeout=1_000)
-    await page.locator('[aria-label="Operational capability summary"]').wait_for(timeout=1_000)
-    await page.locator('[aria-label="Partners"]').wait_for(timeout=1_000)
+    await page.get_by_role("group", name="RELAY-CN basic information", exact=True).wait_for(timeout=1_000)
+    await page.get_by_role("region", name="Operational capability summary", exact=True).wait_for(timeout=1_000)
+    await page.get_by_role("group", name="Partners", exact=True).wait_for(timeout=1_000)
     # 切换语言后也应保留默认轮播行为。
     await assert_provider_ticker_moves(page, "english-a11y")
     english_new_window_labels = await page.locator('a[target="_blank"]').evaluate_all(
@@ -1446,6 +1498,10 @@ async def assert_map_semantics(page, expected_cities, name):
 async def assert_subpage_panel_label(page, expected_text, name):
     actual_text = (await page.locator(".subpage-panel > span").inner_text(timeout=1_000)).strip()
     assert actual_text == expected_text, f"{name}: subpage panel label mismatch: {actual_text}"
+    # 视觉标题可能经 text-transform 转大写，无障碍名称保留原始大小写。
+    assert await page.get_by_role("group", name=re.compile(f"^{re.escape(expected_text)}$", re.IGNORECASE)).count() == 1, (
+        f"{name}: panel summary must have an accessible group name"
+    )
 
 
 async def assert_home_ctas(
@@ -1580,6 +1636,10 @@ async def assert_home_metric_values(page, expected_values, name):
         """(nodes) => nodes.map((node) => node.getAttribute("aria-label"))"""
     )
     assert actual_values == expected_values, f"{name}: home metric values mismatch: {actual_values}"
+    for value in expected_values:
+        assert await page.get_by_role("group", name=value, exact=True).count() == 1, (
+            f"{name}: metric must expose its full value as an accessible name: {value}"
+        )
 
 
 async def assert_home_metric_notes(page, expected_notes, name):
