@@ -43,7 +43,13 @@ python -m pip install playwright
 python -m playwright install chromium
 ```
 
-三个 Node 脚本都支持 `PLAYWRIGHT_MODULE`：将它设为上述 Python 环境的 `playwright/driver/package/index.mjs` 绝对路径即可复用 JS 驱动；若环境本来就能解析 Node 的 `playwright` 包，可不设置该变量。准备好后运行：
+三个 Node 脚本都支持 `PLAYWRIGHT_MODULE`：将它设为上述 Python 环境的 `playwright/driver/package/index.mjs` 绝对路径即可复用 JS 驱动；若环境本来就能解析 Node 的 `playwright` 包，可不设置该变量。Bash 中可用以下命令定位并设置，避免为浏览器检查改动站点依赖：
+
+```sh
+export PLAYWRIGHT_MODULE="$(python -c 'from pathlib import Path; import playwright; print(Path(playwright.__file__).parent / "driver/package/index.mjs")')"
+```
+
+准备好后运行；必须等构建完成再启动 smoke，避免预览过程中替换 `dist/`：
 
 ```sh
 npm run build
@@ -53,6 +59,6 @@ node scripts/smoke_motion.mjs
 node scripts/smoke_navigation.mjs
 ```
 
-Python 脚本检查全站布局、导航、语言和路由恢复。项目检查覆盖公开项目、团队入口、双语切换、七种屏幕尺寸及已移除页面的 404，截图前等待顶栏动画结束。动态检查覆盖打字布局、键盘焦点、地球多指拖动、手势取消及切页清理。导航检查模拟资源加载失败、目标页重试和历史导航竞争。脚本各自启动独立本地预览；前两项结果写入 `.codex-run/`，后两项直接输出验证结果。
+Python 脚本检查全站布局、导航、语言和路由恢复，页面实拍前逐项滚动触发入场动画，复位顶部并等待完整副标题。项目检查覆盖公开项目、团队入口、双语切换、七种屏幕尺寸及已移除页面的 404，截图前等待顶栏动画结束。动态检查覆盖打字布局、键盘焦点、地球多指拖动、手势取消及切页清理。导航检查模拟资源加载失败、目标页重试和历史导航竞争。脚本各自启动独立本地预览；前两项结果写入 `.codex-run/`，后两项直接输出验证结果。
 
 浏览器缓存路径可通过 `PLAYWRIGHT_BROWSERS_PATH` 指定，安装浏览器和运行检查时应使用相同路径。

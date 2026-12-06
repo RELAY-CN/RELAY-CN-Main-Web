@@ -271,6 +271,26 @@ async def audit_page(browser, path, name, viewport):
             )
     await assert_footer_metadata(page, FOOTER_META_ZH, name)
     initial_metrics = await collect_page_metrics(page)
+    # 全页截图不会触发离屏观察器；先真实滚动，确认内容可见后再取图。
+    for item in await page.locator(".reveal-pending").element_handles():
+        await item.scroll_into_view_if_needed()
+        await page.wait_for_function(
+            "node => getComputedStyle(node).opacity === '1' && !node.classList.contains('reveal-pending')",
+            arg=item,
+        )
+    await page.evaluate("window.scrollTo({ top: 0, behavior: 'instant' })")
+    await page.wait_for_function("() => !document.querySelector('.reveal-pending, .reveal-in')")
+    await page.wait_for_function("""() => {
+        const subtitle = document.querySelector('.brand-subtitle');
+        return !subtitle || (!subtitle.classList.contains('brand-subtitle--compact')
+            && getComputedStyle(subtitle).opacity === '1'
+            && getComputedStyle(subtitle).maxHeight === '14px');
+    }""")
+    if path == "/":
+        await page.wait_for_function("""() =>
+            document.querySelector('.typing-text').textContent.trim()
+                === document.querySelector('.typing-reserve').textContent.trim()
+        """)
     await page.screenshot(path=str(OUT_DIR / f"{name}.png"), full_page=True)
     final_metrics = await collect_page_metrics(page)
     await page.close()

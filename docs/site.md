@@ -27,13 +27,17 @@
 
 ## 页面实拍
 
-README 的[首页首屏](images/home-desktop.png)来自当前构建产物在 Chromium 中的真实画面，保留导航、完整副标题、控制台与接入文档按钮。复现时运行 `scripts/smoke_playwright.py`，从 `.codex-run/smoke-playwright/home-desktop.png` 裁取顶部 `1440 × 768` 像素；脚本不会自动覆盖文档图片。
+README 的[首页首屏](images/home-desktop.png)来自当前构建产物在 Chromium 中的真实画面，保留导航、完整副标题、控制台与接入文档按钮。复现时运行 `scripts/smoke_playwright.py`，从 `.codex-run/smoke-playwright/home-desktop.png` 裁取顶部 `1440 × 768` 像素；脚本不会自动覆盖文档图片。全页截图前先真实滚动全部待入场内容，再回到顶部等待导航和打字完成，避免把尚未触发的离屏动画保存为空白。
 
 ![1440 像素宽浏览器中的公开项目页面](images/projects-desktop.png)
 
 公开项目页从联机服务、地图与客户端、引擎与开发工具三个方面介绍仓库。项目描述和入口在 `src/view/index/Projects.vue` 维护；站点公共文案在 `src/i18n.js`，服务地址在 `src/data/serviceLinks.js`。
 
 [375 像素宽移动端完整截图](images/projects-mobile.png)采用相同内容顺序，导航折叠后仍可访问语言和服务入口。两张 PNG 是页面截图，不是架构图。`scripts/smoke_projects.mjs` 从构建产物生成截图到 `.codex-run/projects-smoke/`；文档中的图片是从该输出目录选取并复制到 `docs/images/` 的版本，重新运行脚本不会自动更新文档图片。
+
+## 内容维护
+
+首页介绍围绕联机接入、地图和社区工具，首屏入口对应控制台与接入文档。运营指标目前是 `src/i18n.js` 中的静态文案，没有实时统计接口。维护这些数字时需另行核对运营来源、统计区间和口径；浏览器检查只验证显示、标签和布局，不证明统计值本身准确。
 
 ## 分享预览
 
