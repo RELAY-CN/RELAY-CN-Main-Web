@@ -107,11 +107,13 @@ try {
           await page.waitForFunction(node => getComputedStyle(node).opacity === '1', await item.elementHandle());
         }
         await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+        // 单行副标题按行高判定；scrollHeight 还会计入字形越过行框的像素。
         await page.waitForFunction(() => {
           const subtitle = document.querySelector('.brand-subtitle');
           return !subtitle.classList.contains('brand-subtitle--compact')
             && getComputedStyle(subtitle).opacity === '1'
-            && getComputedStyle(subtitle).maxHeight === '14px';
+            && subtitle.getBoundingClientRect().height >= parseFloat(getComputedStyle(subtitle).lineHeight)
+            && subtitle.getAnimations().length === 0;
         });
         await page.screenshot({ path: resolve(output, `projects-${viewport.width}.png`), fullPage: true });
       }

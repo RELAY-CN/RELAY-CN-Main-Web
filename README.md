@@ -8,6 +8,8 @@ RELAY-CN 官网，介绍维护团队与公开项目，提供铁锈战争联机�
 
 ## 本地开发
 
+使用 Node.js 20，或 22 及以上版本，按锁文件安装依赖：
+
 ```sh
 npm ci
 npm run dev
@@ -22,11 +24,13 @@ npm run preview
 
 构建结果在 `dist/`，部署时将前端路由回退到 `index.html`。
 
+构建使用 Vite 6、Vue 插件 5 和 Tailwind CSS 3。依赖维护及产物压缩方式见[依赖与构建维护](docs/site.md#依赖与构建维护)。
+
 页面代码在 `src/view/`，通用中英文文案在 `src/i18n.js`，项目条目的仓库名和双语简介在 `src/view/index/Projects.vue`，服务链接在 `src/data/serviceLinks.js`。
 
 ## 自动化检查
 
-先安装站点依赖，再使用 Node 内置测试框架运行单元测试（Node 20 或更新版本）：
+先按上述 Node.js 版本要求安装站点依赖，再使用 Node 内置测试框架运行单元测试：
 
 ```sh
 node --test

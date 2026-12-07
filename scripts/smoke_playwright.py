@@ -280,11 +280,13 @@ async def audit_page(browser, path, name, viewport):
         )
     await page.evaluate("window.scrollTo({ top: 0, behavior: 'instant' })")
     await page.wait_for_function("() => !document.querySelector('.reveal-pending, .reveal-in')")
+    # 单行副标题按行高判定；scrollHeight 还会计入字形越过行框的像素。
     await page.wait_for_function("""() => {
         const subtitle = document.querySelector('.brand-subtitle');
         return !subtitle || (!subtitle.classList.contains('brand-subtitle--compact')
             && getComputedStyle(subtitle).opacity === '1'
-            && getComputedStyle(subtitle).maxHeight === '14px');
+            && subtitle.getBoundingClientRect().height >= parseFloat(getComputedStyle(subtitle).lineHeight)
+            && subtitle.getAnimations().length === 0);
     }""")
     if path == "/":
         await page.wait_for_function("""() =>

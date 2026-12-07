@@ -56,3 +56,11 @@ README 的[首页首屏](images/home-desktop.png)来自当前构建产物在 Chr
 部署后直接打开并刷新 `/Projects`、`/Tos`，再访问一个未知页面路径。SPA 回退后显示的 404 是 Vue Router 渲染的页面，HTTP 状态可能仍为 200；需要真正的页面 HTTP 404 时，由部署服务器另行决定状态。预览脚本中的 [`SpaStaticHandler`](../scripts/smoke_playwright.py) 演示了页面回退与静态文件请求的区分。
 
 `node --test` 覆盖路由竞态、语言输入与存储异常、旋转边界和入场动画资源清理。`scripts/smoke_playwright.py` 覆盖全站布局、导航毛玻璃的实际计算样式、具名分组和语言交互，移动导航截图等待展开动画结束。`scripts/smoke_projects.mjs` 检查七个视口的两种语言、项目链接、菜单可达性与语言持久化。`scripts/smoke_motion.mjs` 检查打字布局、键盘焦点和地球多指拖动、手势取消与切页清理。`scripts/smoke_navigation.mjs` 检查加载失败后的目标页重试、历史导航竞争、成功页的自定义历史状态恢复和等价路径的菜单状态。浏览器测试使用独立本地预览。
+
+## 依赖与构建维护
+
+使用 `npm ci` 复现锁文件中的依赖，使用 `npm audit` 检查当前已知公告。构建工具也可能影响生成产物，不能只根据依赖属于开发工具就忽略告警。更新版本后运行单元测试、生产构建和 README 列出的浏览器检查，并核对桌面、移动端及双语画面。
+
+Vite 使用默认压缩器生成生产 JavaScript。旧的 `rollup-plugin-javascript-obfuscator` 仅提供 Rollup 4 不调用的 `transformBundle` 钩子，已移除；生产构建不提供额外混淆、域名锁定或控制台输出屏蔽。
+
+页面截图等待副标题完整展开且过渡结束，不绑定具体 `max-height` 像素值。调整字体或动画时应保留内容可见性检查，避免用固定延时掩盖内容裁切。
