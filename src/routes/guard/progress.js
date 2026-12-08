@@ -4,7 +4,15 @@ import { isNavigationFailure, loadRouteLocation, NavigationFailureType } from 'v
 const isRouteLoadingState = ref(false);
 const routeLoadErrorState = ref(null);
 
+/**
+ * 最新导航是否仍在加载；只读共享状态，旧导航结束不会清除新导航的进度。
+ * @type {import("vue").DeepReadonly<import("vue").Ref<boolean>>}
+ */
 export const isRouteLoading = readonly(isRouteLoadingState);
+/**
+ * 最近一次加载失败的目标 href；开始新导航时清空，可用于展示重试入口。
+ * @type {import("vue").DeepReadonly<import("vue").Ref<string|null>>}
+ */
 export const routeLoadError = readonly(routeLoadErrorState);
 
 const focusMainContent = (router, to) => {
@@ -15,7 +23,15 @@ const focusMainContent = (router, to) => {
   });
 };
 
-/** 在应用挂载前安装静态路由的加载进度、失败恢复和切页焦点。 */
+/**
+ * 在 Router 安装到应用前，为现有静态路由安装加载进度、失败恢复和切页焦点。
+ * 每个 Router 只调用一次：会包装 push/replace、修改路由 beforeEnter 并注册历史监听。
+ * 组件加载失败时恢复上一成功页面；首屏没有可恢复页面时交由 Router 的错误机制处理。
+ * 成功的非首屏导航且目标无 hash 时聚焦 main-content；过时导航不得改写当前进度或错误。
+ *
+ * @param {import('vue-router').Router} router 已配置静态路由、尚未开始首屏导航的 Router。
+ * @returns {void} 监听随 Router 使用，不提供独立卸载句柄。
+ */
 export function createProgressGuard(router) {
   const navigationSequences = new WeakMap();
   const loadingErrors = new WeakMap();

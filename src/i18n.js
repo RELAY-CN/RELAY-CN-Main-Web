@@ -488,11 +488,26 @@ function resolveMessage(path) {
     ?? path;
 }
 
+/**
+ * 访问应用共享的中英文语言状态；多次调用不会创建独立语言实例。
+ * 浏览器中切换会同步 document.documentElement.lang 并尝试持久化；浏览器禁止存储时仍保留本次内存态语言。
+ * @returns {{locale: import('vue').DeepReadonly<import('vue').Ref<string>>, isEnglish: import('vue').ComputedRef<boolean>, setLocale: function(string): void, toggleLocale: function(): void, t: function(string): *}} 只读语言状态、是否英文，以及切换和词条查询方法。
+ */
 export function useI18n() {
+  /**
+   * 按点分隔的键查询词典自身属性，依次使用当前语言、回退语言、原始键。
+   * @param {string} path 词条路径。
+   * @returns {*} 词条值；缺失时返回 path。
+   */
   const t = (path) => resolveMessage(path);
   const currentLocale = readonly(locale);
   const isEnglish = computed(() => locale.value === 'en');
 
+  /**
+   * 切换共享语言；仅接受 zh 和 en，其余值忽略。
+   * @param {string} nextLocale 目标语言代码。
+   * @returns {void}
+   */
   const setLocale = (nextLocale) => {
     if (!isSupportedLocale(nextLocale)) {
       return;
@@ -502,6 +517,10 @@ export function useI18n() {
     persistLocale(nextLocale);
   };
 
+  /**
+   * 在 zh 和 en 之间切换，并沿用 setLocale 的文档语言同步与持久化行为。
+   * @returns {void}
+   */
   const toggleLocale = () => {
     setLocale(locale.value === 'zh' ? 'en' : 'zh');
   };
